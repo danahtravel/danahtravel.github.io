@@ -6,6 +6,11 @@ import {
 let db;
 let editingId = null;
 
+function T(key, fallback) {
+  if (typeof window.danahT === "function") return window.danahT(key, fallback);
+  return fallback !== undefined ? fallback : key;
+}
+
 function esc(value) {
   return String(value == null ? "" : value).replace(/[&<>"']/g, (c) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -43,7 +48,7 @@ function initPackagesAdmin() {
 
   function renderInventory() {
     if (!inventoryCache.length) {
-      tbody.innerHTML = '<tr><td colspan="8" class="text-center py-5">No inventory items found.</td></tr>';
+      tbody.innerHTML = `<tr><td colspan="8" class="text-center py-5">${esc(T("admin.inventory.empty", "No inventory items found."))}</td></tr>`;
       return;
     }
 
@@ -60,7 +65,7 @@ function initPackagesAdmin() {
     });
 
     if (!rows.length) {
-      tbody.innerHTML = '<tr><td colspan="8" class="text-center py-5">No inventory items match your search.</td></tr>';
+      tbody.innerHTML = `<tr><td colspan="8" class="text-center py-5">${esc(T("admin.inventory.noMatch", "No inventory items match your search."))}</td></tr>`;
       return;
     }
 
@@ -88,8 +93,8 @@ function initPackagesAdmin() {
           <td><span class="status-badge ${status === "active" ? "good" : "warn"}">${esc(status)}</span></td>
           <td>SAR ${esc(total)}</td>
           <td class="row-actions">
-            <button class="ra-btn view btn-edit-inv" data-id="${esc(item.id)}" title="Edit"><i class="fas fa-pen"></i></button>
-            <button class="ra-btn delete btn-del-inv" data-id="${esc(item.id)}" title="Delete"><i class="fas fa-trash"></i></button>
+            <button class="ra-btn view btn-edit-inv" data-id="${esc(item.id)}" title="${esc(T("admin.action.edit", "Edit"))}"><i class="fas fa-pen"></i></button>
+            <button class="ra-btn delete btn-del-inv" data-id="${esc(item.id)}" title="${esc(T("admin.action.delete", "Delete"))}"><i class="fas fa-trash"></i></button>
           </td>
         </tr>`;
     }).join("");
@@ -98,7 +103,7 @@ function initPackagesAdmin() {
   }
 
   async function loadInventory() {
-    tbody.innerHTML = '<tr><td colspan="8" class="text-center py-5">Loading...</td></tr>';
+    tbody.innerHTML = `<tr><td colspan="8" class="text-center py-5">${esc(T("admin.inventory.loading", "Loading..."))}</td></tr>`;
     try {
       const snap = await getDocs(collection(db, "inventory"));
       inventoryCache = [];
@@ -106,7 +111,7 @@ function initPackagesAdmin() {
       renderInventory();
     } catch (err) {
       console.error("Inventory load failed:", err);
-      tbody.innerHTML = '<tr><td colspan="8" class="text-center text-danger">Failed to load.</td></tr>';
+      tbody.innerHTML = `<tr><td colspan="8" class="text-center text-danger">${esc(T("admin.inventory.loadError", "Failed to load."))}</td></tr>`;
     }
   }
 
@@ -149,7 +154,7 @@ function initPackagesAdmin() {
           if (editIdInput) editIdInput.value = id;
           fillForm(d);
           const titleEl = document.getElementById("form-title");
-          if (titleEl) titleEl.textContent = "Edit Inventory Item";
+          if (titleEl) titleEl.textContent = T("admin.inventory.editFormTitle", "Edit Inventory Item");
           if (formCard) formCard.style.display = "block";
           if (formCard) formCard.scrollIntoView({ behavior: "smooth" });
         } catch (err) {
@@ -176,7 +181,7 @@ function initPackagesAdmin() {
       document.getElementById("inv-category").value = "flight";
       document.getElementById("inv-type").value = "flight";
       const titleEl = document.getElementById("form-title");
-      if (titleEl) titleEl.textContent = "Add Inventory Item";
+      if (titleEl) titleEl.textContent = T("admin.inventory.formTitle", "Add Inventory Item");
       formCard.style.display = "block";
       formCard.scrollIntoView({ behavior: "smooth" });
     });
@@ -262,11 +267,12 @@ function initPackagesAdmin() {
         loadInventory();
       } catch (err) {
         console.error("Inventory save failed:", err);
-        window.showToast?.("error", "Save Failed", "Could not save inventory item.");
+        window.showToast?.("error", T("admin.inventory.saveFailed", "Save Failed"), T("admin.inventory.saveFailedMsg", "Could not save inventory item."));
       }
     });
   }
 
+  window.__danahReloadInventory = loadInventory;
   loadInventory();
 }
 
@@ -286,3 +292,9 @@ if (typeof window.danahOnPageReady === "function") {
 } else {
   initPackagesAdmin();
 }
+
+document.addEventListener("danah-lang-change", () => {
+  if (typeof window.__danahReloadInventory === "function" && document.getElementById("inventory-tbody")) {
+    window.__danahReloadInventory();
+  }
+});

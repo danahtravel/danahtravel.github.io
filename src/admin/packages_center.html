@@ -7,74 +7,74 @@ pageScript: /admin/js/packages-center-page.js
 
       <div class="search-bar" style="max-width: 420px;">
         <i class="fas fa-search"></i>
-        <input type="text" id="package-search" placeholder="Search by title, airline, or route...">
+        <input type="text" id="package-search" data-i18n-placeholder="admin.packagesCenter.searchPlaceholder" data-i18n-aria-label="admin.packagesCenter.searchPlaceholder" placeholder="Search by title, airline, or route...">
       </div>
       <div class="page-head">
         <div>
-          <h1>Packages Center</h1>
-          <div class="breadcrumb"><span>Admin</span><span class="sep">/</span><span class="current">Packages Center</span></div>
+          <h1 data-i18n="admin.packagesCenter.title">Packages Center</h1>
+          <div class="breadcrumb"><span data-i18n="admin.breadcrumb.admin">Admin</span><span class="sep">/</span><span class="current" data-i18n="admin.packagesCenter.title">Packages Center</span></div>
         </div>
         <div style="display:flex; gap:8px;">
           <select id="source-filter" class="form-select" style="width:auto;">
-            <option value="all">All Sources</option>
-            <option value="inventory">Inventory</option>
-            <option value="products">Product Room</option>
+            <option value="all" data-i18n="admin.packagesCenter.sourceAll">All Sources</option>
+            <option value="inventory" data-i18n="admin.packagesCenter.sourceInventory">Inventory</option>
+            <option value="products" data-i18n="admin.packagesCenter.sourceProducts">Product Room</option>
           </select>
-          <button class="btn-blue" id="btn-add-package"><i class="fas fa-plus"></i> Add Package</button>
+          <button class="btn-blue" id="btn-add-package"><i class="fas fa-plus"></i> <span data-i18n="admin.packagesCenter.addBtn">Add Package</span></button>
         </div>
       </div>
 
       <!-- Form Card -->
       <div id="package-form-card" class="card-base mb-4" style="display: none; padding: 24px;">
-        <h5 id="form-title">Add Package</h5>
+        <h5 id="form-title" data-i18n="admin.packagesCenter.formTitle">Add Package</h5>
         <form id="package-form" novalidate>
           <input type="hidden" id="pkg-edit-id">
           <input type="hidden" id="pkg-source">
           <div class="row g-3">
             <div class="col-md-6">
-              <label class="form-label">Title / Route</label>
-              <input type="text" id="pkg-title" class="form-control" placeholder="e.g. Riyadh → Dubai or Premium All-Inclusive">
+              <label class="form-label" data-i18n="admin.packagesCenter.titleRoute">Title / Route</label>
+              <input type="text" id="pkg-title" class="form-control" data-i18n-placeholder="admin.packagesCenter.titleRoutePlaceholder" placeholder="e.g. Riyadh → Dubai or Premium All-Inclusive">
             </div>
             <div class="col-md-6">
-              <label class="form-label">Airline / Carrier</label>
-              <input type="text" id="pkg-airline" class="form-control" placeholder="Emirates / Saudia">
+              <label class="form-label" data-i18n="admin.packagesCenter.airline">Airline / Carrier</label>
+              <input type="text" id="pkg-airline" class="form-control" data-i18n-placeholder="admin.packagesCenter.airlinePlaceholder" placeholder="Emirates / Saudia">
             </div>
             <div class="col-md-4">
-              <label class="form-label">Flight Number</label>
-              <input type="text" id="pkg-flight" class="form-control" placeholder="EK800">
+              <label class="form-label" data-i18n="admin.packagesCenter.flight">Flight Number</label>
+              <input type="text" id="pkg-flight" class="form-control" data-i18n-placeholder="admin.packagesCenter.flightPlaceholder" placeholder="EK800">
             </div>
             <div class="col-md-4">
-              <label class="form-label">Origin</label>
-              <input type="text" id="pkg-origin" class="form-control" placeholder="RUH">
+              <label class="form-label" data-i18n="admin.packagesCenter.origin">Origin</label>
+              <input type="text" id="pkg-origin" class="form-control" data-i18n-placeholder="admin.packagesCenter.originPlaceholder" placeholder="RUH">
             </div>
             <div class="col-md-4">
-              <label class="form-label">Destination</label>
-              <input type="text" id="pkg-destination" class="form-control" placeholder="DXB">
+              <label class="form-label" data-i18n="admin.packagesCenter.destination">Destination</label>
+              <input type="text" id="pkg-destination" class="form-control" data-i18n-placeholder="admin.packagesCenter.destinationPlaceholder" placeholder="DXB">
             </div>
             <div class="col-md-4">
-              <label class="form-label">Base Fare (SAR)</label>
-              <input type="number" step="0.01" id="pkg-base" class="form-control" placeholder="3750.00">
+              <label class="form-label" data-i18n="admin.packagesCenter.baseFare">Base Fare (SAR)</label>
+              <input type="number" step="0.01" id="pkg-base" class="form-control" data-i18n-placeholder="admin.packagesCenter.baseFarePlaceholder" placeholder="3750.00">
             </div>
             <div class="col-md-4">
-              <label class="form-label">Tax (SAR)</label>
-              <input type="number" step="0.01" id="pkg-tax" class="form-control" placeholder="142.00">
+              <label class="form-label" data-i18n="admin.packagesCenter.tax">Tax (SAR)</label>
+              <input type="number" step="0.01" id="pkg-tax" class="form-control" data-i18n-placeholder="admin.packagesCenter.taxPlaceholder" placeholder="142.00">
             </div>
             <div class="col-md-4">
-              <label class="form-label">Total (SAR)</label>
-              <input type="number" step="0.01" id="pkg-total" class="form-control" placeholder="4312.50">
+              <label class="form-label" data-i18n="admin.packagesCenter.total">Total (SAR)</label>
+              <input type="number" step="0.01" id="pkg-total" class="form-control" data-i18n-placeholder="admin.packagesCenter.totalPlaceholder" placeholder="4312.50">
             </div>
             <div class="col-md-6">
-              <label class="form-label">Image URL</label>
-              <input type="text" id="pkg-image" class="form-control" placeholder="/media/airlines/ek.png">
+              <label class="form-label" data-i18n="admin.packagesCenter.image">Image URL</label>
+              <input type="text" id="pkg-image" class="form-control" data-i18n-placeholder="admin.packagesCenter.imagePlaceholder" placeholder="/media/airlines/ek.png">
             </div>
             <div class="col-md-6">
-              <label class="form-label">Features / Description</label>
-              <input type="text" id="pkg-features" class="form-control" placeholder="5-Star Resort, Safari, etc.">
+              <label class="form-label" data-i18n="admin.packagesCenter.features">Features / Description</label>
+              <input type="text" id="pkg-features" class="form-control" data-i18n-placeholder="admin.packagesCenter.featuresPlaceholder" placeholder="5-Star Resort, Safari, etc.">
             </div>
           </div>
           <div class="d-flex justify-content-end gap-2 mt-3">
-            <button type="button" id="btn-cancel-package" class="btn-outline">Cancel</button>
-            <button type="submit" class="btn-blue"><i class="fas fa-save me-1"></i> Save</button>
+            <button type="button" id="btn-cancel-package" class="btn-outline" data-i18n="admin.packagesCenter.cancel">Cancel</button>
+            <button type="submit" class="btn-blue"><i class="fas fa-save me-1"></i> <span data-i18n="admin.packagesCenter.save">Save</span></button>
           </div>
         </form>
       </div>
@@ -85,11 +85,18 @@ pageScript: /admin/js/packages-center-page.js
           <table class="table-admin">
             <thead>
               <tr>
-                <th>Source</th><th>Title / Route</th><th>Airline</th><th>Flight</th><th>Origin</th><th>Destination</th><th>Total (SAR)</th><th>Actions</th>
+                <th data-i18n="admin.packagesCenter.source">Source</th>
+                <th data-i18n="admin.packagesCenter.titleRoute">Title / Route</th>
+                <th data-i18n="admin.packagesCenter.airline">Airline</th>
+                <th data-i18n="admin.packagesCenter.flight">Flight</th>
+                <th data-i18n="admin.packagesCenter.origin">Origin</th>
+                <th data-i18n="admin.packagesCenter.destination">Destination</th>
+                <th data-i18n="admin.packagesCenter.total">Total (SAR)</th>
+                <th data-i18n="admin.packagesCenter.actions">Actions</th>
               </tr>
             </thead>
             <tbody id="packages-tbody">
-              <tr><td colspan="8" class="text-center py-5">Loading...</td></tr>
+              <tr><td colspan="8" class="text-center py-5" data-i18n="admin.packagesCenter.loading">Loading...</td></tr>
             </tbody>
           </table>
         </div>

@@ -28,20 +28,20 @@ pageScript: /admin/js/hr-operations-page.js
       <!-- PANEL 1: TASKS & DISPATCH -->
       <div class="hr-panel" id="panel-tasks">
         <div class="ops-card">
-          <div class="ops-head"><div class="section-head">Unassigned & Active Workloads</div></div>
+          <div class="ops-head"><div class="section-head" data-i18n="admin.hr.tasksTitle">Unassigned &amp; Active Workloads</div></div>
           <div class="table-responsive">
             <table class="table-admin">
               <thead>
                 <tr>
-                  <th>Type / ID</th>
-                  <th>Client / Contact</th>
-                  <th>Assigned Staff</th>
-                  <th>Status</th>
-                  <th class="text-end">Command Action</th>
+                  <th data-i18n="admin.hr.colTypeId">Type / ID</th>
+                  <th data-i18n="admin.hr.colClient">Client / Contact</th>
+                  <th data-i18n="admin.hr.colStaff">Assigned Staff</th>
+                  <th data-i18n="admin.hr.colStatus">Status</th>
+                  <th class="text-end" data-i18n="admin.hr.colAction">Command Action</th>
                 </tr>
               </thead>
               <tbody id="tasks-tbody">
-                <tr><td colspan="5" class="text-center py-4">Loading operational queue...</td></tr>
+                <tr><td colspan="5" class="text-center py-4" data-i18n="admin.hr.loadingTasks">Loading operational queue...</td></tr>
               </tbody>
             </table>
           </div>
@@ -51,19 +51,19 @@ pageScript: /admin/js/hr-operations-page.js
       <!-- PANEL 2: AUDIT TRAIL -->
       <div class="hr-panel" id="panel-audit" style="display:none;">
         <div class="ops-card">
-          <div class="ops-head"><div class="section-head">Staff Telemetry & Action Ledger</div></div>
+          <div class="ops-head"><div class="section-head" data-i18n="admin.hr.auditTitle">Staff Telemetry &amp; Action Ledger</div></div>
           <div class="table-responsive">
             <table class="table-admin">
               <thead>
                 <tr>
-                  <th>Actor</th>
-                  <th>Action</th>
-                  <th>Target Resource</th>
-                  <th>Timestamp</th>
+                  <th data-i18n="admin.hr.colActor">Actor</th>
+                  <th data-i18n="admin.hr.colActionCol">Action</th>
+                  <th data-i18n="admin.hr.colTarget">Target Resource</th>
+                  <th data-i18n="admin.hr.colTimestamp">Timestamp</th>
                 </tr>
               </thead>
               <tbody id="audit-tbody">
-                <tr><td colspan="4" class="text-center py-4">Loading telemetry logs...</td></tr>
+                <tr><td colspan="4" class="text-center py-4" data-i18n="admin.hr.loadingAudit">Loading telemetry logs...</td></tr>
               </tbody>
             </table>
           </div>
@@ -73,23 +73,22 @@ pageScript: /admin/js/hr-operations-page.js
       <!-- PANEL 3: ATS / CANDIDATES -->
       <div class="hr-panel" id="panel-ats" style="display:none;">
         <div class="ops-card">
-          <div class="ops-head"><div class="section-head">Incoming Freelancer & Staff Applications</div></div>
+          <div class="ops-head"><div class="section-head" data-i18n="admin.hr.atsTitle">Incoming Freelancer &amp; Staff Applications</div></div>
           <div class="table-responsive">
             <table class="table-admin">
               <thead>
                 <tr>
-                  <th>Applicant Name</th>
-                  <th>Email</th>
-                  <th>Category</th>
-                  <th>Status</th>
-                  <th class="text-end">Actions</th>
+                  <th data-i18n="admin.hr.colApplicant">Applicant Name</th>
+                  <th data-i18n="admin.hr.colEmail">Email</th>
+                  <th data-i18n="admin.hr.colCategory">Category</th>
+                  <th data-i18n="admin.hr.colStatus">Status</th>
+                  <th class="text-end" data-i18n="admin.hr.colActions">Actions</th>
                 </tr>
               </thead>
               <tbody id="ats-tbody">
-                <tr><td colspan="5" class="text-center py-4">Loading candidate pipeline...</td></tr>
+                <tr><td colspan="5" class="text-center py-4" data-i18n="admin.hr.loadingCandidates">Loading candidate pipeline...</td></tr>
               </tbody>
             </table>
           </div>
         </div>
       </div>
-

@@ -4,21 +4,8 @@ title: Danah | Access & Role Control
 permalink: /admin/users/
 pageScript: /admin/js/user-management.js
 ---
-<style>
-  .admin-cloak {
-    opacity: 0;
-    pointer-events: none;
-    visibility: hidden;
-  }
-  .admin-reveal {
-    opacity: 1;
-    pointer-events: auto;
-    visibility: visible;
-    transition: opacity 0.2s ease-in;
-  }
-</style>
 
-<section id="admin-main-content" class="admin-cloak">
+<section id="admin-main-content">
   <!-- Page Header -->
   <div class="page-head">
     <div>
@@ -27,8 +14,8 @@ pageScript: /admin/js/user-management.js
         <span data-i18n="admin.breadcrumb.admin">Admin</span><span class="sep">/</span>
         <span class="current" data-i18n="admin.sidebar.access">Access Control</span>
       </div>
-      <h1 data-i18n="admin.users.title">User & Access Management</h1>
-      <div style="font-size:.8rem;color:var(--text-muted);">Manage platform roles, grant administrator privileges, and control account status.</div>
+      <h1 data-i18n="admin.users.title">User &amp; Access Management</h1>
+      <div style="font-size:.8rem;color:var(--text-muted);" data-i18n="admin.users.subtitle">Manage platform roles, grant administrator privileges, and control account status.</div>
     </div>
   </div>
 
@@ -43,14 +30,26 @@ pageScript: /admin/js/user-management.js
         <button class="t-tab" data-action="filter-role" data-role="admin">
           <span data-i18n="admin.users.tabs.admins">Admins</span> <span class="t-count" id="count-admin">0</span>
         </button>
-        <button class="t-tab" data-action="filter-role" data-role="user">
+        <button class="t-tab" data-action="filter-role" data-role="staff">
+          <span data-i18n="admin.users.tabs.staff">Staff</span> <span class="t-count" id="count-staff">0</span>
+        </button>
+        <button class="t-tab" data-action="filter-role" data-role="agent">
+          <span data-i18n="admin.users.tabs.agents">Agents</span> <span class="t-count" id="count-agent">0</span>
+        </button>
+        <button class="t-tab" data-action="filter-role" data-role="customer">
           <span data-i18n="admin.users.tabs.clients">Clients</span> <span class="t-count" id="count-user">0</span>
         </button>
       </div>
 
       <div class="filter-bar">
-        <input type="text" id="user-search-input" class="filter-select" style="width:220px;" placeholder="Search name, email, UID...">
-        <button class="notif-btn" title="Refresh Users" data-action="refresh-users"><i class="fas fa-rotate"></i></button>
+        <input type="text" id="user-search-input" class="filter-select" style="width:220px;"
+               data-i18n-placeholder="admin.users.searchPlaceholder"
+               data-i18n-aria-label="admin.users.searchPlaceholder"
+               placeholder="Search name, email, UID...">
+        <button class="notif-btn" type="button"
+                data-i18n-title="admin.users.refresh"
+                data-i18n-aria-label="admin.users.refresh"
+                title="Refresh Users" data-action="refresh-users"><i class="fas fa-rotate"></i></button>
       </div>
     </div>
 
@@ -58,16 +57,16 @@ pageScript: /admin/js/user-management.js
       <table class="table-admin">
         <thead>
           <tr>
-            <th>User</th>
-            <th>Role</th>
-            <th>Status</th>
-            <th>User ID (UID)</th>
-            <th>Joined Date</th>
-            <th class="text-end">Access Control Actions</th>
+            <th data-i18n="admin.users.colUser">User</th>
+            <th data-i18n="admin.users.colRole">Role</th>
+            <th data-i18n="admin.users.colStatus">Status</th>
+            <th data-i18n="admin.users.colUid">User ID (UID)</th>
+            <th data-i18n="admin.users.colJoined">Joined Date</th>
+            <th class="text-end" data-i18n="admin.users.colActions">Access Control Actions</th>
           </tr>
         </thead>
         <tbody id="users-table-body">
-          <tr><td colspan="6" class="text-center py-4">Loading users...</td></tr>
+          <tr><td colspan="6" class="text-center py-4" data-i18n="admin.users.loading">Loading users...</td></tr>
         </tbody>
       </table>
     </div>

@@ -17,9 +17,16 @@ const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => (
     { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
 ));
 
+function T(key, fallback) {
+    if (typeof window.danahT === 'function') return window.danahT(key, fallback);
+    return fallback !== undefined ? fallback : key;
+}
+
 function statusBadge(status) {
-    const map = { CAPTURED: 'good', PENDING: 'warn', FAILED: 'danger', AUTHORIZED: 'blue', REFUNDED: 'purple' };
-    return `<span class="status-badge ${map[status] || 'gray'}">${esc(status || 'UNKNOWN')}</span>`;
+    const s = String(status || '').toUpperCase();
+    const map = { CAPTURED: 'good', PENDING: 'warn', FAILED: 'danger', AUTHORIZED: 'blue', REFUNDED: 'purple', PARTIALLY_REFUNDED: 'blue' };
+    const label = T('admin.status.' + s.toLowerCase(), s || T('admin.status.unknown', 'UNKNOWN'));
+    return `<span class="status-badge ${map[s] || 'gray'}">${esc(label)}</span>`;
 }
 
 function initPaymentTabs() {
@@ -39,7 +46,7 @@ async function loadPaymentLedger() {
     if (!initDb()) return;
 
     try {
-        tbody.innerHTML = '<tr><td colspan="6" class="text-center py-5" data-i18n="admin.payments.loading">Scanning transaction ledger…</td></tr>';
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-5">${esc(T('admin.payments.loading', 'Scanning transaction ledger…'))}</td></tr>`;
 
         let snap;
         try {
@@ -74,7 +81,7 @@ async function loadPaymentLedger() {
         renderPaymentsTable();
     } catch (err) {
         console.error('[Payments Engine] Failed to fetch ledger:', err);
-        tbody.innerHTML = '<tr><td colspan="6" class="text-center text-danger py-5" data-i18n="admin.payments.error">Failed to fetch payment records from Firestore.</td></tr>';
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center text-danger py-5">${esc(T('admin.payments.error', 'Failed to fetch payment records from Firestore.'))}</td></tr>`;
     }
 }
 
@@ -88,12 +95,12 @@ function renderPaymentsTable() {
     });
 
     if (!filtered.length) {
-        tbody.innerHTML = '<tr><td colspan="6" class="text-center py-5 text-muted" data-i18n="admin.payments.empty">No transaction logs match the current filter.</td></tr>';
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-5 text-muted">${esc(T('admin.payments.empty', 'No transaction logs match the current filter.'))}</td></tr>`;
         return;
     }
 
     tbody.innerHTML = filtered.map((p) => {
-        const dateStr = p.createdAt?.toDate ? p.createdAt.toDate().toLocaleString() : 'N/A';
+        const dateStr = p.createdAt?.toDate ? p.createdAt.toDate().toLocaleString(T('admin.locale', 'en-US')) : T('admin.common.na', 'N/A');
         const reference = p.merchantOrderReference || p.invoiceId || p.id;
         const gatewayUrl = p.paymentUrl || p.invoiceUrl || '';
 
@@ -103,13 +110,13 @@ function renderPaymentsTable() {
                     <strong>${esc(reference)}</strong><br>
                     <small style="color:var(--text-muted);">ID: ${esc(p.id.substring(0, 12))}…</small>
                 </td>
-                <td><code style="font-size:.75rem;">${esc((p.uid || 'N/A').substring(0, 10))}…</code></td>
+                <td><code style="font-size:.75rem;">${esc((p.uid || T('admin.common.na', 'N/A')).substring(0, 10))}…</code></td>
                 <td><strong>${esc(p.currency || 'SAR')} ${(parseFloat(p.amount) || 0).toFixed(2)}</strong></td>
                 <td>${statusBadge(p.status)}</td>
                 <td><small>${esc(dateStr)}</small></td>
                 <td class="text-end">
                     <div class="row-actions" style="justify-content:flex-end;opacity:1;">
-                        ${gatewayUrl ? `<a href="${esc(gatewayUrl)}" target="_blank" rel="noopener" class="ra-btn view" title="Open Moyasar invoice"><i class="fas fa-external-link-alt"></i></a>` : ''}
+                        ${gatewayUrl ? `<a href="${esc(gatewayUrl)}" target="_blank" rel="noopener" class="ra-btn view" title="${esc(T('admin.payments.openInvoice', 'Open payment invoice'))}" aria-label="${esc(T('admin.payments.openInvoice', 'Open payment invoice'))}"><i class="fas fa-external-link-alt"></i></a>` : ''}
                     </div>
                 </td>
             </tr>`;
@@ -135,3 +142,7 @@ if (typeof window.danahOnPageReady === 'function') {
 } else {
     document.addEventListener('DOMContentLoaded', bootstrap);
 }
+
+document.addEventListener('danah-lang-change', () => {
+    if (document.getElementById('payments-tbody')) renderPaymentsTable();
+});

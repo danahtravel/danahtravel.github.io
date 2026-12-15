@@ -470,10 +470,10 @@
         <div class="d-flex gap-2">
           <!-- Quick Stats inspired by Al-Khat analytics -->
           <div class="badge bg-primary text-white p-2 px-3 rounded-pill">
-            <span id="stat-total">0</span> Total
+            <span id="stat-total">0</span> <span data-i18n="admin.reservations.total">Total</span>
           </div>
           <div class="badge bg-warning text-dark p-2 px-3 rounded-pill">
-            <span id="stat-new">0</span> New
+            <span id="stat-new">0</span> <span data-i18n="admin.reservations.newCount">New</span>
           </div>
         </div>
       </div>
@@ -509,8 +509,8 @@
         
         <!-- Header styling from Al-Khat Booking Summary -->
         <div class="modal-header" style="background: var(--brand-navy, #0f182e); color: white; padding: 24px;">
-          <h5 class="modal-title m-0 fw-bold"><i class="fas fa-file-invoice me-2"></i> Request Details</h5>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          <h5 class="modal-title m-0 fw-bold"><i class="fas fa-file-invoice me-2"></i> <span data-i18n="admin.reservations.modalTitle">Request Details</span></h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close" data-i18n-aria-label="admin.action.close"></button>
         </div>
         
         <div class="modal-body p-4" style="background: var(--bg-body, #f8fafc);">
@@ -523,8 +523,8 @@
           <div class="d-flex justify-content-between w-100 align-items-center">
             <div id="modal-price-display" style="font-size: 1.5rem; font-weight: 900; color: var(--brand-cyan, #00aeef);"></div>
             <div>
-              <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
-              <button type="button" class="btn btn-success ms-2" id="btn-modal-mark"><i class="fas fa-check me-1"></i> Mark Processed</button>
+              <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" data-i18n="admin.reservations.close">Close</button>
+              <button type="button" class="btn btn-success ms-2" id="btn-modal-mark"><i class="fas fa-check me-1"></i> <span data-i18n="admin.reservations.markProcessed">Mark Processed</span></button>
             </div>
           </div>
         </div>
@@ -532,6 +532,7 @@
       </div>
     </div>
   </div>
+
 	</main>
     
     

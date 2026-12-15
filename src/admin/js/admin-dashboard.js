@@ -22,10 +22,10 @@ const daysAgo = (ts) => {
   const diff = Date.now() - dateObj.getTime();
   if (isNaN(diff)) return '';
   const mins = Math.floor(diff / 60000);
-  if (mins < 60) return `${mins}m ago`;
+  if (mins < 60) return adminT('admin.time.minutesAgo', '{n}m ago').replace('{n}', mins);
   const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `${hrs}h ago`;
-  return `${Math.floor(hrs / 24)}d ago`;
+  if (hrs < 24) return adminT('admin.time.hoursAgo', '{n}h ago').replace('{n}', hrs);
+  return adminT('admin.time.daysAgo', '{n}d ago').replace('{n}', Math.floor(hrs / 24));
 };
 
 // ---------- SECTOR 1: KPI TELEMETRY ----------
@@ -46,23 +46,23 @@ async function loadKPIs() {
     if (revTrend) revTrend.innerHTML = `<i class="fas fa-arrow-trend-up"></i> +${(revTotal/1000).toFixed(1)}K`;
     
     const revSub = document.getElementById('kpi-rev-sub');
-    if (revSub) revSub.textContent = `Today's revenue`;
+    if (revSub) revSub.textContent = adminT('admin.kpi.todayRevenue', "Today's revenue");
 
     const qPending = query(collection(db, "Itineraries"), where("status", "in", ["PROCESSING", "PENDING"]));
     const pendingSnap = await getDocs(qPending);
     const bookEl = document.getElementById('kpi-book');
     if (bookEl) bookEl.textContent = pendingSnap.size;
     const bookSub = document.getElementById('kpi-book-sub');
-    if (bookSub) bookSub.textContent = `${pendingSnap.size} awaiting issuance`;
+    if (bookSub) bookSub.textContent = adminT('admin.kpi.awaitingCount', '{count} awaiting issuance').replace('{count}', pendingSnap.size);
 
     const qVisa = query(collection(db, "reservation_requests"), where("status", "==", "new"));
     const visaSnap = await getDocs(qVisa);
     const visaEl = document.getElementById('kpi-visa');
     if (visaEl) visaEl.textContent = visaSnap.size;
     const visaTrend = document.getElementById('kpi-visa-trend');
-    if (visaTrend) visaTrend.innerHTML = `<i class="fas fa-triangle-exclamation"></i> ${visaSnap.size} require action`;
+    if (visaTrend) visaTrend.innerHTML = `<i class="fas fa-triangle-exclamation"></i> ${adminT('admin.kpi.requireAction', '{count} require action').replace('{count}', visaSnap.size)}`;
     const visaSub = document.getElementById('kpi-visa-sub');
-    if (visaSub) visaSub.textContent = `Total in queue`;
+    if (visaSub) visaSub.textContent = adminT('admin.kpi.totalInQueue', 'Total in queue');
 
     const qUsers = query(collection(db, "users"));
     const usersSnap = await getDocs(qUsers);
@@ -71,9 +71,9 @@ async function loadKPIs() {
     const clientsEl = document.getElementById('kpi-clients');
     if (clientsEl) clientsEl.textContent = clientCount;
     const clientsTrend = document.getElementById('kpi-clients-trend');
-    if (clientsTrend) clientsTrend.innerHTML = `<i class="fas fa-user-plus"></i> +${clientCount} total`;
+    if (clientsTrend) clientsTrend.innerHTML = `<i class="fas fa-user-plus"></i> ${adminT('admin.kpi.totalClients', '+{count} total').replace('{count}', clientCount)}`;
     const clientsSub = document.getElementById('kpi-clients-sub');
-    if (clientsSub) clientsSub.textContent = `Registered users`;
+    if (clientsSub) clientsSub.textContent = adminT('admin.kpi.registeredUsers', 'Registered users');
   } catch (err) {
     console.warn('[Defensive Boundary] KPI load error:', err);
   }
@@ -148,7 +148,7 @@ function renderBookingTable(bookings) {
   const tbody = document.getElementById('booking-table-body');
   if (!tbody) return;
   if (!bookings.length) {
-    tbody.innerHTML = '<tr><td colspan="9" class="text-center py-5">No bookings found.</td></tr>';
+    tbody.innerHTML = `<tr><td colspan="9" class="text-center py-5">${escapeAttr(adminT('admin.bookings.empty', 'No bookings found.'))}</td></tr>`;
     return;
   }
 
@@ -180,8 +180,11 @@ function renderBookingTable(bookings) {
       countPending++;
     }
 
-    const statusText = isInventory ? (b.status === 'active' ? 'Active' : 'Inactive') : (b.status || 'Unknown');
-    const type = b.type || 'package';
+    const statusText = isInventory
+      ? (b.status === 'active' ? adminT('admin.status.active', 'Active') : adminT('admin.inventory.inactive', 'Inactive'))
+      : adminT('admin.status.' + String(b.status || 'unknown').toLowerCase(), b.status || adminT('admin.status.unknown', 'Unknown'));
+    const rawType = b.type || 'package';
+    const type = escapeAttr(adminT('admin.type.' + String(rawType).toLowerCase(), rawType));
 
     return `
       <tr data-status="${normalizedStatus}" data-type="${type}" data-id="${escapeAttr(b.id)}" data-source="${isInventory ? 'inventory' : 'Itineraries'}">
@@ -190,7 +193,7 @@ function renderBookingTable(bookings) {
         <td class="client-cell"><div class="name">${b.fullName || '—'}</div><div class="email">${b.email || ''}</div></td>
         <td class="route-cell">${b.routeTitle || '—'}<div class="rtype"><i class="fas ${isInventory ? 'fa-box' : 'fa-plane'}" style="color:var(--blue);"></i> ${type}</div></td>
         <td class="amt-cell"><span class="cur">SAR</span> ${b.amount || 0}</td>
-        <td><div class="agent-chip"><div class="dot"></div>${b.agent || 'System'}</div></td>
+        <td><div class="agent-chip"><div class="dot"></div>${escapeAttr(b.agent || adminT('admin.hr.system', 'System'))}</div></td>
         <td><span class="status-badge ${statusClass}">${statusText}</span></td>
         <td style="font-size:.78rem;color:var(--text-muted);">${daysAgo(b.createdAt)}</td>
         <td><div class="row-actions">
@@ -217,7 +220,7 @@ window.loadBookingTable = async function() {
   if (!tbody) return;
 
   try {
-    tbody.innerHTML = '<tr><td colspan="9" class="text-center py-4">Securely fetching dispatch queue...</td></tr>';
+    tbody.innerHTML = `<tr><td colspan="9" class="text-center py-4">${escapeAttr(adminT('admin.bookings.loading', 'Securely fetching dispatch queue...'))}</td></tr>`;
     
     const [itinSnap, invSnap] = await Promise.all([
       getDocs(query(collection(db, "Itineraries"), orderBy("createdAt", "desc"), limit(50))),
@@ -233,10 +236,10 @@ window.loadBookingTable = async function() {
         id: doc.id,
         fullName: '—',
         email: '',
-        routeTitle: data.type === 'visa' ? 'Visa Service' : (data.type === 'passport' ? 'Passport Service' : `${data.route?.origin || '?'} → ${data.route?.destination || '?'}`),
+        routeTitle: data.type === 'visa' ? adminT('admin.bookings.visaService', 'Visa Service') : (data.type === 'passport' ? adminT('admin.bookings.passportService', 'Passport Service') : `${data.route?.origin || '?'} → ${data.route?.destination || '?'}`),
         type: data.type || 'inventory',
         amount: data.pricing?.total_SAR || 0,
-        agent: 'Admin',
+        agent: adminT('admin.users.role.admin', 'Admin'),
         status: data.status || 'active',
         createdAt: data.createdAt || null,
         _isInventory: true
@@ -252,7 +255,7 @@ window.loadBookingTable = async function() {
     renderBookingTable(bookings);
   } catch (err) {
     console.error('[Defensive Boundary] Booking table load error:', err);
-    tbody.innerHTML = '<tr><td colspan="9" class="text-center text-danger py-4">Database link severed. Retrying...</td></tr>';
+    tbody.innerHTML = `<tr><td colspan="9" class="text-center text-danger py-4">${escapeAttr(adminT('admin.bookings.error', 'Database link severed. Retrying...'))}</td></tr>`;
   }
 };
 
@@ -294,7 +297,7 @@ async function loadActivityFeed() {
     snap.forEach(doc => activities.push(doc.data()));
     
     if (!activities.length) {
-      feedEl.innerHTML = '<div class="text-center text-muted py-3" style="font-size:.85rem;">No recent activity.</div>';
+      feedEl.innerHTML = `<div class="text-center text-muted py-3" style="font-size:.85rem;">${escapeAttr(adminT('admin.activity.empty', 'No recent activity.'))}</div>`;
       return;
     }
 
@@ -306,8 +309,8 @@ async function loadActivityFeed() {
                 <i class="fas fa-user-shield text-muted" style="font-size:.8rem;"></i>
             </div>
             <div>
-                <div style="font-size:.85rem; font-weight:600;">${log.actorEmail || 'System Admin'}</div>
-                <div style="font-size:.8rem; color:var(--text-muted);">${log.action} on ${log.target}</div>
+                <div style="font-size:.85rem; font-weight:600;">${escapeAttr(log.actorEmail || adminT('admin.activity.systemAdmin', 'System Admin'))}</div>
+                <div style="font-size:.8rem; color:var(--text-muted);">${escapeAttr((log.action || '') + ' ' + adminT('admin.activity.on', 'on') + ' ' + (log.target || ''))}</div>
                 <div style="font-size:.75rem; color:var(--text-muted); margin-top:2px;">${time}</div>
             </div>
         </div>
@@ -324,11 +327,11 @@ async function loadVisaPipeline() {
   if (!container) return;
   try {
     const stages = [
-      { key: 'new', label: 'Applications Submitted', icon: 'fa-paper-plane', color: 'var(--text-muted)' },
-      { key: 'review', label: 'Document Review', icon: 'fa-magnifying-glass', color: 'var(--blue)' },
-      { key: 'embassy', label: 'Embassy Submission', icon: 'fa-building', color: 'var(--amber)' },
-      { key: 'approved', label: 'Approved (This Month)', icon: 'fa-check-circle', color: 'var(--green)' },
-      { key: 'rejected', label: 'Rejected / Resubmit', icon: 'fa-xmark-circle', color: 'var(--red)' }
+      { key: 'new', label: adminT('admin.pipeline.new', 'Applications Submitted'), icon: 'fa-paper-plane', color: 'var(--text-muted)' },
+      { key: 'review', label: adminT('admin.pipeline.review', 'Document Review'), icon: 'fa-magnifying-glass', color: 'var(--blue)' },
+      { key: 'embassy', label: adminT('admin.pipeline.embassy', 'Embassy Submission'), icon: 'fa-building', color: 'var(--amber)' },
+      { key: 'approved', label: adminT('admin.pipeline.approved', 'Approved (This Month)'), icon: 'fa-check-circle', color: 'var(--green)' },
+      { key: 'rejected', label: adminT('admin.pipeline.rejected', 'Rejected / Resubmit'), icon: 'fa-xmark-circle', color: 'var(--red)' }
     ];
     const snap = await getDocs(collection(db, "reservation_requests"));
     const counts = { new: 0, review: 0, embassy: 0, approved: 0, rejected: 0 };
@@ -340,8 +343,8 @@ async function loadVisaPipeline() {
     const total = Object.values(counts).reduce((a,b)=>a+b, 0);
     container.innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
-        <div><div class="section-head">Visa Pipeline</div><div class="section-sub">Current processing stages</div></div>
-        <span class="status-badge warn" style="font-size:.65rem;">${total} Active</span>
+        <div><div class="section-head">${escapeAttr(adminT('admin.visa.title', 'Visa Pipeline'))}</div><div class="section-sub">${escapeAttr(adminT('admin.visa.subtitle', 'Current processing stages'))}</div></div>
+        <span class="status-badge warn" style="font-size:.65rem;">${escapeAttr(adminT('admin.pipeline.activeCount', '{count} Active').replace('{count}', total))}</span>
       </div>
       ${stages.map((stage) => {
         const count = counts[stage.key] || 0;
@@ -350,7 +353,7 @@ async function loadVisaPipeline() {
           <div class="ps-icon" style="background:rgba(148,163,184,.1);color:${stage.color};"><i class="fas ${stage.icon}"></i></div>
           <div class="ps-info">
             <div class="ps-name">${stage.label}</div>
-            <div class="ps-count">${count} requests</div>
+            <div class="ps-count">${escapeAttr(adminT('admin.pipeline.requestsCount', '{count} requests').replace('{count}', count))}</div>
             <div class="ps-bar-bg"><div class="ps-bar" style="width:${pct}%;background:${stage.color};"></div></div>
           </div>
           <div class="ps-num" style="color:${stage.color};">${count}</div>
@@ -370,7 +373,7 @@ async function loadAgentPerformance(period = 'month') {
     const q = query(collection(db, "users"), limit(5));
     const snap = await getDocs(q);
     const agents = [];
-    snap.forEach(doc => agents.push({ id: doc.id, fullName: doc.data().fullName || 'Unnamed' }));
+    snap.forEach(doc => agents.push({ id: doc.id, fullName: doc.data().fullName || adminT('admin.agents.unnamed', 'Unnamed') }));
     agents.sort((a,b) => a.fullName.localeCompare(b.fullName));
     
     const revenues = [182000, 141000, 102000, 69000, 40000];
@@ -386,14 +389,14 @@ async function loadAgentPerformance(period = 'month') {
         <div class="ag-avatar">${initials}</div>
         <div style="flex:1;min-width:0;">
           <div class="ag-name">${agent.fullName}</div>
-          <div class="ag-role">Agent</div>
+          <div class="ag-role">${escapeAttr(adminT('admin.agents.roleLabel', 'Agent'))}</div>
           <div class="ag-bar-wrap" style="margin-top:6px;">
             <div class="ag-bar-bg"><div class="ag-bar" style="width:${pct}%;background:linear-gradient(90deg,var(--blue),#60A5FA);"></div></div>
           </div>
         </div>
         <div class="ag-stat">
           <div class="ag-revenue">SAR ${revenues[i].toLocaleString()}</div>
-          <div class="ag-bookings">${bookings[i]} bookings</div>
+          <div class="ag-bookings">${escapeAttr(adminT('admin.agents.bookingsCount', '{count} bookings').replace('{count}', bookings[i]))}</div>
         </div>
       </div>`;
     }).join('');
@@ -435,7 +438,7 @@ async function loadRevenueChart(days = 14) {
       data: {
         labels,
         datasets: [{
-          label: 'Revenue (SAR)',
+          label: adminT('admin.chart.revenueLabel', 'Revenue (SAR)'),
           data,
           borderColor: '#3B82F6',
           backgroundColor: 'rgba(59,130,246,0.08)',
@@ -454,7 +457,8 @@ async function loadRevenueChart(days = 14) {
       }
     });
     const revRange = document.getElementById('rev-range');
-    if (revRange) revRange.textContent = `Last ${days} days · SAR ${data.reduce((a,b)=>a+b,0).toLocaleString()} total`;
+    if (revRange) revRange.textContent = adminT('admin.chart.rangeSummary', 'Last {days} days · SAR {total} total')
+      .replace('{days}', days).replace('{total}', data.reduce((a,b)=>a+b,0).toLocaleString());
   } catch (err) {
     console.warn('[Defensive Boundary] Revenue chart error:', err);
   }
@@ -485,7 +489,13 @@ async function loadBookingTypeChart() {
     typeChartInstance = new Chart(ctx, {
       type: 'doughnut',
       data: {
-        labels: ['Flights', 'Visa Services', 'Hotel', 'Tour Packages', 'Corporate'],
+        labels: [
+          adminT('admin.chart.flights', 'Flights').trim(),
+          adminT('admin.chart.visa', 'Visa Services').trim(),
+          adminT('admin.chart.hotel', 'Hotel Booking').trim(),
+          adminT('admin.chart.tours', 'Tour Packages').trim(),
+          adminT('admin.chart.corp', 'Corporate').trim()
+        ],
         datasets: [{
           data: [counts.flight, counts.visa, counts.hotel, counts.package, counts.corporate],
           backgroundColor: ['#3B82F6', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899'],
@@ -544,7 +554,7 @@ function initBookingRowActions() {
         if (modalEl && window.bootstrap?.Modal) window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
       } catch (err) {
         console.error('[Booking Details Error]:', err);
-        window.showToast?.('error', 'Error', 'Could not load booking details.');
+        window.showToast?.('error', adminT('admin.action.error', 'Error'), adminT('admin.bookings.detailsError', 'Could not load booking details.'));
       }
       return;
     }
@@ -553,24 +563,24 @@ function initBookingRowActions() {
       try {
         const nextStatus = source === 'inventory' ? 'active' : 'CONFIRMED';
         await updateDoc(doc(db, source, id), { status: nextStatus, updatedAt: serverTimestamp() });
-        window.showToast?.('success', 'Approved', 'Record status updated successfully.');
+        window.showToast?.('success', adminT('admin.bookings.approvedTitle', 'Approved'), adminT('admin.bookings.approvedMsg', 'Record status updated successfully.'));
         window.loadBookingTable?.();
       } catch (err) {
         console.error('[Booking Approve Error]:', err);
-        window.showToast?.('error', 'Operation Failed', 'Could not approve this record.');
+        window.showToast?.('error', adminT('admin.common.operationFailed', 'Operation Failed'), adminT('admin.bookings.approveError', 'Could not approve this record.'));
       }
       return;
     }
 
     if (action === 'delete') {
-      if (!confirm('Delete this record permanently?')) return;
+      if (!confirm(adminT('admin.bookings.confirmDelete', 'Delete this record permanently?'))) return;
       try {
         await deleteDoc(doc(db, source, id));
-        window.showToast?.('success', 'Deleted', 'Record removed from Firestore.');
+        window.showToast?.('success', adminT('admin.bookings.deletedTitle', 'Deleted'), adminT('admin.bookings.deletedMsg', 'Record removed from Firestore.'));
         window.loadBookingTable?.();
       } catch (err) {
         console.error('[Booking Delete Error]:', err);
-        window.showToast?.('error', 'Operation Failed', 'Could not delete this record.');
+        window.showToast?.('error', adminT('admin.common.operationFailed', 'Operation Failed'), adminT('admin.bookings.deleteError', 'Could not delete this record.'));
       }
     }
   });
@@ -600,9 +610,25 @@ if (window.DanahFirebase?.db) {
     window.addEventListener('admin-auth-ready', initDashboardSystems);
 }
 
+document.addEventListener('danah-lang-change', () => {
+    if (!document.getElementById('booking-table-body')) return;
+    loadKPIs();
+    if (typeof window.loadBookingTable === 'function') window.loadBookingTable();
+    loadActivityFeed();
+    loadVisaPipeline();
+    loadAgentPerformance();
+    loadRevenueChart();
+    loadBookingTypeChart();
+});
+
 document.addEventListener('DOMContentLoaded', () => {
     const dateEl = document.getElementById('live-date');
-    if (dateEl) dateEl.textContent = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+    if (dateEl) dateEl.textContent = new Date().toLocaleDateString(adminT('admin.locale', 'en-US'), { month: 'long', day: 'numeric', year: 'numeric' });
+});
+
+window.addEventListener('danah-lang-change', () => {
+    const dateEl = document.getElementById('live-date');
+    if (dateEl) dateEl.textContent = new Date().toLocaleDateString(adminT('admin.locale', 'en-US'), { month: 'long', day: 'numeric', year: 'numeric' });
 });
 
 // ==========================================
@@ -611,7 +637,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 window.exportOperationsCSV = async function() {
     try {
-        window.showToast?.('info', 'Compiling Intel', 'Extracting live operational telemetry for CSV export...');
+        window.showToast?.('info', adminT('admin.export.compilingTitle', 'Compiling Intel'), adminT('admin.export.compilingMsg', 'Extracting live operational telemetry for CSV export...'));
         
         const [itinSnap, paySnap] = await Promise.all([
             getDocs(collection(db, 'Itineraries')),
@@ -640,15 +666,15 @@ window.exportOperationsCSV = async function() {
         link.click();
         document.body.removeChild(link);
 
-        window.showToast?.('success', 'Export Complete', 'Operational CSV intelligence report downloaded successfully.');
+        window.showToast?.('success', adminT('admin.export.completeTitle', 'Export Complete'), adminT('admin.export.completeMsg', 'Operational CSV intelligence report downloaded successfully.'));
     } catch (err) {
         console.error('[Export Error] CSV extraction failed:', err);
-        window.showToast?.('error', 'Export Failed', 'Could not compile CSV records from Firestore.');
+        window.showToast?.('error', adminT('admin.export.failedTitle', 'Export Failed'), adminT('admin.export.failedMsg', 'Could not compile CSV records from Firestore.'));
     }
 };
 
 window.exportOperationsPDF = function() {
-    window.showToast?.('success', 'Preparing Print Terminal', 'Optimizing command center layout for PDF extraction...');
+    window.showToast?.('success', adminT('admin.export.printTitle', 'Preparing Print Terminal'), adminT('admin.export.printMsg', 'Optimizing command center layout for PDF extraction...'));
     setTimeout(() => {
         window.print();
     }, 600);
@@ -656,91 +682,91 @@ window.exportOperationsPDF = function() {
 
 // 1. Manual / New Booking Dispatcher
 window.openManualBookingModal = async function() {
-    const route = prompt("Enter Route / Destination (e.g., RUH → JED or Cairo Tour):");
+    const route = prompt(adminT('admin.manual.promptRoute', 'Enter Route / Destination (e.g., RUH → JED or Cairo Tour):'));
     if (!route) return;
-    const amount = prompt("Enter Total Amount (SAR):", "1500");
+    const amount = prompt(adminT('admin.manual.promptAmount', 'Enter Total Amount (SAR):'), "1500");
     if (!amount) return;
-    const clientEmail = prompt("Enter Client Email:", "client@example.com");
+    const clientEmail = prompt(adminT('admin.manual.promptEmail', 'Enter Client Email:'), "client@example.com");
 
     try {
-        window.showToast?.('info', 'Executing', 'Writing manual booking record to Firestore...');
+        window.showToast?.('info', adminT('admin.manual.executingTitle', 'Executing'), adminT('admin.manual.executingMsg', 'Writing manual booking record to Firestore...'));
         await addDoc(collection(db, 'Itineraries'), {
             routeTitle: route,
             amount: parseFloat(amount) || 0,
             email: clientEmail,
-            fullName: 'Manual Booking Client',
+            fullName: adminT('admin.manual.clientFallback', 'Manual Booking Client'),
             type: 'package',
             status: 'CONFIRMED',
-            agent: auth?.currentUser?.email || 'Admin',
+            agent: auth?.currentUser?.email || adminT('admin.users.role.admin', 'Admin'),
             createdAt: serverTimestamp()
         });
-        window.showToast?.('success', 'Booking Secured', 'Manual itinerary registered in command database.');
+        window.showToast?.('success', adminT('admin.manual.securedTitle', 'Booking Secured'), adminT('admin.manual.securedMsg', 'Manual itinerary registered in command database.'));
         window.loadBookingTable?.();
     } catch (err) {
         console.error('[Manual Booking Error]:', err);
-        window.showToast?.('error', 'Operation Failed', 'Could not commit manual booking.');
+        window.showToast?.('error', adminT('admin.common.operationFailed', 'Operation Failed'), adminT('admin.manual.failedMsg', 'Could not commit manual booking.'));
     }
 };
 
 // 2. Visa Processing Dispatcher
 window.openVisaProcessor = async function() {
-    const applicantName = prompt("Enter Applicant Full Name:");
+    const applicantName = prompt(adminT('admin.visa.promptApplicant', 'Enter Applicant Full Name:'));
     if (!applicantName) return;
-    const passportNo = prompt("Enter Passport Number:");
+    const passportNo = prompt(adminT('admin.visa.promptPassport', 'Enter Passport Number:'));
     if (!passportNo) return;
 
     try {
-        window.showToast?.('info', 'Processing Visa', 'Submitting visa queue entry...');
+        window.showToast?.('info', adminT('admin.visa.processingTitle', 'Processing Visa'), adminT('admin.visa.processingMsg', 'Submitting visa queue entry...'));
         await addDoc(collection(db, 'reservation_requests'), {
             fullName: applicantName,
             passport: passportNo,
-            destination: 'Saudi Arabia Visa',
+            destination: adminT('admin.visa.defaultDestination', 'Saudi Arabia Visa'),
             status: 'review',
             type: 'visa',
             createdAt: serverTimestamp()
         });
-        window.showToast?.('success', 'Visa Queued', 'Application routed to Document Review stage.');
+        window.showToast?.('success', adminT('admin.visa.queuedTitle', 'Visa Queued'), adminT('admin.visa.queuedMsg', 'Application routed to Document Review stage.'));
     } catch (err) {
         console.error('[Visa Error]:', err);
-        window.showToast?.('error', 'Queue Failed', 'Could not register visa application.');
+        window.showToast?.('error', adminT('admin.visa.queueFailedTitle', 'Queue Failed'), adminT('admin.visa.queueFailedMsg', 'Could not register visa application.'));
     }
 };
 
 // 3. Add Client Dispatcher
 window.openAddClientModal = async function() {
-    const clientName = prompt("Enter Client Full Name:");
+    const clientName = prompt(adminT('admin.clients.promptName', 'Enter Client Full Name:'));
     if (!clientName) return;
-    const clientEmail = prompt("Enter Client Email:");
+    const clientEmail = prompt(adminT('admin.clients.promptEmail', 'Enter Client Email:'));
     if (!clientEmail) return;
 
     try {
-        window.showToast?.('info', 'Registering', 'Creating client record in directory...');
+        window.showToast?.('info', adminT('admin.clients.registeringTitle', 'Registering'), adminT('admin.clients.registeringMsg', 'Creating client record in directory...'));
         await addDoc(collection(db, 'users'), {
             fullName: clientName,
             email: clientEmail,
-            role: 'user',
+            role: 'customer',
             accountStatus: 'active',
             danahpoints: '0',
             createdAt: serverTimestamp()
         });
-        window.showToast?.('success', 'Client Added', 'New profile established in access directory.');
+        window.showToast?.('success', adminT('admin.clients.addedTitle', 'Client Added'), adminT('admin.clients.addedMsg', 'New profile established in access directory.'));
     } catch (err) {
         console.error('[Add Client Error]:', err);
-        window.showToast?.('error', 'Registration Failed', 'Could not create user record.');
+        window.showToast?.('error', adminT('admin.clients.failedTitle', 'Registration Failed'), adminT('admin.clients.failedMsg', 'Could not create user record.'));
     }
 };
 
 // 4. Live Amadeus Flight Check (Leverages backend GDS proxy)
 window.checkLiveFlights = async function() {
-    const origin = prompt("Enter Origin Airport Code (e.g., RUH):", "RUH");
+    const origin = prompt(adminT('admin.flights.promptOrigin', 'Enter Origin Airport Code (e.g., RUH):'), "RUH");
     if (!origin) return;
-    const destination = prompt("Enter Destination Airport Code (e.g., JED):", "JED");
+    const destination = prompt(adminT('admin.flights.promptDestination', 'Enter Destination Airport Code (e.g., JED):'), "JED");
     if (!destination) return;
-    const date = prompt("Enter Departure Date (YYYY-MM-DD):", new Date().toISOString().slice(0,10));
+    const date = prompt(adminT('admin.flights.promptDate', 'Enter Departure Date (YYYY-MM-DD):'), new Date().toISOString().slice(0,10));
     if (!date) return;
 
     try {
-        window.showToast?.('info', 'GDS Ping', 'Querying Amadeus live flight stream...');
+        window.showToast?.('info', adminT('admin.flights.pingTitle', 'GDS Ping'), adminT('admin.flights.pingMsg', 'Querying Amadeus live flight stream...'));
         const apiBase = 'https://api-xoc3s3equa-uc.a.run.app';
         const params = new URLSearchParams({
             origin: String(origin).trim().toUpperCase(),
@@ -756,13 +782,14 @@ window.checkLiveFlights = async function() {
         const flights = Array.isArray(result.data) ? result.data : (Array.isArray(result.flights) ? result.flights : []);
 
         if (response.ok && flights.length > 0) {
-            window.showToast?.('success', 'GDS Connected', `Found ${flights.length} active live flights for ${origin} → ${destination}.`);
+            window.showToast?.('success', adminT('admin.flights.connectedTitle', 'GDS Connected'), adminT('admin.flights.connectedMsg', 'Found {count} active live flights for {origin} → {destination}.')
+                .replace('{count}', flights.length).replace('{origin}', origin).replace('{destination}', destination));
             console.log('[Live Flights Intel]:', flights);
         } else {
-            window.showToast?.('warning', 'No Results', result.error || 'GDS returned zero matching flights for parameters.');
+            window.showToast?.('warning', adminT('admin.flights.noResultsTitle', 'No Results'), result.error || adminT('admin.flights.noResultsMsg', 'GDS returned zero matching flights for parameters.'));
         }
     } catch (err) {
         console.error('[Flight Check Error]:', err);
-        window.showToast?.('error', 'GDS Error', 'Failed to communicate with Amadeus gateway endpoint.');
+        window.showToast?.('error', adminT('admin.flights.errorTitle', 'GDS Error'), adminT('admin.flights.errorMsg', 'Failed to communicate with Amadeus gateway endpoint.'));
     }
 };

@@ -6,6 +6,11 @@ import {
 let db;
 let editingId = null;
 
+function T(key, fallback) {
+  if (typeof window.danahT === "function") return window.danahT(key, fallback);
+  return fallback !== undefined ? fallback : key;
+}
+
 function esc(value) {
   return String(value == null ? "" : value).replace(/[&<>"']/g, (c) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -30,7 +35,10 @@ function initProductRoomAdmin() {
   if (!tbody) return; // not the product room admin page
 
   db = window.DanahFirebase?.db;
-  if (!db) return;
+  if (!db) {
+    window.addEventListener("admin-auth-ready", initProductRoomAdmin, { once: true });
+    return;
+  }
 
   const form = document.getElementById("product-form");
   const formCard = document.getElementById("product-form-card");
@@ -39,14 +47,14 @@ function initProductRoomAdmin() {
   const editIdInput = document.getElementById("prod-edit-id");
 
   async function loadProducts() {
-    tbody.innerHTML = '<tr><td colspan="6" class="text-center py-5">Loading...</td></tr>';
+    tbody.innerHTML = `<tr><td colspan="6" class="text-center py-5">${esc(T("admin.products.loading", "Loading..."))}</td></tr>`;
     try {
       const snap = await getDocs(collection(db, "products"));
       const docs = [];
       snap.forEach((d) => docs.push({ id: d.id, ...d.data() }));
 
       if (!docs.length) {
-        tbody.innerHTML = '<tr><td colspan="6" class="text-center py-5">No products found in the product room.</td></tr>';
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-5">${esc(T("admin.products.empty", "No products found in the product room."))}</td></tr>`;
         return;
       }
 
@@ -124,28 +132,28 @@ function initProductRoomAdmin() {
           if (editIdInput) editIdInput.value = id;
           fillForm(d);
           const titleEl = document.getElementById("prod-form-title");
-          if (titleEl) titleEl.textContent = "Edit Product";
+          if (titleEl) titleEl.textContent = T("admin.products.editFormTitle", "Edit Product");
           if (formCard) {
             formCard.style.display = "block";
             formCard.scrollIntoView({ behavior: "smooth" });
           }
         } catch (err) {
           console.error("Error fetching product for edit:", err);
-          window.showToast?.("error", "Error", "Could not retrieve product record.");
+          window.showToast?.("error", T("admin.products.retrieveFailed", "Error"), T("admin.products.retrieveFailedMsg", "Could not retrieve product record."));
         }
       });
     });
 
     document.querySelectorAll(".btn-del-prod").forEach((btn) => {
       btn.addEventListener("click", async (e) => {
-        if (!confirm("Are you sure you want to delete this product?")) return;
+        if (!confirm(T("admin.products.confirmDelete", "Are you sure you want to delete this product?"))) return;
         try {
           await deleteDoc(doc(db, "products", e.currentTarget.dataset.id));
-          window.showToast?.("success", "Product Deleted", "Record purged from Firestore.");
+          window.showToast?.("success", T("admin.products.deletedTitle", "Product Deleted"), T("admin.products.deletedMsg", "Record purged from Firestore."));
           loadProducts();
         } catch (err) {
           console.error("Error deleting product:", err);
-          window.showToast?.("error", "Deletion Failed", "Could not delete product.");
+          window.showToast?.("error", T("admin.products.deleteFailed", "Deletion Failed"), T("admin.products.deleteFailedMsg", "Could not delete product."));
         }
       });
     });
@@ -159,7 +167,7 @@ function initProductRoomAdmin() {
       document.getElementById("prod-category").value = "package";
       document.getElementById("prod-status").value = "active";
       const titleEl = document.getElementById("prod-form-title");
-      if (titleEl) titleEl.textContent = "Add Product";
+      if (titleEl) titleEl.textContent = T("admin.products.formTitle", "Add Product");
       formCard.style.display = "block";
       formCard.scrollIntoView({ behavior: "smooth" });
     });
@@ -235,20 +243,21 @@ function initProductRoomAdmin() {
       try {
         if (editingId) {
           await updateDoc(doc(db, "products", editingId), payload);
-          window.showToast?.("success", "Product Updated", "Successfully modified product configuration.");
+          window.showToast?.("success", T("admin.products.updatedTitle", "Product Updated"), T("admin.products.updatedMsg", "Successfully modified product configuration."));
         } else {
           await addDoc(collection(db, "products"), { ...payload, createdAt: serverTimestamp() });
-          window.showToast?.("success", "Product Created", "New product added to catalog successfully.");
+          window.showToast?.("success", T("admin.products.createdTitle", "Product Created"), T("admin.products.createdMsg", "New product added to catalog successfully."));
         }
         if (formCard) formCard.style.display = "none";
         loadProducts();
       } catch (err) {
         console.error("Error saving product:", err);
-        window.showToast?.("error", "Operation Failed", "Could not save product data to Firestore.");
+        window.showToast?.("error", T("admin.common.operationFailed", "Operation Failed"), T("admin.products.saveFailedMsg", "Could not save product data to Firestore."));
       }
     });
   }
 
+  window.__danahReloadProducts = loadProducts;
   loadProducts();
 }
 
@@ -259,3 +268,9 @@ if (typeof window.danahOnPageReady === "function") {
 } else {
   initProductRoomAdmin();
 }
+
+document.addEventListener("danah-lang-change", () => {
+  if (typeof window.__danahReloadProducts === "function" && document.getElementById("products-tbody")) {
+    window.__danahReloadProducts();
+  }
+});

@@ -261,15 +261,17 @@
         });
     }
 
+    // Always wait for the first Firebase Auth state emission (onAuthStateChanged)
+    // so a 3DS2 redirect never calls snb-verify before token hydration settles.
     async function currentUserOnce(timeoutMs) {
         var bridge = await waitForBridge(timeoutMs || 6000);
-        if (!bridge) return null;
+        if (!bridge || !bridge.auth) return null;
         var auth = bridge.auth;
-        if (auth.currentUser) return auth.currentUser;
-
         var mod = await import('https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js');
+
         return new Promise(function (resolve) {
             var settled = false;
+            var unsubscribe = function () {};
             var timer = setTimeout(function () {
                 if (settled) return;
                 settled = true;
@@ -277,11 +279,11 @@
                 resolve(auth.currentUser || null);
             }, timeoutMs || 6000);
 
-            var unsubscribe = mod.onAuthStateChanged(auth, function (user) {
+            unsubscribe = mod.onAuthStateChanged(auth, function (user) {
                 if (settled) return;
                 settled = true;
                 clearTimeout(timer);
-                unsubscribe();
+                try { unsubscribe(); } catch (_) {}
                 resolve(user || null);
             });
         });
@@ -292,23 +294,25 @@
 
         var user = null;
         try {
-            user = await currentUserOnce(6000);
+            user = await currentUserOnce(8000);
         } catch (_) {}
         signedIn = !!user;
-        if (!signedIn) return;
 
         // SNB ePay returns are always confirmed server-side via RETRIEVE_ORDER;
         // the browser never settles a payment from redirect parameters alone.
+        // Unauthenticated 3DS2 browser returns are permitted when the
+        // resultIndicator strictly matches the Firestore-stored successIndicator.
         var verifiedPaid = false;
-        if (orderId && !cancelledFlag) {
+        if (orderId && !cancelledFlag && (user || resultIndicator)) {
             try {
-                var idToken = await user.getIdToken();
+                var verifyHeaders = { 'Content-Type': 'application/json' };
+                if (user) {
+                    var idToken = await user.getIdToken();
+                    verifyHeaders['Authorization'] = 'Bearer ' + idToken;
+                }
                 var verifyResp = await fetch(API_BASE + '/api/payments/snb-verify', {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': 'Bearer ' + idToken
-                    },
+                    headers: verifyHeaders,
                     body: JSON.stringify({
                         orderId: orderId,
                         resultIndicator: resultIndicator,
@@ -318,10 +322,10 @@
                 var verifyData = await verifyResp.json().catch(function () { return {}; });
                 if (verifyResp.ok && verifyData.success) {
                     verifiedPaid = true;
-                    invoiceId = orderId;
+                    invoiceId = verifyData.orderId || orderId;
                     record.gatewayStatus = verifyData.status || 'CAPTURED';
                     if (typeof verifyData.amount === 'number') record.amount = verifyData.amount;
-                    record.currency = 'SAR';
+                    record.currency = verifyData.currency || 'SAR';
                     record.bookingRef = verifyData.bookingRef || '';
                     currentView = 'paid';
                     try { sessionStorage.removeItem('danah-payment-ref'); } catch (_) {}
@@ -332,6 +336,10 @@
                 console.warn('[PaymentStatus] SNB verify failed:', verifyError && verifyError.message);
             }
         }
+
+        // The Firestore ledger requires an authenticated session; unauthenticated
+        // 3DS2 returns still paint the verified server response above.
+        if (!user || !user.uid) return;
 
         try {
             var bridge = await waitForBridge(6000);

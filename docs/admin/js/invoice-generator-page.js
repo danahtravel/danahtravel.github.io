@@ -2,6 +2,17 @@ import {
     collection, addDoc, serverTimestamp 
 } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
 
+function T(key, fallback) {
+    if (typeof window.danahT === 'function') return window.danahT(key, fallback);
+    return fallback !== undefined ? fallback : key;
+}
+
+function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+}
+
 // Architecture: Centralized State Management
 const InvoiceState = {
     clientName: '',
@@ -15,39 +26,45 @@ const InvoiceState = {
     ]
 };
 
-// DOM Caching
-const DOM = {
-    inputs: {
-        clientName: document.getElementById('inv-client-name'),
-        clientEmail: document.getElementById('inv-client-email'),
-        issueDate: document.getElementById('inv-date-issue'),
-        dueDate: document.getElementById('inv-date-due'),
-        taxRate: document.getElementById('inv-tax-rate'),
-        discount: document.getElementById('inv-discount')
-    },
-    previews: {
-        clientName: document.getElementById('prev-client-name'),
-        clientEmail: document.getElementById('prev-client-email'),
-        issueDate: document.getElementById('prev-date-issue'),
-        dueDate: document.getElementById('prev-date-due'),
-        itemsBody: document.getElementById('prev-items-body'),
-        subtotal: document.getElementById('prev-subtotal'),
-        discount: document.getElementById('prev-discount'),
-        taxLabel: document.getElementById('prev-tax-label'),
-        tax: document.getElementById('prev-tax'),
-        total: document.getElementById('prev-total')
-    },
-    containers: {
-        lineItems: document.getElementById('line-items-container')
-    },
-    buttons: {
-        addItem: document.getElementById('btn-add-item'),
-        saveInvoice: document.getElementById('btn-save-invoice')
-    }
-};
+let DOM = null;
+
+function cacheDom() {
+    DOM = {
+        inputs: {
+            clientName: document.getElementById('inv-client-name'),
+            clientEmail: document.getElementById('inv-client-email'),
+            issueDate: document.getElementById('inv-date-issue'),
+            dueDate: document.getElementById('inv-date-due'),
+            taxRate: document.getElementById('inv-tax-rate'),
+            discount: document.getElementById('inv-discount')
+        },
+        previews: {
+            clientName: document.getElementById('prev-client-name'),
+            clientEmail: document.getElementById('prev-client-email'),
+            issueDate: document.getElementById('prev-date-issue'),
+            dueDate: document.getElementById('prev-date-due'),
+            itemsBody: document.getElementById('prev-items-body'),
+            subtotal: document.getElementById('prev-subtotal'),
+            discount: document.getElementById('prev-discount'),
+            taxLabel: document.getElementById('prev-tax-label'),
+            tax: document.getElementById('prev-tax'),
+            total: document.getElementById('prev-total')
+        },
+        containers: {
+            lineItems: document.getElementById('line-items-container')
+        },
+        buttons: {
+            addItem: document.getElementById('btn-add-item'),
+            saveInvoice: document.getElementById('btn-save-invoice')
+        }
+    };
+}
 
 // Initialize View
 function init() {
+    if (!document.getElementById('inv-client-name')) return;
+    cacheDom();
+
     if (DOM.inputs.issueDate) {
         DOM.inputs.issueDate.value = InvoiceState.issueDate;
     }
@@ -64,14 +81,14 @@ function init() {
 
     DOM.buttons.addItem?.addEventListener('click', handleAddItem);
     DOM.buttons.saveInvoice?.addEventListener('click', pushToFirestore);
-	// In init(), bind the listener once to the container:
-	DOM.containers.lineItems.addEventListener('click', (e) => {
-    const btn = e.target.closest('.btn-remove-item');
-    if (btn) {
-        removeItem(btn.dataset.id);
-    }
-	});
-	
+    // In init(), bind the listener once to the container:
+    DOM.containers.lineItems?.addEventListener('click', (e) => {
+        const btn = e.target.closest('.btn-remove-item');
+        if (btn) {
+            removeItem(btn.dataset.id);
+        }
+    });
+    
     renderBuilderItems();
     renderPreview();
 }
@@ -97,7 +114,7 @@ function updateItem(id, field, value) {
 
 // Render Logic: Builder Form
 function renderBuilderItems() {
-    if (!DOM.containers.lineItems) return;
+    if (!DOM || !DOM.containers.lineItems) return;
     DOM.containers.lineItems.innerHTML = '';
     
     InvoiceState.items.forEach((item) => {
@@ -106,16 +123,16 @@ function renderBuilderItems() {
         div.innerHTML = `
             ${InvoiceState.items.length > 1 ? `<button type="button" class="btn-remove-item" data-id="${item.id}"><i class="fas fa-times"></i></button>` : ''}
             <div class="form-group" style="margin-bottom: 12px;">
-                <label class="form-label">Description</label>
-                <input type="text" class="form-control item-desc" value="${item.desc}" placeholder="Flight ticket...">
+                <label class="form-label">${esc(T('admin.invoice.builder.description', 'Description'))}</label>
+                <input type="text" class="form-control item-desc" value="${esc(item.desc)}" placeholder="${esc(T('admin.invoice.builder.descPlaceholder', 'Flight ticket...'))}">
             </div>
             <div class="form-row">
                 <div class="form-group">
-                    <label class="form-label">Qty</label>
+                    <label class="form-label">${esc(T('admin.invoice.builder.qty', 'Qty'))}</label>
                     <input type="number" class="form-control item-qty" value="${item.qty}" min="1">
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Price (SAR)</label>
+                    <label class="form-label">${esc(T('admin.invoice.builder.price', 'Price (SAR)'))}</label>
                     <input type="number" class="form-control item-price" value="${item.price}" min="0">
                 </div>
             </div>
@@ -132,11 +149,11 @@ function renderBuilderItems() {
 
 // Render Logic: Live Invoice Paper
 function renderPreview() {
-    if (!DOM.previews.clientName) return;
+    if (!DOM || !DOM.previews.clientName) return;
 
     // Hydrate Meta
-    DOM.previews.clientName.textContent = InvoiceState.clientName || 'Client Name';
-    DOM.previews.clientEmail.textContent = InvoiceState.clientEmail || 'client@email.com';
+    DOM.previews.clientName.textContent = InvoiceState.clientName || T('admin.invoice.preview.clientName', 'Client Name');
+    DOM.previews.clientEmail.textContent = InvoiceState.clientEmail || T('admin.invoice.preview.clientEmail', 'client@email.com');
     DOM.previews.issueDate.textContent = InvoiceState.issueDate || '--';
     DOM.previews.dueDate.textContent = InvoiceState.dueDate || '--';
     DOM.previews.taxLabel.textContent = InvoiceState.taxRate;
@@ -152,7 +169,7 @@ function renderPreview() {
         if(item.desc || item.price > 0) {
             DOM.previews.itemsBody.innerHTML += `
                 <tr>
-                    <td>${item.desc || '-'}</td>
+                    <td>${esc(item.desc || '-')}</td>
                     <td style="text-align: center;">${item.qty}</td>
                     <td style="text-align: right;">${item.price.toFixed(2)}</td>
                     <td style="text-align: right;">${lineTotal.toFixed(2)}</td>
@@ -182,11 +199,11 @@ async function pushToFirestore() {
 
     if (!db) {
         console.error("Firestore database instance not ready.");
-        alert("System error: Database bridge offline.");
+        alert(T('admin.invoice.dbOffline', 'System error: Database bridge offline.'));
         return;
     }
 
-    DOM.buttons.saveInvoice.innerHTML = `<i class="fas fa-circle-notch fa-spin"></i> Processing...`;
+    DOM.buttons.saveInvoice.innerHTML = `<i class="fas fa-circle-notch fa-spin"></i> ${esc(T('admin.invoice.processing', 'Processing...'))}`;
     DOM.buttons.saveInvoice.disabled = true;
 
     const currentAdminUid = auth?.currentUser?.uid || 'system_admin';
@@ -216,25 +233,31 @@ async function pushToFirestore() {
     try {
         const docRef = await addDoc(collection(db, "invoices"), payload);
         if (window.showToast) {
-            window.showToast('success', 'Invoice Generated', `Invoice #${docRef.id} successfully saved.`);
+            window.showToast('success', T('admin.invoice.savedTitle', 'Invoice Generated'), T('admin.invoice.savedMsg', 'Invoice #{id} successfully saved.').replace('{id}', docRef.id));
         } else {
-            alert(`SUCCESS: Invoice ${docRef.id} Generated & Saved.`);
+            alert(T('admin.invoice.alertSuccess', 'SUCCESS: Invoice {id} Generated & Saved.').replace('{id}', docRef.id));
         }
     } catch (e) {
         console.error("Firestore Write Error: ", e);
         if (window.showToast) {
-            window.showToast('danger', 'Save Failed', 'Error saving invoice to database.');
+            window.showToast('error', T('admin.invoice.saveFailedTitle', 'Save Failed'), T('admin.invoice.saveFailedMsg', 'Error saving invoice to database.'));
         } else {
-            alert("Error saving invoice. Check console log.");
+            alert(T('admin.invoice.alertError', 'Error saving invoice. Check console log.'));
         }
     } finally {
-        DOM.buttons.saveInvoice.innerHTML = `<i class="fas fa-cloud-upload-alt"></i> Issue Invoice`;
+        DOM.buttons.saveInvoice.innerHTML = `<i class="fas fa-cloud-upload-alt"></i> ${esc(T('admin.invoice.issueBtn', 'Issue Invoice'))}`;
         DOM.buttons.saveInvoice.disabled = false;
     }
 }
 
-// Global scope bindings for inline event handlers - REMOVED
+if (typeof window.danahOnPageReady === 'function') {
+    window.danahOnPageReady(init);
+} else {
+    document.addEventListener('DOMContentLoaded', init);
+}
 
-
-// Boot
-init();
+document.addEventListener('danah-lang-change', () => {
+    if (!document.getElementById('line-items-container')) return;
+    renderBuilderItems();
+    renderPreview();
+});

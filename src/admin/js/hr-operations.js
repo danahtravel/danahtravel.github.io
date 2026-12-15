@@ -5,13 +5,15 @@ import {
   collection, getDocs, doc, updateDoc, addDoc, serverTimestamp, query, where, orderBy 
 } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
 
-const db = window.DanahFirebase.db;
-const auth = window.DanahFirebase.auth;
+function getDb() { return window.DanahFirebase?.db; }
+function getAuth() { return window.DanahFirebase?.auth; }
 
 export async function logStaffAction(actionType, targetResource, details) {
   try {
-    const user = auth.currentUser;
-    if (!user) return;
+    const db = getDb();
+    const auth = getAuth();
+    const user = auth?.currentUser;
+    if (!user || !db) return;
     
     await addDoc(collection(db, 'staff_audit_trail'), {
       actorUid: user.uid,
@@ -28,6 +30,8 @@ export async function logStaffAction(actionType, targetResource, details) {
 
 export async function assignTask(collectionName, docId, staffUid) {
   try {
+    const db = getDb();
+    if (!db) return false;
     const docRef = doc(db, collectionName, docId);
     await updateDoc(docRef, {
       assignedTo: staffUid,
@@ -41,4 +45,3 @@ export async function assignTask(collectionName, docId, staffUid) {
     return false;
   }
 }
-

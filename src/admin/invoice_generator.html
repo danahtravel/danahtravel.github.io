@@ -11,17 +11,17 @@ includeHomepageScript: false
       <!-- PAGE HEADER -->
       <div class="page-head">
           <div>
-              <h1>Invoice Generator</h1>
+              <h1 data-i18n="admin.invoice.title">Invoice Generator</h1>
               <div class="breadcrumb">
-                  <span>Admin</span> <span class="sep">/</span> 
-                  <span>Financials</span> <span class="sep">/</span> 
-                  <span class="current">New Invoice</span>
+                  <span data-i18n="admin.breadcrumb.admin">Admin</span> <span class="sep">/</span> 
+                  <span data-i18n="admin.invoice.breadcrumb.financials">Financials</span> <span class="sep">/</span> 
+                  <span class="current" data-i18n="admin.invoice.breadcrumb.current">New Invoice</span>
               </div>
           </div>
           <div class="page-actions">
-              <button class="btn-ghost" onclick="window.print()">Export PDF</button>
+              <button class="btn-ghost" onclick="window.print()" data-i18n="admin.invoice.exportPdf">Export PDF</button>
               <button class="btn-blue" id="btn-save-invoice">
-                  <i class="fas fa-cloud-upload-alt"></i> Issue Invoice
+                  <i class="fas fa-cloud-upload-alt"></i> <span data-i18n="admin.invoice.issueBtn">Issue Invoice</span>
               </button>
           </div>
       </div>
@@ -34,40 +34,40 @@ includeHomepageScript: false
               <h4 class="form-section-title" data-i18n="admin.invoice.sections.clientDetails">Client Details</h4>
               <div class="form-group">
                   <label class="form-label" data-i18n="admin.invoice.labels.clientName">Client Name / Business</label>
-                  <input type="text" class="form-control" id="inv-client-name" placeholder="e.g. Acme Corp">
+                  <input type="text" class="form-control" id="inv-client-name" data-i18n-placeholder="admin.invoice.placeholders.clientName" placeholder="e.g. Acme Corp">
               </div>
               <div class="form-group">
-                  <label class="form-label">Client Email</label>
-                  <input type="email" class="form-control" id="inv-client-email" placeholder="billing@acmecorp.com">
+                  <label class="form-label" data-i18n="admin.invoice.labels.clientEmail">Client Email</label>
+                  <input type="email" class="form-control" id="inv-client-email" data-i18n-placeholder="admin.invoice.placeholders.clientEmail" placeholder="billing@acmecorp.com">
               </div>
               
               <div class="form-row">
                   <div class="form-group">
-                      <label class="form-label">Issue Date</label>
+                      <label class="form-label" data-i18n="admin.invoice.labels.issueDate">Issue Date</label>
                       <input type="date" class="form-control" id="inv-date-issue">
                   </div>
                   <div class="form-group">
-                      <label class="form-label">Due Date</label>
+                      <label class="form-label" data-i18n="admin.invoice.labels.dueDate">Due Date</label>
                       <input type="date" class="form-control" id="inv-date-due">
                   </div>
               </div>
 
-              <h4 class="form-section-title">Line Items</h4>
+              <h4 class="form-section-title" data-i18n="admin.invoice.sections.lineItems">Line Items</h4>
               <div id="line-items-container">
                   <!-- Dynamic items injected here via JS -->
               </div>
-              <button class="btn-outline w-100" id="btn-add-item" style="margin-top: 10px;">
+              <button class="btn-outline w-100" id="btn-add-item" style="margin-top: 10px;" data-i18n="admin.invoice.addItem">
                   + Add Line Item
               </button>
 
-              <h4 class="form-section-title">Settings</h4>
+              <h4 class="form-section-title" data-i18n="admin.invoice.sections.settings">Settings</h4>
               <div class="form-row">
                   <div class="form-group">
-                      <label class="form-label">Tax Rate (%)</label>
+                      <label class="form-label" data-i18n="admin.invoice.labels.taxRate">Tax Rate (%)</label>
                       <input type="number" class="form-control" id="inv-tax-rate" value="16" min="0" step="0.1">
                   </div>
                   <div class="form-group">
-                      <label class="form-label">Discount (JOD)</label>
+                      <label class="form-label" data-i18n="admin.invoice.labels.discount">Discount (SAR)</label>
                       <input type="number" class="form-control" id="inv-discount" value="0" min="0">
                   </div>
               </div>
@@ -81,35 +81,35 @@ includeHomepageScript: false
                       <div class="inv-brand">
                           <img src="/media/images/logos/logo-dark.svg" alt="Danah Travel" class="inv-logo">
                           <div class="inv-company-info">
-                              <strong>Danah Travel & Tourism</strong><br>
-                              Amman, Jordan<br>
-                              info@danahtravel.com
+                              <strong data-i18n="admin.invoice.paper.companyName">Danah Abdullah Al-Dera Trading Est.</strong><br>
+                              <span data-i18n="admin.invoice.paper.companyAddress">Al-Jouf – Dumat Al-Jandal, Saudi Arabia</span><br>
+                              <span>info@danahtravel.sa</span>
                           </div>
                       </div>
                       <div class="inv-meta">
-                          <h2 class="inv-title">INVOICE</h2>
+                          <h2 class="inv-title" data-i18n="admin.invoice.paper.title">INVOICE</h2>
                           <div class="inv-meta-grid">
-                              <span class="meta-lbl">Invoice No:</span> <span class="meta-val" id="prev-id">INV-10042</span>
-                              <span class="meta-lbl">Issue Date:</span> <span class="meta-val" id="prev-date-issue">--</span>
-                              <span class="meta-lbl">Due Date:</span> <span class="meta-val" id="prev-date-due">--</span>
+                              <span class="meta-lbl" data-i18n="admin.invoice.labels.invoiceNo">Invoice No:</span> <span class="meta-val" id="prev-id">INV-10042</span>
+                              <span class="meta-lbl" data-i18n="admin.invoice.labels.issueDate">Issue Date:</span> <span class="meta-val" id="prev-date-issue">--</span>
+                              <span class="meta-lbl" data-i18n="admin.invoice.labels.dueDate">Due Date:</span> <span class="meta-val" id="prev-date-due">--</span>
                           </div>
                       </div>
                   </div>
 
                   <div class="inv-bill-to">
-                      <span class="meta-lbl">Bill To:</span>
-                      <div class="bill-to-name" id="prev-client-name">Client Name</div>
-                      <div class="bill-to-email" id="prev-client-email">client@email.com</div>
+                      <span class="meta-lbl" data-i18n="admin.invoice.labels.billTo">Bill To:</span>
+                      <div class="bill-to-name" id="prev-client-name" data-i18n="admin.invoice.preview.clientName">Client Name</div>
+                      <div class="bill-to-email" id="prev-client-email" data-i18n="admin.invoice.preview.clientEmail">client@email.com</div>
                   </div>
 
                   <div class="table-responsive">
                       <table class="inv-table">
                           <thead>
                               <tr>
-                                  <th>Description</th>
-                                  <th style="text-align: center;">Qty</th>
-                                  <th style="text-align: right;">Unit Price</th>
-                                  <th style="text-align: right;">Amount</th>
+                                  <th data-i18n="admin.invoice.col.description">Description</th>
+                                  <th style="text-align: center;" data-i18n="admin.invoice.col.qty">Qty</th>
+                                  <th style="text-align: right;" data-i18n="admin.invoice.col.unitPrice">Unit Price</th>
+                                  <th style="text-align: right;" data-i18n="admin.invoice.col.amount">Amount</th>
                               </tr>
                           </thead>
                           <tbody id="prev-items-body">
@@ -120,27 +120,26 @@ includeHomepageScript: false
 
                   <div class="inv-summary">
                       <div class="summary-row">
-                          <span>Subtotal:</span>
-                          <span id="prev-subtotal">0.00 JOD</span>
+                          <span data-i18n="admin.invoice.totals.subtotal">Subtotal:</span>
+                          <span id="prev-subtotal">0.00 SAR</span>
                       </div>
                       <div class="summary-row">
-                          <span>Discount:</span>
-                          <span id="prev-discount">- 0.00 JOD</span>
+                          <span data-i18n="admin.invoice.totals.discount">Discount:</span>
+                          <span id="prev-discount">- 0.00 SAR</span>
                       </div>
                       <div class="summary-row">
-                          <span>Tax (<span id="prev-tax-label">16</span>%):</span>
-                          <span id="prev-tax">0.00 JOD</span>
+                          <span><span data-i18n="admin.invoice.totals.tax">Tax</span> (<span id="prev-tax-label">16</span>%):</span>
+                          <span id="prev-tax">0.00 SAR</span>
                       </div>
                       <div class="summary-row total-row">
-                          <span>Total Due:</span>
-                          <span id="prev-total">0.00 JOD</span>
+                          <span data-i18n="admin.invoice.totals.totalDue">Total Due:</span>
+                          <span id="prev-total">0.00 SAR</span>
                       </div>
                   </div>
 
-                  <div class="inv-footer">
+                  <div class="inv-footer" data-i18n="admin.invoice.paper.footer">
                       Thank you for choosing Danah Travel & Tourism. Please remit payment by the due date.
                   </div>
               </div>
           </div>
       </div>
-

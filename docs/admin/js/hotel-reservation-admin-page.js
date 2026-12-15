@@ -8,25 +8,33 @@ import {
 
 let db;
 
-document.addEventListener('DOMContentLoaded', () => {
-  if (window.DanahFirebase?.db) {
-    db = window.DanahFirebase.db;
-    initAdminPanel();
-  } else {
-    window.addEventListener('admin-auth-ready', () => {
-      db = window.DanahFirebase.db;
-      initAdminPanel();
-    });
-  }
-});
+function T(key, fallback) {
+  if (typeof window.danahT === 'function') return window.danahT(key, fallback);
+  return fallback !== undefined ? fallback : key;
+}
 
-function initAdminPanel() {
-  if (!db) return;
+function esc(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+
+function initHotelAdminPanel() {
+  const masterForm = document.getElementById('master-payload-form');
+  const addHotelForm = document.getElementById('add-hotel-form');
+  if (!masterForm && !addHotelForm) return;
+
+  db = window.DanahFirebase?.db;
+  if (!db) {
+    window.addEventListener('admin-auth-ready', initHotelAdminPanel, { once: true });
+    return;
+  }
+
   loadMasterPayload();
   loadHotelInventory();
 
   // 1. Master Payload Form Commit
-  document.getElementById('master-payload-form')?.addEventListener('submit', async (e) => {
+  masterForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
     try {
       const destinations = document.getElementById('config-destinations').value.split(',').map(s => s.trim()).filter(Boolean);
@@ -40,15 +48,15 @@ function initAdminPanel() {
         updatedAt: serverTimestamp()
       }, { merge: true });
 
-      window.showToast?.('success', 'Payload Committed', 'Master reservation configuration updated successfully.');
+      window.showToast?.('success', T('admin.hotels.payloadCommitted', 'Payload Committed'), T('admin.hotels.payloadCommittedMsg', 'Master reservation configuration updated successfully.'));
     } catch (err) {
       console.error('Master payload commit error:', err);
-      window.showToast?.('error', 'Operation Failed', 'Could not write master configuration to Firestore.');
+      window.showToast?.('error', T('admin.hotels.operationFailed', 'Operation Failed'), T('admin.hotels.payloadFailedMsg', 'Could not write master configuration to Firestore.'));
     }
   });
 
   // 2. Add New Hotel Form Commit
-  document.getElementById('add-hotel-form')?.addEventListener('submit', async (e) => {
+  addHotelForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
     try {
       const name = document.getElementById('hotel-name').value.trim();
@@ -70,18 +78,23 @@ function initAdminPanel() {
         createdAt: serverTimestamp()
       });
 
-      window.showToast?.('success', 'Hotel Logged', `Successfully integrated ${name} into ${city} sector.`);
+      window.showToast?.(
+        'success',
+        T('admin.hotels.hotelLogged', 'Hotel Logged'),
+        T('admin.hotels.hotelLoggedMsg', 'Successfully integrated {name} into {city} sector.')
+          .replace('{name}', name).replace('{city}', city)
+      );
       
       // Close modal if bootstrap is available
       if (typeof bootstrap !== 'undefined') {
         bootstrap.Modal.getInstance(document.getElementById('addHotelModal'))?.hide();
       }
       
-      document.getElementById('add-hotel-form').reset();
+      addHotelForm.reset();
       loadHotelInventory();
     } catch (err) {
       console.error('Hotel creation error:', err);
-      window.showToast?.('error', 'Deployment Failed', 'Could not register hotel node.');
+      window.showToast?.('error', T('admin.hotels.hotelFailed', 'Deployment Failed'), T('admin.hotels.hotelFailedMsg', 'Could not register hotel node.'));
     }
   });
 }
@@ -101,19 +114,25 @@ async function loadMasterPayload() {
   }
 }
 
+function hotelCountLabel(count) {
+  return T('admin.hotels.countBadge', '{count} Hotels Tracked').replace('{count}', String(count));
+}
+
 // Load Hotel Inventory into Admin Table
 async function loadHotelInventory() {
   const tbody = document.getElementById('admin-hotel-table-body');
   const badge = document.getElementById('hotel-count-badge');
   if (!tbody) return;
+  if (!db) db = window.DanahFirebase?.db;
+  if (!db) return;
 
   try {
     const snap = await getDocs(collection(db, 'hotels'));
     tbody.innerHTML = '';
 
     if (snap.empty) {
-      tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">No hotel nodes deployed in database.</td></tr>';
-      if (badge) badge.textContent = '0 Hotels Tracked';
+      tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-muted">${esc(T('admin.hotels.empty', 'No hotel nodes deployed in database.'))}</td></tr>`;
+      if (badge) badge.textContent = hotelCountLabel(0);
       return;
     }
 
@@ -126,14 +145,14 @@ async function loadHotelInventory() {
 
       tbody.innerHTML += `
         <tr>
-          <td><strong>${h.name}</strong></td>
-          <td><span class="badge" style="background: var(--bg-hover); color: var(--text-h);">${h.city}</span></td>
-          <td>${h.district || '—'}</td>
-          <td class="text-primary fw-bold">${h.pricePerNight}</td>
-          <td><code class="small">${lat}, ${lng}</code></td>
-          <td><span class="status-badge ${h.active ? 'good' : 'danger'}" style="font-size: 0.75rem;">${h.active ? 'Active' : 'Offline'}</span></td>
+          <td><strong>${esc(h.name)}</strong></td>
+          <td><span class="badge" style="background: var(--bg-hover); color: var(--text-h);">${esc(h.city)}</span></td>
+          <td>${esc(h.district || '—')}</td>
+          <td class="text-primary fw-bold">${esc(h.pricePerNight)}</td>
+          <td><code class="small">${esc(lat)}, ${esc(lng)}</code></td>
+          <td><span class="status-badge ${h.active ? 'good' : 'danger'}" style="font-size: 0.75rem;">${esc(h.active ? T('admin.status.active', 'Active') : T('admin.hotels.offline', 'Offline'))}</span></td>
           <td class="text-end">
-            <button class="ra-btn delete" onclick="window.deleteHotelNode('${docSnap.id}')" title="Decommission Node" style="background: none; border: none; color: var(--red); cursor: pointer;">
+            <button class="ra-btn delete" onclick="window.deleteHotelNode('${esc(docSnap.id)}')" title="${esc(T('admin.hotels.deleteTitle', 'Decommission Node'))}" aria-label="${esc(T('admin.hotels.deleteTitle', 'Decommission Node'))}" style="background: none; border: none; color: var(--red); cursor: pointer;">
               <i class="fas fa-trash-alt"></i>
             </button>
           </td>
@@ -141,22 +160,32 @@ async function loadHotelInventory() {
       `;
     });
 
-    if (badge) badge.textContent = `${count} Hotels Tracked`;
+    if (badge) badge.textContent = hotelCountLabel(count);
   } catch (err) {
     console.error('Hotel inventory load error:', err);
-    tbody.innerHTML = '<tr><td colspan="7" class="text-center text-danger py-4">Telemetry offline. Could not load hotels.</td></tr>';
+    tbody.innerHTML = `<tr><td colspan="7" class="text-center text-danger py-4">${esc(T('admin.hotels.error', 'Telemetry offline. Could not load hotels.'))}</td></tr>`;
   }
 }
 
 // Decommission Hotel Node (Attached to window for inline onclick)
 window.deleteHotelNode = async function(docId) {
-  if (!confirm('Are you sure you want to decommission this hotel node?')) return;
+  if (!confirm(T('admin.hotels.deleteConfirm', 'Are you sure you want to decommission this hotel node?'))) return;
   try {
     await deleteDoc(doc(db, 'hotels', docId));
-    window.showToast?.('info', 'Node Decommissioned', 'Hotel record purged from database.');
+    window.showToast?.('info', T('admin.hotels.nodeDecommissioned', 'Node Decommissioned'), T('admin.hotels.nodeDecommissionedMsg', 'Hotel record purged from database.'));
     loadHotelInventory();
   } catch (err) {
     console.error('Deletion error:', err);
-    window.showToast?.('error', 'Purge Failed', 'Could not delete hotel document.');
+    window.showToast?.('error', T('admin.hotels.purgeFailed', 'Purge Failed'), T('admin.hotels.purgeFailedMsg', 'Could not delete hotel document.'));
   }
 };
+
+if (typeof window.danahOnPageReady === 'function') {
+  window.danahOnPageReady(initHotelAdminPanel);
+} else {
+  document.addEventListener('DOMContentLoaded', initHotelAdminPanel);
+}
+
+document.addEventListener('danah-lang-change', () => {
+  if (document.getElementById('admin-hotel-table-body')) loadHotelInventory();
+});

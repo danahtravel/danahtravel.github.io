@@ -462,41 +462,41 @@
       <div class="breadcrumb">
         <span data-i18n="admin.breadcrumb.admin">Admin</span><span class="sep">/</span>
         <span data-i18n="admin.dept.bookings">Bookings &amp; Fulfillment</span><span class="sep">/</span>
-        <span class="current">Hotel &amp; Reservation Command</span>
+        <span class="current" data-i18n="admin.hotels.breadcrumb">Hotel &amp; Reservation Command</span>
       </div>
-      <h1><i class="fas fa-hotel text-primary me-2"></i> Hotel &amp; Reservation Command</h1>
-      <p class="text-muted small mb-0">Manage live KSA hotel inventory, geolocation coordinates, and Master Payload dropdowns.</p>
+      <h1><i class="fas fa-hotel text-primary me-2"></i> <span data-i18n="admin.hotels.title">Hotel &amp; Reservation Command</span></h1>
+      <p class="text-muted small mb-0" data-i18n="admin.hotels.subtitle">Manage live KSA hotel inventory, geolocation coordinates, and Master Payload dropdowns.</p>
     </div>
     <div class="d-flex gap-2">
       <button class="btn-blue" data-bs-toggle="modal" data-bs-target="#addHotelModal">
-        <i class="fas fa-plus me-1"></i> Add KSA Hotel
+        <i class="fas fa-plus me-1"></i> <span data-i18n="admin.hotels.addBtn">Add KSA Hotel</span>
       </button>
     </div>
   </div>
 
   <!-- SECTION 1: MASTER PAYLOAD CONFIGURATION -->
   <div class="ops-card mb-4 p-4 rounded bg-card border" style="background: var(--bg-card); border: 1px solid var(--border);">
-    <h4 class="mb-3 text-h fw-bold"><i class="fas fa-sliders-h text-primary me-2"></i> Master Payload Configuration</h4>
-    <p class="text-muted small">Update global options dynamically injected into public reservation forms.</p>
+    <h4 class="mb-3 text-h fw-bold"><i class="fas fa-sliders-h text-primary me-2"></i> <span data-i18n="admin.hotels.masterTitle">Master Payload Configuration</span></h4>
+    <p class="text-muted small" data-i18n="admin.hotels.masterDesc">Update global options dynamically injected into public reservation forms.</p>
     
     <form id="master-payload-form">
       <div class="row g-3">
         <div class="col-md-4">
-          <label class="form-label fw-bold small">Destinations (Comma Separated)</label>
-          <textarea id="config-destinations" class="form-control" rows="3" placeholder="Riyadh, Jeddah, AlUla, Makkah, Madinah"></textarea>
+          <label class="form-label fw-bold small" data-i18n="admin.hotels.destinationsLabel">Destinations (Comma Separated)</label>
+          <textarea id="config-destinations" class="form-control" rows="3" data-i18n-placeholder="admin.hotels.destinationsPlaceholder" placeholder="Riyadh, Jeddah, AlUla, Makkah, Madinah"></textarea>
         </div>
         <div class="col-md-4">
-          <label class="form-label fw-bold small">Package Types (Comma Separated)</label>
-          <textarea id="config-packages" class="form-control" rows="3" placeholder="Economy, Business, Premium, Custom"></textarea>
+          <label class="form-label fw-bold small" data-i18n="admin.hotels.packagesLabel">Package Types (Comma Separated)</label>
+          <textarea id="config-packages" class="form-control" rows="3" data-i18n-placeholder="admin.hotels.packagesPlaceholder" placeholder="Economy, Business, Premium, Custom"></textarea>
         </div>
         <div class="col-md-4">
-          <label class="form-label fw-bold small">Budget Tiers (Comma Separated)</label>
-          <textarea id="config-budgets" class="form-control" rows="3" placeholder="<2000, 2000-5000, 5000-10000, >20000"></textarea>
+          <label class="form-label fw-bold small" data-i18n="admin.hotels.budgetsLabel">Budget Tiers (Comma Separated)</label>
+          <textarea id="config-budgets" class="form-control" rows="3" data-i18n-placeholder="admin.hotels.budgetsPlaceholder" placeholder="&lt;2000, 2000-5000, 5000-10000, &gt;20000"></textarea>
         </div>
       </div>
       <div class="mt-3 text-end">
         <button type="submit" class="btn-blue btn-sm px-4" style="padding: 8px 16px; border-radius: 6px; border: none; background: var(--blue); color: white;">
-          <i class="fas fa-save me-1"></i> Commit Master Payload
+          <i class="fas fa-save me-1"></i> <span data-i18n="admin.hotels.commitBtn">Commit Master Payload</span>
         </button>
       </div>
     </form>
@@ -505,25 +505,25 @@
   <!-- SECTION 2: KSA HOTEL INVENTORY GRID -->
   <div class="ops-card p-4 rounded bg-card border" style="background: var(--bg-card); border: 1px solid var(--border);">
     <div class="d-flex justify-content-between align-items-center mb-3">
-      <h4 class="text-h fw-bold mb-0"><i class="fas fa-map-marker-alt text-primary me-2"></i> Active KSA Hotel Inventory</h4>
-      <span class="status-badge good" id="hotel-count-badge" style="background: rgba(16, 185, 129, 0.1); color: var(--green); padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: bold;">0 Hotels Tracked</span>
+      <h4 class="text-h fw-bold mb-0"><i class="fas fa-map-marker-alt text-primary me-2"></i> <span data-i18n="admin.hotels.inventoryTitle">Active KSA Hotel Inventory</span></h4>
+      <span class="status-badge good" id="hotel-count-badge" style="background: rgba(16, 185, 129, 0.1); color: var(--green); padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: bold;">0 <span data-i18n="admin.hotels.countSuffix">Hotels Tracked</span></span>
     </div>
 
     <div class="table-responsive">
       <table class="table table-hover align-middle">
         <thead>
           <tr>
-            <th>Hotel Name</th>
-            <th>City (KSA)</th>
-            <th>District</th>
-            <th>Price / Night</th>
-            <th>Coordinates (Lat, Lng)</th>
-            <th>Status</th>
-            <th class="text-end">Actions</th>
+            <th data-i18n="admin.hotels.colName">Hotel Name</th>
+            <th data-i18n="admin.hotels.colCity">City (KSA)</th>
+            <th data-i18n="admin.hotels.colDistrict">District</th>
+            <th data-i18n="admin.hotels.colPrice">Price / Night</th>
+            <th data-i18n="admin.hotels.colCoords">Coordinates (Lat, Lng)</th>
+            <th data-i18n="admin.hotels.colStatus">Status</th>
+            <th class="text-end" data-i18n="admin.hotels.colActions">Actions</th>
           </tr>
         </thead>
         <tbody id="admin-hotel-table-body">
-          <tr><td colspan="7" class="text-center py-4 text-muted">Syncing with Firestore inventory...</td></tr>
+          <tr><td colspan="7" class="text-center py-4 text-muted" data-i18n="admin.hotels.loading">Syncing with Firestore inventory...</td></tr>
         </tbody>
       </table>
     </div>
@@ -534,54 +534,54 @@
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content bg-card border">
       <div class="modal-header border-bottom">
-        <h5 class="modal-title text-h fw-bold"><i class="fas fa-plus-circle text-primary me-2"></i> Register New KSA Hotel</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        <h5 class="modal-title text-h fw-bold"><i class="fas fa-plus-circle text-primary me-2"></i> <span data-i18n="admin.hotels.modalTitle">Register New KSA Hotel</span></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" data-i18n-aria-label="admin.action.close"></button>
       </div>
       <div class="modal-body">
         <form id="add-hotel-form">
           <div class="mb-3">
-            <label class="form-label small fw-bold">Hotel Name</label>
-            <input type="text" id="hotel-name" class="form-control" placeholder="e.g. Ritz-Carlton Riyadh" required>
+            <label class="form-label small fw-bold" data-i18n="admin.hotels.nameLabel">Hotel Name</label>
+            <input type="text" id="hotel-name" class="form-control" data-i18n-placeholder="admin.hotels.namePlaceholder" placeholder="e.g. Ritz-Carlton Riyadh" required>
           </div>
           <div class="row g-2 mb-3">
             <div class="col-md-6">
-              <label class="form-label small fw-bold">City (KSA Focus)</label>
+              <label class="form-label small fw-bold" data-i18n="admin.hotels.cityLabel">City (KSA Focus)</label>
               <select id="hotel-city" class="form-select" required>
-                <option value="Riyadh">Riyadh</option>
-                <option value="Jeddah">Jeddah</option>
-                <option value="AlUla">AlUla</option>
-                <option value="Makkah">Makkah</option>
-                <option value="Madinah">Madinah</option>
+                <option value="Riyadh" data-i18n="admin.hotels.city.riyadh">Riyadh</option>
+                <option value="Jeddah" data-i18n="admin.hotels.city.jeddah">Jeddah</option>
+                <option value="AlUla" data-i18n="admin.hotels.city.alula">AlUla</option>
+                <option value="Makkah" data-i18n="admin.hotels.city.makkah">Makkah</option>
+                <option value="Madinah" data-i18n="admin.hotels.city.madinah">Madinah</option>
               </select>
             </div>
             <div class="col-md-6">
-              <label class="form-label small fw-bold">District / Area</label>
-              <input type="text" id="hotel-district" class="form-control" placeholder="e.g. Al Hada Area" required>
+              <label class="form-label small fw-bold" data-i18n="admin.hotels.districtLabel">District / Area</label>
+              <input type="text" id="hotel-district" class="form-control" data-i18n-placeholder="admin.hotels.districtPlaceholder" placeholder="e.g. Al Hada Area" required>
             </div>
           </div>
           <div class="row g-2 mb-3">
             <div class="col-md-6">
-              <label class="form-label small fw-bold">Price per Night (SAR)</label>
-              <input type="text" id="hotel-price" class="form-control" placeholder="SAR 1500" required>
+              <label class="form-label small fw-bold" data-i18n="admin.hotels.priceLabel">Price per Night (SAR)</label>
+              <input type="text" id="hotel-price" class="form-control" data-i18n-placeholder="admin.hotels.pricePlaceholder" placeholder="SAR 1500" required>
             </div>
             <div class="col-md-6">
-              <label class="form-label small fw-bold">Rating</label>
+              <label class="form-label small fw-bold" data-i18n="admin.hotels.ratingLabel">Rating</label>
               <input type="text" id="hotel-rating" class="form-control" value="4.8">
             </div>
           </div>
           <div class="row g-2 mb-3">
             <div class="col-md-6">
-              <label class="form-label small fw-bold">Latitude</label>
+              <label class="form-label small fw-bold" data-i18n="admin.hotels.latLabel">Latitude</label>
               <input type="number" step="any" id="hotel-lat" class="form-control" placeholder="24.7136" required>
             </div>
             <div class="col-md-6">
-              <label class="form-label small fw-bold">Longitude</label>
+              <label class="form-label small fw-bold" data-i18n="admin.hotels.lngLabel">Longitude</label>
               <input type="number" step="any" id="hotel-lng" class="form-control" placeholder="46.6753" required>
             </div>
           </div>
           <div class="text-end">
             <button type="submit" class="btn-blue px-4" style="padding: 8px 16px; border-radius: 6px; border: none; background: var(--blue); color: white;">
-              <i class="fas fa-cloud-upload-alt me-1"></i> Save Hotel Node
+              <i class="fas fa-cloud-upload-alt me-1"></i> <span data-i18n="admin.hotels.saveBtn">Save Hotel Node</span>
             </button>
           </div>
         </form>
@@ -589,6 +589,7 @@
     </div>
   </div>
 </div>
+
 	</main>
     
     

@@ -75,6 +75,9 @@
     var itemMissing = false;
     var isBusyState = false;
     var activeGateway = 'moyasar_psp'; // safe default; replaced by /api/payments/config
+    var gatewayConfigReady = false;
+    var gatewayConfigFailed = false;
+    var configMaintenanceShown = false;
 
     /* ---------- Helpers ---------- */
     function money(value) {
@@ -120,6 +123,25 @@
         var nameEl = $('gateway-active-name');
         var descEl = $('gateway-active-desc');
         var iconEl = $('gateway-active-icon');
+
+        if (gatewayConfigFailed) {
+            if (card) {
+                card.setAttribute('data-gateway', 'unavailable');
+                card.classList.add('is-unavailable');
+            }
+            if (nameEl) {
+                nameEl.setAttribute('data-i18n', 'checkout.gateway.maintenanceTitle');
+                nameEl.textContent = T('checkout.gateway.maintenanceTitle', 'Online payment temporarily unavailable');
+            }
+            if (descEl) {
+                descEl.setAttribute('data-i18n', 'checkout.gateway.maintenanceDesc');
+                descEl.textContent = T('checkout.gateway.maintenanceDesc', 'The payment gateway is under maintenance. Please try again shortly or contact support.');
+            }
+            if (iconEl) iconEl.className = 'fas fa-triangle-exclamation';
+            return;
+        }
+
+        if (card) card.classList.remove('is-unavailable');
         var isSnb = activeGateway === 'snb_mpgs';
 
         if (card) card.setAttribute('data-gateway', activeGateway);
@@ -145,7 +167,7 @@
     }
 
     function canPayNow() {
-        return !!cartId && !itemMissing && !!(ackCheck && ackCheck.checked);
+        return !!cartId && !itemMissing && gatewayConfigReady && !gatewayConfigFailed && !!(ackCheck && ackCheck.checked);
     }
 
     function updatePayButton() {
@@ -160,16 +182,29 @@
                 headers: { 'Accept': 'application/json' },
                 cache: 'no-store'
             });
-            if (response.ok) {
-                var cfg = await response.json().catch(function () { return {}; });
-                if (cfg && (cfg.activeGateway === 'snb_mpgs' || cfg.activeGateway === 'moyasar_psp')) {
-                    activeGateway = cfg.activeGateway;
-                }
+            if (!response.ok) {
+                throw new Error('config_http_' + response.status);
             }
-        } catch (_) {
-            // Offline / API unavailable: keep safe default. Backend still enforces.
+            var cfg = await response.json().catch(function () { return {}; });
+            if (!cfg || (cfg.activeGateway !== 'snb_mpgs' && cfg.activeGateway !== 'moyasar_psp')) {
+                throw new Error('config_invalid');
+            }
+            activeGateway = cfg.activeGateway;
+            gatewayConfigReady = true;
+            gatewayConfigFailed = false;
+            if (configMaintenanceShown) {
+                configMaintenanceShown = false;
+                hideMsg();
+            }
+        } catch (err) {
+            gatewayConfigReady = false;
+            gatewayConfigFailed = true;
+            configMaintenanceShown = true;
+            console.warn('[Checkout] Payment gateway config unavailable:', err && err.message);
+            showMsg(T('checkout.err.maintenance', 'Online payment is temporarily unavailable due to gateway maintenance. Please try again shortly or contact support.'), 'bad');
         }
         renderGatewayUI();
+        updatePayButton();
     }
 
     /* ---------- Pre-payment acknowledgment (Clauses 2-7 & 6-1) ---------- */
@@ -348,6 +383,11 @@
     async function startPayment() {
         hideMsg();
 
+        if (!gatewayConfigReady || gatewayConfigFailed) {
+            showMsg(T('checkout.err.maintenance', 'Online payment is temporarily unavailable due to gateway maintenance. Please try again shortly or contact support.'), 'bad');
+            return;
+        }
+
         if (ackCheck && !ackCheck.checked) {
             if (ackLabel) ackLabel.classList.add('is-invalid');
             showMsg(T('checkout.ack.required', 'Please confirm that you have read and agree to the Payment Policy and Refund Policy before paying.'), 'bad');
@@ -471,6 +511,9 @@
         }
         renderGatewayUI();
         renderSummary();
+        if (configMaintenanceShown) {
+            showMsg(T('checkout.err.maintenance', 'Online payment is temporarily unavailable due to gateway maintenance. Please try again shortly or contact support.'), 'bad');
+        }
         if (!payLabel || isBusyState) return;
         payLabel.setAttribute('data-i18n', 'checkout.payBtn');
         payLabel.textContent = T('checkout.payBtn', 'Continue to secure payment');
