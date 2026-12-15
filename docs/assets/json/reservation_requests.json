@@ -1,0 +1,13 @@
+"reservation_requests": {
+  "{requestId}": {
+    "uid": "user_id",
+    "status": "pending", // pending -> reviewed -> converted (to booking)
+    "requestDetails": {
+      "destination": "London",
+      "dates": { "start": "2026-08-15", "end": "2026-08-20" },
+      "passengers": 2
+    },
+    "contactInfo": { "phone": "+966...", "notes": "..." },
+    "createdAt": "timestamp"
+  }
+}

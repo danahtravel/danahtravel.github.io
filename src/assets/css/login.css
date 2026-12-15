@@ -1,295 +1,195 @@
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+/* ============================================================
+   DANAH TRAVEL — LOGIN.CSS  (enhanced)
+   ------------------------------------------------------------
+   Standalone login theme. Class names preserved from the original
+   so it stays drop-in. Now on-brand (Purista + Janna LT from
+   /webfonts), RTL-ready, with a proper accessibility floor.
+
+   ⚠ SCOPE NOTE: your live Eleventy login page (login.html → base.njk)
+   is already styled by main.css (.login-section / .login-card), so it
+   does NOT load this file. Use this ONLY for a standalone login page,
+   and never load it globally — its body gradient would cover other
+   pages. If you want these looks on the live page, fold them into the
+   .login-card rules in main.css instead.
+   ============================================================ */
+
+/* ---- Brand fonts (same files as main.css) ------------------
+   Remove this @font-face block if main.css is also loaded on the page. */
+@font-face{
+  font-family:'Purista';
+  src:url('../webfonts/purista_light-webfont.woff2') format('woff2'),
+      url('../webfonts/Purista Light.ttf') format('truetype');
+  font-weight:300; font-style:normal; font-display:swap;
+}
+@font-face{
+  font-family:'Purista';
+  src:url('../webfonts/Purista.ttf') format('truetype');
+  font-weight:400; font-style:normal; font-display:swap;
+}
+@font-face{
+  font-family:'Purista';
+  src:url('../webfonts/purista_bold-webfont.woff2') format('woff2'),
+      url('../webfonts/Purista Bold.ttf') format('truetype');
+  font-weight:700; font-style:normal; font-display:swap;
+}
+@font-face{
+  font-family:'Janna LT';
+  src:url('../webfonts/Janna_LT_Regular.ttf') format('truetype');
+  font-weight:400; font-style:normal; font-display:swap;
 }
 
-body {
-  font-family: 'Inter', sans-serif;
-  background: linear-gradient(135deg, #0B1426 0%, #0F2050 50%, #1A3A8A 100%);
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  position: relative;
-  overflow-x: hidden;
+/* ---- Tokens (mirrors main.css) ----------------------------- */
+:root{
+  --blue:#3B82F6; --blue-dark:#1D4ED8;
+  --navy:#0B1426; --navy-2:#0F2050; --navy-3:#1A3A8A;
+  --ink:#0B1426; --muted:#5B6B8C; --line:#E2E8F0; --field:#F8FAFC;
+  --ff-head:'Purista','Janna LT','Segoe UI',sans-serif;
+  --ff-body:'Janna LT','Segoe UI',sans-serif;
+}
+
+*{ margin:0; padding:0; box-sizing:border-box; }
+
+body{
+  font-family:var(--ff-body);
+  background:linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 50%,var(--navy-3) 100%);
+  min-height:100vh;
+  display:flex; align-items:center; justify-content:center;
+  padding:20px; position:relative; overflow-x:hidden;
 }
 
 /* Animated background blobs */
-.blob {
-  position: absolute;
-  width: 400px;
-  height: 400px;
-  background: rgba(59,130,246,0.15);
-  border-radius: 50%;
-  filter: blur(80px);
-  z-index: 0;
-  animation: float 20s infinite ease-in-out;
+.blob{
+  position:absolute; width:400px; height:400px;
+  background:rgba(59,130,246,0.15); border-radius:50%;
+  filter:blur(80px); z-index:0; animation:float 20s infinite ease-in-out;
 }
-.blob-1 { top: -100px; left: -100px; }
-.blob-2 { bottom: -100px; right: -100px; animation-delay: -5s; background: rgba(96,165,250,0.1); }
-@keyframes float {
-  0%,100% { transform: translate(0,0) scale(1); }
-  50% { transform: translate(30px, 20px) scale(1.05); }
+.blob-1{ top:-100px; inset-inline-start:-100px; }
+.blob-2{ bottom:-100px; inset-inline-end:-100px; animation-delay:-5s; background:rgba(96,165,250,0.1); }
+@keyframes float{
+  0%,100%{ transform:translate(0,0) scale(1); }
+  50%    { transform:translate(30px,20px) scale(1.05); }
 }
 
 /* Main card */
-.login-container {
-  width: 100%;
-  max-width: 460px;
-  position: relative;
-  z-index: 2;
-}
+.login-container{ width:100%; max-width:460px; position:relative; z-index:2; }
 
-.login-card {
-  background: rgba(255,255,255,0.96);
-  backdrop-filter: blur(2px);
-  border-radius: 42px;
-  padding: 44px 40px;
-  box-shadow: 0 25px 50px -12px rgba(0,0,0,0.35);
-  transition: transform 0.3s ease;
-  border: 1px solid rgba(255,255,255,0.3);
+.login-card{
+  background:rgba(255,255,255,0.96);
+  backdrop-filter:blur(2px);
+  border-radius:32px;
+  padding:44px 40px;
+  box-shadow:0 25px 50px -12px rgba(0,0,0,0.35);
+  transition:transform .3s ease, box-shadow .3s ease;
+  border:1px solid rgba(255,255,255,0.3);
 }
-
-.login-card:hover {
-  transform: translateY(-4px);
-}
+.login-card:hover{ transform:translateY(-4px); box-shadow:0 30px 60px -12px rgba(0,0,0,0.4); }
 
 /* Brand */
-.brand {
-  text-align: center;
-  margin-bottom: 32px;
-}
-.logo {
-  font-size: 2.2rem;
-  font-weight: 800;
-  letter-spacing: -1px;
-  color: #0B1426;
-}
-.logo span {
-  color: #3B82F6;
-}
-.brand-sub {
-  font-size: 0.8rem;
-  color: #5B6B8C;
-  margin-top: 6px;
-  font-weight: 500;
-}
+.brand{ text-align:center; margin-bottom:32px; }
+.logo{ font-family:var(--ff-head); font-size:2.2rem; font-weight:700; letter-spacing:-1px; color:var(--ink); }
+.logo span{ color:var(--blue); }
+.brand-sub{ font-size:0.8rem; color:var(--muted); margin-top:6px; font-weight:500; letter-spacing:.5px; }
 
 /* Headline */
-.welcome-text {
-  text-align: center;
-  margin-bottom: 32px;
-}
-.welcome-text h1 {
-  font-size: 1.7rem;
-  font-weight: 700;
-  color: #0B1426;
-  margin-bottom: 6px;
-}
-.welcome-text p {
-  font-size: 0.85rem;
-  color: #5B6B8C;
-}
+.welcome-text{ text-align:center; margin-bottom:32px; }
+.welcome-text h1{ font-family:var(--ff-head); font-size:1.7rem; font-weight:700; color:var(--ink); margin-bottom:6px; }
+.welcome-text p{ font-size:0.85rem; color:var(--muted); }
 
 /* Form */
-.input-group {
-  margin-bottom: 20px;
+.input-group{ margin-bottom:20px; }
+.input-label{
+  display:flex; justify-content:space-between; align-items:baseline;
+  margin-bottom:8px; font-size:0.8rem; font-weight:600; color:#1E293B;
 }
-.input-label {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  margin-bottom: 8px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: #1E293B;
+.input-field{ position:relative; }
+.input-field i{
+  position:absolute; inset-inline-start:16px; top:50%; transform:translateY(-50%);
+  color:#94A3B8; font-size:1rem; pointer-events:none;
 }
-.input-field {
-  position: relative;
+.input-field input{
+  width:100%;
+  padding-block:14px; padding-inline:44px 16px;   /* logical = auto-flips in RTL */
+  border:1.5px solid var(--line); border-radius:16px;
+  font-size:0.9rem; font-family:var(--ff-body);
+  transition:border-color .2s, background .2s, box-shadow .2s;
+  background:var(--field); color:#0F172A;
 }
-.input-field i {
-  position: absolute;
-  left: 16px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: #94A3B8;
-  font-size: 1rem;
-  pointer-events: none;
+.input-field input:focus{
+  outline:none; border-color:var(--blue); background:#fff;
+  box-shadow:0 0 0 4px rgba(59,130,246,0.12);
 }
-.input-field input {
-  width: 100%;
-  padding: 14px 16px 14px 44px;
-  border: 1.5px solid #E2E8F0;
-  border-radius: 18px;
-  font-size: 0.9rem;
-  font-family: 'Inter', sans-serif;
-  transition: all 0.2s;
-  background: #F8FAFC;
-  color: #0F172A;
+.toggle-password{
+  position:absolute; inset-inline-end:16px; top:50%; transform:translateY(-50%);
+  cursor:pointer; color:#94A3B8; font-size:0.9rem; background:transparent; border:none;
 }
-.input-field input:focus {
-  outline: none;
-  border-color: #3B82F6;
-  background: white;
-  box-shadow: 0 0 0 4px rgba(59,130,246,0.1);
-}
-.toggle-password {
-  position: absolute;
-  right: 16px;
-  top: 50%;
-  transform: translateY(-50%);
-  cursor: pointer;
-  color: #94A3B8;
-  font-size: 0.9rem;
-  background: transparent;
-  border: none;
-}
+.toggle-password:hover{ color:var(--blue); }
 
 /* Options row */
-.options-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin: 20px 0 28px;
-}
-.checkbox {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.8rem;
-  color: #334155;
-  cursor: pointer;
-}
-.checkbox input {
-  width: 18px;
-  height: 18px;
-  cursor: pointer;
-  accent-color: #3B82F6;
-}
-.forgot-link {
-  font-size: 0.8rem;
-  color: #3B82F6;
-  text-decoration: none;
-  font-weight: 600;
-  transition: color 0.2s;
-}
-.forgot-link:hover {
-  color: #1D4ED8;
-  text-decoration: underline;
-}
+.options-row{ display:flex; justify-content:space-between; align-items:center; margin:20px 0 28px; }
+.checkbox{ display:flex; align-items:center; gap:8px; font-size:0.8rem; color:#334155; cursor:pointer; }
+.checkbox input{ width:18px; height:18px; cursor:pointer; accent-color:var(--blue); }
+.forgot-link{ font-size:0.8rem; color:var(--blue); text-decoration:none; font-weight:600; transition:color .2s; }
+.forgot-link:hover{ color:var(--blue-dark); text-decoration:underline; }
 
 /* Login button */
-.login-btn {
-  width: 100%;
-  background: #0F2050;
-  border: none;
-  padding: 14px;
-  border-radius: 30px;
-  color: white;
-  font-weight: 700;
-  font-size: 0.95rem;
-  cursor: pointer;
-  transition: all 0.25s;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin-bottom: 24px;
+.login-btn{
+  width:100%; background:var(--navy-2); border:none;
+  padding:14px; border-radius:30px; color:#fff; font-weight:700;
+  font-size:0.95rem; cursor:pointer; transition:all .25s;
+  display:flex; align-items:center; justify-content:center; gap:8px; margin-bottom:24px;
 }
-.login-btn:hover {
-  background: #1A3A8A;
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(15,32,80,0.3);
-}
+.login-btn:hover{ background:var(--navy-3); transform:translateY(-2px); box-shadow:0 8px 20px rgba(15,32,80,0.3); }
+.login-btn:active{ transform:translateY(0); }
 
 /* Divider */
-.divider {
-  display: flex;
-  align-items: center;
-  text-align: center;
-  margin: 24px 0;
-  color: #94A3B8;
-  font-size: 0.75rem;
-}
-.divider::before, .divider::after {
-  content: '';
-  flex: 1;
-  border-bottom: 1px solid #E2E8F0;
-}
-.divider span {
-  margin: 0 12px;
-}
+.divider{ display:flex; align-items:center; text-align:center; margin:24px 0; color:#94A3B8; font-size:0.75rem; }
+.divider::before, .divider::after{ content:''; flex:1; border-bottom:1px solid var(--line); }
+.divider span{ margin:0 12px; }
 
 /* Social buttons */
-.social-login {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 28px;
+.social-login{ display:flex; gap:12px; margin-bottom:28px; }
+.social-btn{
+  flex:1; background:#fff; border:1px solid var(--line); border-radius:30px;
+  padding:12px 0; font-size:0.85rem; font-weight:500;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  cursor:pointer; transition:all .2s; color:#1E293B; text-decoration:none;
 }
-.social-btn {
-  flex: 1;
-  background: white;
-  border: 1px solid #E2E8F0;
-  border-radius: 30px;
-  padding: 12px 0;
-  font-size: 0.85rem;
-  font-weight: 500;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  cursor: pointer;
-  transition: all 0.2s;
-  color: #1E293B;
-  text-decoration: none;
-}
-.social-btn i {
-  font-size: 1rem;
-}
-.social-btn:hover {
-  background: #F1F5F9;
-  border-color: #CBD5E1;
-  transform: translateY(-1px);
-}
+.social-btn i{ font-size:1rem; }
+.social-btn:hover{ background:#F1F5F9; border-color:#CBD5E1; transform:translateY(-1px); }
 
 /* Sign up link */
-.signup-link {
-  text-align: center;
-  font-size: 0.85rem;
-  color: #475569;
-}
-.signup-link a {
-  color: #3B82F6;
-  font-weight: 700;
-  text-decoration: none;
-}
-.signup-link a:hover {
-  text-decoration: underline;
-}
+.signup-link{ text-align:center; font-size:0.85rem; color:#475569; }
+.signup-link a{ color:var(--blue); font-weight:700; text-decoration:none; }
+.signup-link a:hover{ text-decoration:underline; }
 
 /* Footer note */
-.footer-note {
-  text-align: center;
-  margin-top: 32px;
-  font-size: 0.7rem;
-  color: #94A3B8;
+.footer-note{ text-align:center; margin-top:32px; font-size:0.7rem; color:#94A3B8; }
+
+/* ---- RTL ---------------------------------------------------
+   Most layout uses logical properties above, so it auto-flips.
+   These cover the few directional details. */
+[dir="rtl"] body            { direction:rtl; }
+[dir="rtl"] .input-label    { text-align:right; }
+[dir="rtl"] :is(.fa-arrow-right-to-bracket,.fa-arrow-right,.fa-angle-right){ transform:scaleX(-1); }
+
+/* ---- Accessibility floor ----------------------------------- */
+:where(a,button,input,.toggle-password):focus-visible{
+  outline:2px solid var(--blue); outline-offset:2px; border-radius:8px;
+}
+@media (prefers-reduced-motion: reduce){
+  .blob{ animation:none; }
+  *,*::before,*::after{ transition-duration:.001ms!important; animation-duration:.001ms!important; }
 }
 
 /* Responsive */
-@media (max-width: 520px) {
-  .login-card {
-	padding: 32px 24px;
-  }
-  .social-btn span {
-	display: none;
-  }
-  .social-btn i {
-	margin: 0;
-	font-size: 1.2rem;
-  }
-  .social-btn {
-	padding: 12px;
-  }
+@media (max-width:520px){
+  .login-card{ padding:32px 24px; border-radius:26px; }
+  .social-btn span{ display:none; }
+  .social-btn i{ margin:0; font-size:1.2rem; }
+  .social-btn{ padding:12px; }
+}
+
+/* Admin login accent */
+body.login-admin-theme .login-card {
+  border-top: 4px solid #EF4444;   /* Red stripe to signal restricted area */
 }

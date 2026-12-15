@@ -2,139 +2,321 @@
 layout: base.njk
 title: Client Dashboard | Danah Travel & Tourism
 description: Manage your bookings, view itineraries, and update your travel profile.
+permalink: /dashboard/
 pageScript: /assets/js/dashboard-page.js
 includeHomepageScript: false
 ---
 
-<section id="dashboard" class="section-py bg-2" style="min-height: 100vh; padding-top: calc(var(--nav-h) + 40px);">
+<!-- ============================================================
+     TRAVELER COMMAND CENTER — Dashboard
+     Authenticated route. Guard: /login/?redirect=/dashboard/
+     Reads: Itineraries, reservation_requests, payments,
+            users/{uid}.danahpoints, visa_submissions
+     Styling: /assets/css/portal.css (.dash-page design system)
+============================================================ -->
+<section id="dashboard" class="section-py bg-2 dash-page">
   <div class="container-xl">
-    
-    <div class="row g-5">
-      <div class="col-lg-3 col-md-4">
-        <div class="card-base" style="position: sticky; top: calc(var(--nav-h) + 20px);">
-          
-          <div class="text-center mb-4">
-            <img src="/media/images/profile/avatar-1.png" alt="User Avatar" class="team-avatar" style="width: 80px; height: 80px;" onerror="this.src='https://picsum.photos/100/100?random=50'">
-            <h3 style="font-family: var(--ff-body); font-size: 1.1rem; margin-bottom: 4px; color: var(--text-h);">Sarah Al-Rashid</h3>
-            <span class="tag" style="margin-bottom:0; font-size: 0.65rem;"><i class="fas fa-crown text-warning"></i> Elite Member</span>
-          </div>
+    <div class="dash-shell">
 
-          <hr style="border-color: var(--border); margin: 20px 0;">
+      <div class="dash-sidebar-overlay" id="dash-sidebar-overlay"></div>
 
-          <nav class="dash-nav" style="display: flex; flex-direction: column; gap: 8px;">
-            <a href="#overview" class="dash-link active"><i class="fas fa-border-all"></i> Overview</a>
-            <a href="#bookings" class="dash-link"><i class="fas fa-ticket-alt"></i> My Bookings</a>
-            <a href="#visas" class="dash-link"><i class="fas fa-passport"></i> Visa Status</a>
-            <a href="#saved" class="dash-link"><i class="fas fa-heart"></i> Saved Packages</a>
-            <a href="#settings" class="dash-link"><i class="fas fa-cog"></i> Settings</a>
-            <a href="#" onclick="handleLogout()" class="dash-link text-danger mt-3" style="background: rgba(239, 68, 68, 0.05);"><i class="fas fa-sign-out-alt"></i> Logout</a>
-          </nav>
+      <!-- ================= DASHBOARD SIDEBAR ================= -->
+      <aside class="dash-sidebar" id="dash-sidebar" aria-label="Dashboard navigation" data-i18n-aria-label="dash2.sidebar.aria">
+        <div class="dash-sidebar-head">
+          <a href="/dashboard/" class="dash-sidebar-brand">
+            <i class="fas fa-gauge-high" aria-hidden="true"></i>
+            <span data-i18n="nav.dashboard">My Dashboard</span>
+          </a>
+          <button type="button" class="dash-sidebar-close" id="dash-sidebar-close" aria-label="Close dashboard menu" data-i18n-aria-label="dash2.sidebar.close">
+            <i class="fas fa-times" aria-hidden="true"></i>
+          </button>
         </div>
-      </div>
 
-      <div class="col-lg-9 col-md-8">
-        
-        <div class="d-flex justify-content-between align-items-end mb-4">
-          <div>
-            <h1 class="sec-title mb-1" style="font-size: 2rem;">Welcome back, Sarah!</h1>
-            <p style="color: var(--text-muted); font-size: 0.9rem;">Here is your travel summary and upcoming itineraries.</p>
-          </div>
-          <a href="/reservation/" class="btn-blue" style="padding: 10px 20px; font-size: 0.8rem;">
-            <i class="fas fa-plus"></i> New Booking
+        <nav class="dash-sidebar-nav" aria-label="Dashboard sections" data-i18n-aria-label="dash2.tabsAria">
+          <div class="dash-sidebar-section" data-i18n="dash2.sidebar.overview">Overview</div>
+          <a href="/dashboard/#trips" class="dash-sidebar-link is-active" data-dash-nav="trips">
+            <i class="fas fa-suitcase-rolling" aria-hidden="true"></i>
+            <span data-i18n="dash2.tab.trips">Upcoming Trips</span>
+          </a>
+          <a href="/dashboard/#invoices" class="dash-sidebar-link" data-dash-nav="payments">
+            <i class="fas fa-file-invoice-dollar" aria-hidden="true"></i>
+            <span data-i18n="dash2.tab.payments">Payments &amp; Invoices</span>
+          </a>
+          <a href="/dashboard/#shortcuts" class="dash-sidebar-link" data-dash-nav="shortcuts">
+            <i class="fas fa-table-cells-large" aria-hidden="true"></i>
+            <span data-i18n="dash2.tab.shortcuts">Portal Shortcuts</span>
+          </a>
+
+          <div class="dash-sidebar-section" data-i18n="dash2.sidebar.travel">My Travel</div>
+          <a href="/my_bookings/" class="dash-sidebar-link">
+            <i class="fas fa-ticket" aria-hidden="true"></i>
+            <span data-i18n="nav.myBookings">My Bookings</span>
+          </a>
+          <a href="/document_vault/" class="dash-sidebar-link">
+            <i class="fas fa-shield-halved" aria-hidden="true"></i>
+            <span data-i18n="nav.documentVault">Document Vault</span>
+          </a>
+          <a href="/loyalty_rewards/" class="dash-sidebar-link">
+            <i class="fas fa-coins" aria-hidden="true"></i>
+            <span data-i18n="nav.rewards">Danah Rewards</span>
+          </a>
+          <a href="/profile_settings/" class="dash-sidebar-link">
+            <i class="fas fa-user-gear" aria-hidden="true"></i>
+            <span data-i18n="nav.profileSettings">Profile &amp; Settings</span>
+          </a>
+        </nav>
+
+        <div class="dash-sidebar-foot">
+          <a href="/product_room/" class="btn-blue">
+            <i class="fas fa-box-open me-2" aria-hidden="true"></i>
+            <span data-i18n="dash2.action.packages">Explore Packages</span>
           </a>
         </div>
+      </aside>
 
-        <div class="row g-4 mb-5">
-          <div class="col-sm-4">
-            <div class="card-base p-4 d-flex align-items-center gap-3">
-              <div class="icon-box" style="width: 48px; height: 48px; font-size: 1.1rem;"><i class="fas fa-plane"></i></div>
-              <div>
-                <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 1px;">Upcoming Trips</div>
-                <div style="font-family: var(--ff-head); font-size: 1.5rem; font-weight: 900; color: var(--text-h); line-height: 1;">2</div>
-              </div>
-            </div>
+      <div class="dash-main">
+
+        <div class="dash-mobile-bar">
+          <button type="button" id="dash-sidebar-toggle" aria-controls="dash-sidebar" aria-expanded="false" aria-label="Open dashboard menu" data-i18n-aria-label="dash2.sidebar.open">
+            <i class="fas fa-bars" aria-hidden="true"></i>
+          </button>
+          <span data-i18n="nav.dashboard">My Dashboard</span>
+        </div>
+
+    <!-- ================= TRAVELER HEADER BAR ================= -->
+    <header class="card-base dash-header" aria-labelledby="dash-profile-name">
+      <div class="dash-header-row">
+        <div class="dash-identity">
+          <div class="dash-avatar-wrap">
+            <img id="profile-avatar-img" src="/media/images/man.png" alt="Traveler avatar"
+                 data-i18n-alt="dash2.avatarAlt" class="dash-avatar"
+                 onerror="this.onerror=null;this.src='/media/images/man.png';">
+            <label for="avatar-input" class="dash-avatar-edit" title="Change profile photo"
+                   data-i18n-title="dash2.changePhoto" aria-label="Change profile photo"
+                   data-i18n-aria-label="dash2.changePhoto">
+              <i class="fas fa-camera" aria-hidden="true"></i>
+            </label>
+            <input type="file" id="avatar-input" accept="image/*" style="display:none;">
           </div>
-          <div class="col-sm-4">
-            <div class="card-base p-4 d-flex align-items-center gap-3">
-              <div class="icon-box" style="width: 48px; height: 48px; font-size: 1.1rem; background: rgba(16, 185, 129, 0.1); color: var(--green);"><i class="fas fa-passport"></i></div>
-              <div>
-                <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 1px;">Active Visas</div>
-                <div style="font-family: var(--ff-head); font-size: 1.5rem; font-weight: 900; color: var(--text-h); line-height: 1;">1</div>
-              </div>
+
+          <div class="dash-identity-text">
+            <span id="dash-welcome-title" class="dash-kicker" data-i18n="dash2.welcome">Welcome back</span>
+            <h1 id="dash-profile-name" class="dash-name" data-i18n="dash2.loading">Loading…</h1>
+            <div class="dash-meta-row">
+              <i class="fas fa-envelope me-1" aria-hidden="true"></i>
+              <span id="dash-profile-email" class="dash-email">—</span>
             </div>
-          </div>
-          <div class="col-sm-4">
-            <div class="card-base p-4 d-flex align-items-center gap-3">
-              <div class="icon-box" style="width: 48px; height: 48px; font-size: 1.1rem; background: rgba(245, 158, 11, 0.1); color: var(--amber);"><i class="fas fa-coins"></i></div>
-              <div>
-                <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 1px;">Danah Points</div>
-                <div style="font-family: var(--ff-head); font-size: 1.5rem; font-weight: 900; color: var(--text-h); line-height: 1;">4,250</div>
-              </div>
+            <div class="dash-badges">
+              <span id="dash-verified-pill" class="dash-pill is-success" hidden>
+                <i id="dash-verified-icon" class="fas fa-circle-check me-1" aria-hidden="true"></i>
+                <span id="dash-verified-text" data-i18n="dash2.verified">Verified</span>
+              </span>
+              <span id="dash-tier-badge" class="dash-pill is-tier is-explorer">
+                <i id="dash-tier-icon" class="fas fa-compass" aria-hidden="true"></i>
+                <span id="dash-tier-name" data-i18n="loyalty.tier.explorer">Explorer</span>
+              </span>
             </div>
           </div>
         </div>
 
-        <h3 style="font-family: var(--ff-body); font-size: 1.2rem; font-weight: 700; color: var(--text-h); margin-bottom: 16px;">Upcoming Itineraries</h3>
-        
-        <div class="card-base mb-4" style="padding: 24px;">
-          <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
-            <div class="d-flex align-items-center gap-3">
-              <div style="width: 44px; height: 44px; border-radius: 10px; background: var(--bg-2); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;">
-                <img src="https://upload.wikimedia.org/wikipedia/commons/d/d0/Emirates_logo.svg" alt="Emirates" style="width: 24px; height: 24px; object-fit: contain;">
-              </div>
-              <div>
-                <h5 style="margin: 0; font-family: var(--ff-body); font-size: 1rem; color: var(--text-h); font-weight: 700;">Riyadh (RUH) &rarr; Dubai (DXB)</h5>
-                <span style="font-size: 0.8rem; color: var(--text-muted);">Emirates Airlines • Flight EK 802 • Business Class</span>
-              </div>
-            </div>
-            <div class="pill-green" style="margin: 0;">Confirmed</div>
-          </div>
-          
-          <div class="row g-3" style="background: var(--bg-2); border-radius: 12px; padding: 16px; margin-top: 8px;">
-            <div class="col-4">
-              <div style="font-size: 0.7rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Departure</div>
-              <div style="font-weight: 700; color: var(--text-h); font-size: 0.9rem;">12 Aug, 08:45 AM</div>
-            </div>
-            <div class="col-4">
-              <div style="font-size: 0.7rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Arrival</div>
-              <div style="font-weight: 700; color: var(--text-h); font-size: 0.9rem;">12 Aug, 11:35 AM</div>
-            </div>
-            <div class="col-4 text-end">
-              <button class="btn-outline" style="padding: 8px 14px; font-size: 0.75rem;"><i class="fas fa-download"></i> E-Ticket</button>
-            </div>
-          </div>
+        <div class="dash-header-side">
+          <button type="button" id="btn-logout" class="btn-outline dash-logout-btn">
+            <i class="fas fa-right-from-bracket me-2" aria-hidden="true"></i>
+            <span data-i18n="nav.logout">Logout</span>
+          </button>
         </div>
+      </div>
 
-        <div class="card-base" style="padding: 24px;">
-          <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
-            <div class="d-flex align-items-center gap-3">
-              <div style="width: 44px; height: 44px; border-radius: 10px; background: var(--bg-2); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;">
-                <img src="https://upload.wikimedia.org/wikipedia/commons/2/24/Saudia_logo.svg" alt="Saudia" style="width: 24px; height: 24px; object-fit: contain;">
-              </div>
-              <div>
-                <h5 style="margin: 0; font-family: var(--ff-body); font-size: 1rem; color: var(--text-h); font-weight: 700;">Dubai (DXB) &rarr; Riyadh (RUH)</h5>
-                <span style="font-size: 0.8rem; color: var(--text-muted);">Saudia • Flight SV 551 • Business Class</span>
-              </div>
-            </div>
-            <div class="pill-green" style="margin: 0; background: rgba(59, 130, 246, 0.1); color: var(--blue);">Processing</div>
-          </div>
-          
-          <div class="row g-3" style="background: var(--bg-2); border-radius: 12px; padding: 16px; margin-top: 8px;">
-            <div class="col-4">
-              <div style="font-size: 0.7rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Departure</div>
-              <div style="font-weight: 700; color: var(--text-h); font-size: 0.9rem;">18 Aug, 02:15 PM</div>
-            </div>
-            <div class="col-4">
-              <div style="font-size: 0.7rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Arrival</div>
-              <div style="font-weight: 700; color: var(--text-h); font-size: 0.9rem;">18 Aug, 03:20 PM</div>
-            </div>
-            <div class="col-4 text-end">
-              <button class="btn-outline" style="padding: 8px 14px; font-size: 0.75rem; opacity: 0.5; cursor: not-allowed;" disabled>Pending</button>
-            </div>
-          </div>
+      <div class="dash-actions" role="group" aria-label="Quick actions" data-i18n-aria-label="dash2.actionsAria">
+        <a href="/product_room/" class="btn-blue dash-action-btn">
+          <i class="fas fa-box-open me-2" aria-hidden="true"></i>
+          <span data-i18n="dash2.action.packages">Explore Packages</span>
+        </a>
+        <a href="/flights/" class="btn-outline dash-action-btn">
+          <i class="fas fa-plane-departure me-2" aria-hidden="true"></i>
+          <span data-i18n="dash2.action.flights">Flight Search</span>
+        </a>
+        <a href="/custom_trip/" class="btn-outline dash-action-btn">
+          <i class="fas fa-route me-2" aria-hidden="true"></i>
+          <span data-i18n="dash2.action.customTrip">New Custom Trip</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- ================= KPI SUMMARY GRID ================= -->
+    <div class="dash-kpi-grid" aria-label="Traveler summary" data-i18n-aria-label="dash2.kpiAria">
+      <div class="card-base dash-kpi">
+        <div class="dash-kpi-icon is-blue" aria-hidden="true"><i class="fas fa-plane-departure"></i></div>
+        <div class="dash-kpi-body">
+          <div class="dash-kpi-label" data-i18n="dash2.kpi.activeTrips">Active Itineraries</div>
+          <div class="dash-kpi-value" id="kpi-active-trips">—</div>
+          <div class="dash-kpi-sub" data-i18n="dash2.kpi.activeTripsSub">Confirmed and processing</div>
         </div>
+      </div>
 
+      <div class="card-base dash-kpi">
+        <div class="dash-kpi-icon is-amber" aria-hidden="true"><i class="fas fa-coins"></i></div>
+        <div class="dash-kpi-body">
+          <div class="dash-kpi-label" data-i18n="dash2.kpi.rewards">Danah Rewards Balance</div>
+          <div class="dash-kpi-value" id="stat-points">—</div>
+          <div class="dash-kpi-sub" data-i18n="loyalty.points">Danah Points</div>
+        </div>
+      </div>
+
+      <div class="card-base dash-kpi">
+        <div class="dash-kpi-icon is-green" aria-hidden="true"><i class="fas fa-circle-check"></i></div>
+        <div class="dash-kpi-body">
+          <div class="dash-kpi-label" data-i18n="dash2.kpi.paidBookings">Total Paid Bookings</div>
+          <div class="dash-kpi-value" id="kpi-paid-bookings">—</div>
+          <div class="dash-kpi-sub" data-i18n="dash2.kpi.paidBookingsSub">Captured payments</div>
+        </div>
+      </div>
+
+      <div class="card-base dash-kpi">
+        <div class="dash-kpi-icon is-violet" aria-hidden="true"><i class="fas fa-passport"></i></div>
+        <div class="dash-kpi-body">
+          <div class="dash-kpi-label" data-i18n="dash2.kpi.visa">Visa &amp; Document Status</div>
+          <div class="dash-kpi-value" id="kpi-visa-status">—</div>
+          <div class="dash-kpi-sub" id="kpi-visa-sub">—</div>
+        </div>
       </div>
     </div>
+
+    <!-- ================= TABBED WORKSPACE ================= -->
+    <div class="card-base dash-workspace">
+      <div class="dash-tabs" role="tablist" aria-label="Dashboard sections" data-i18n-aria-label="dash2.tabsAria">
+        <button type="button" class="dash-tab is-active" id="tab-trips" role="tab"
+                aria-selected="true" aria-controls="panel-trips" data-tab="trips">
+          <i class="fas fa-suitcase-rolling" aria-hidden="true"></i>
+          <span data-i18n="dash2.tab.trips">Upcoming Trips</span>
+          <span class="dash-tab-count" id="tab-trips-count">0</span>
+        </button>
+        <button type="button" class="dash-tab" id="tab-payments" role="tab"
+                aria-selected="false" aria-controls="panel-payments" data-tab="payments" tabindex="-1">
+          <i class="fas fa-file-invoice-dollar" aria-hidden="true"></i>
+          <span data-i18n="dash2.tab.payments">Payments &amp; Invoices</span>
+          <span class="dash-tab-count" id="tab-payments-count">0</span>
+        </button>
+        <button type="button" class="dash-tab" id="tab-shortcuts" role="tab"
+                aria-selected="false" aria-controls="panel-shortcuts" data-tab="shortcuts" tabindex="-1">
+          <i class="fas fa-table-cells-large" aria-hidden="true"></i>
+          <span data-i18n="dash2.tab.shortcuts">Portal Shortcuts</span>
+        </button>
+      </div>
+
+      <!-- UPCOMING TRIPS -->
+      <div id="panel-trips" class="dash-panel" role="tabpanel" aria-labelledby="tab-trips" data-panel="trips">
+        <div id="itineraries-container">
+          <div class="dash-skeleton-list">
+            <div class="dash-skeleton-card" aria-hidden="true">
+              <div class="dash-skeleton-block dash-skeleton-icon"></div>
+              <div class="dash-skeleton-lines">
+                <div class="dash-skeleton-block dash-skeleton-line short"></div>
+                <div class="dash-skeleton-block dash-skeleton-line"></div>
+              </div>
+            </div>
+            <div class="dash-skeleton-card" aria-hidden="true">
+              <div class="dash-skeleton-block dash-skeleton-icon"></div>
+              <div class="dash-skeleton-lines">
+                <div class="dash-skeleton-block dash-skeleton-line short"></div>
+                <div class="dash-skeleton-block dash-skeleton-line"></div>
+              </div>
+            </div>
+            <div class="dash-skeleton-card" aria-hidden="true">
+              <div class="dash-skeleton-block dash-skeleton-icon"></div>
+              <div class="dash-skeleton-lines">
+                <div class="dash-skeleton-block dash-skeleton-line short"></div>
+                <div class="dash-skeleton-block dash-skeleton-line"></div>
+              </div>
+            </div>
+          </div>
+          <p class="dash-skeleton-label mt-3 mb-0">
+            <i class="fas fa-spinner fa-spin me-2" aria-hidden="true"></i>
+            <span data-i18n="dash2.trips.loading">Loading your trips…</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- PAYMENTS & INVOICES -->
+      <div id="panel-payments" class="dash-panel" role="tabpanel" aria-labelledby="tab-payments" data-panel="payments" hidden>
+        <div class="dash-table-wrap table-responsive">
+          <table class="table dash-table align-middle mb-0">
+            <thead>
+              <tr>
+                <th scope="col" data-i18n="dash2.pay.ref">Reference</th>
+                <th scope="col" data-i18n="dash2.pay.gateway">Gateway</th>
+                <th scope="col" data-i18n="dash2.pay.date">Date</th>
+                <th scope="col" data-i18n="dash2.pay.amount">Amount</th>
+                <th scope="col" data-i18n="dash2.pay.status">Status</th>
+              </tr>
+            </thead>
+            <tbody id="invoices-tbody">
+              <tr id="invoices-loading-row">
+                <td colspan="5" class="text-center py-4" style="color: var(--text-muted);">
+                  <i class="fas fa-spinner fa-spin me-2" aria-hidden="true"></i>
+                  <span data-i18n="dash2.payments.loading">Loading your payments…</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PORTAL SHORTCUTS -->
+      <div id="panel-shortcuts" class="dash-panel" role="tabpanel" aria-labelledby="tab-shortcuts" data-panel="shortcuts" hidden>
+        <div class="row g-3">
+          <div class="col-12 col-sm-6 col-xl-3">
+            <a href="/my_bookings/" class="dash-shortcut h-100">
+              <div class="dash-kpi-icon is-blue" aria-hidden="true"><i class="fas fa-ticket"></i></div>
+              <h3 data-i18n="dash2.shortcut.bookings.title">My Bookings</h3>
+              <p data-i18n="dash2.shortcut.bookings.desc">Manage upcoming trips, download e-tickets and request changes.</p>
+              <span class="dash-shortcut-open">
+                <span data-i18n="dash2.shortcut.open">Open</span>
+                <i class="fas fa-arrow-right" aria-hidden="true"></i>
+              </span>
+            </a>
+          </div>
+
+          <div class="col-12 col-sm-6 col-xl-3">
+            <a href="/document_vault/" class="dash-shortcut h-100">
+              <div class="dash-kpi-icon is-violet" aria-hidden="true"><i class="fas fa-shield-halved"></i></div>
+              <h3 data-i18n="dash2.shortcut.vault.title">Document Vault</h3>
+              <p data-i18n="dash2.shortcut.vault.desc">Store your passport, Iqama and visa documents securely.</p>
+              <span class="dash-shortcut-open">
+                <span data-i18n="dash2.shortcut.open">Open</span>
+                <i class="fas fa-arrow-right" aria-hidden="true"></i>
+              </span>
+            </a>
+          </div>
+
+          <div class="col-12 col-sm-6 col-xl-3">
+            <a href="/loyalty_rewards/" class="dash-shortcut h-100">
+              <div class="dash-kpi-icon is-amber" aria-hidden="true"><i class="fas fa-coins"></i></div>
+              <h3 data-i18n="dash2.shortcut.rewards.title">Danah Rewards</h3>
+              <p data-i18n="dash2.shortcut.rewards.desc">Track points, tier progress and redeem travel rewards.</p>
+              <span class="dash-shortcut-open">
+                <span data-i18n="dash2.shortcut.open">Open</span>
+                <i class="fas fa-arrow-right" aria-hidden="true"></i>
+              </span>
+            </a>
+          </div>
+
+          <div class="col-12 col-sm-6 col-xl-3">
+            <a href="/profile_settings/" class="dash-shortcut h-100">
+              <div class="dash-kpi-icon is-green" aria-hidden="true"><i class="fas fa-user-gear"></i></div>
+              <h3 data-i18n="dash2.shortcut.profile.title">Profile &amp; Settings</h3>
+              <p data-i18n="dash2.shortcut.profile.desc">Update your traveler details, co-travelers and security.</p>
+              <span class="dash-shortcut-open">
+                <span data-i18n="dash2.shortcut.open">Open</span>
+                <i class="fas fa-arrow-right" aria-hidden="true"></i>
+              </span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+      </div><!-- /.dash-main -->
+    </div><!-- /.dash-shell -->
   </div>
 </section>

@@ -1,0 +1,271 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ==========================================
+    // HELPER FUNCTIONS
+    // ==========================================
+    function isAuthenticated() { 
+      return request.auth != null; 
+    }
+    
+    function isOwner(uid) { 
+      return isAuthenticated() && request.auth.uid == uid; 
+    }
+    
+    // Tier 1: General Admins (Sub-Admins / Staff)
+    function isAdmin() { 
+      return isAuthenticated() && (
+        request.auth.token.admin == true ||
+        request.auth.token.email.matches(".*@danahtravel\\.sa") ||
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'
+      ); 
+    }
+
+    // Tier 2: Master Admins (Absolute Authority)
+    function isMasterAdmin() {
+      return isAuthenticated() && (
+        request.auth.token.email == "admin@danahtravel.sa" ||
+        request.auth.token.email == "danah.travel.comp@gmail.com" ||
+        request.auth.token.email == "mhstudios.836@gmail.com"
+      );
+    }
+
+	// ==========================================
+    // 1. USERS & SUBCOLLECTIONS
+    // ==========================================
+    match /users/{uid} {
+      // Anyone with Admin access can READ the table
+      allow read: if isOwner(uid) || isAdmin();
+      
+      // Creation: Cannot assign own role, points, or status
+      allow create: if isOwner(uid) && !request.resource.data.keys().hasAny(['role', 'danahPoints', 'danahpoints', 'status']);
+      
+      // Update: The Core Firewall
+      allow update: if 
+        // 1. User updating their own profile (cannot touch protected fields)
+        (isOwner(uid) && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'danahPoints', 'danahpoints', 'status']))
+        ||
+        // 2. Sub-Admins updating general data and points (cannot touch role or status)
+        (isAdmin() && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'status']))
+        ||
+        // 3. Master Admins have absolute power over all fields
+        isMasterAdmin();
+
+      // Only Master Admins can delete users
+      allow delete: if isMasterAdmin();
+
+      match /companions/{companionId} {
+        // Traveler owns their co-traveler list; staff may review it read-only.
+        allow read, write: if isOwner(uid);
+        allow read: if isAdmin();
+      }
+
+      match /saved/{packageId} {
+        allow read, write: if isOwner(uid) || isAdmin();
+      }
+    }
+
+    // ==========================================
+    // 2. INVENTORY & PRODUCTS (Packages Center)
+    // ==========================================
+    match /inventory/{docId} {
+      allow read: if true; 
+      allow write: if isAdmin();
+    }
+
+    match /products/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Public carrier registry: airline names and local SVG logos for storefront cards.
+    // Only staff can edit the registry; every visitor can read it.
+    match /airlines/{code} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ==========================================
+    // 3. PAYMENTS & INVOICES & ITINERARIES
+    // ==========================================
+    // SNB ePay Agreement Clauses 2-5, 2-6, 5-1-2, 6-1, 6-5-6, 8-14:
+    // Payment records are a mandatory 2-year immutable audit trail. Only the
+    // backend (Admin SDK, which bypasses rules) may create, settle or refund
+    // them. Clients can never create, overwrite, or delete settled records.
+    match /payments/{orderRef} {
+      allow read: if isAuthenticated() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow create, update, delete: if false;
+    }
+
+    match /invoices/{invoiceId} {
+      allow read: if isAuthenticated() && (resource.data.clientId == request.auth.uid || resource.data.clientEmail == request.auth.token.email || isAdmin());
+      allow write: if isAdmin();
+    }
+
+    match /Itineraries/{itineraryId} {
+      // Owner reads via `uid` or `userId`; admin reads and writes.
+      // .get() avoids a rule error when a legacy doc omits one of the keys.
+      allow read: if isAdmin() || (isAuthenticated() && (
+        resource.data.get('uid', '') == request.auth.uid ||
+        resource.data.get('userId', '') == request.auth.uid
+      ));
+      allow write: if isAdmin();
+    }
+
+    // ==========================================
+    // 4. CREDENTIALS & IDENTITY
+    // ==========================================
+    match /credentials/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create: if isOwner(uid) 
+        && request.resource.data.uid == request.auth.uid 
+        && request.resource.data.get('verificationStatus', 'pending') == 'pending';
+      allow update: if (isOwner(uid) && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['verificationStatus'])) 
+        || isAdmin();
+    }
+
+    // ==========================================
+    // 4b. VISA & DOCUMENT VAULT (Traveler Portal)
+    // Travelers submit their own passport / Iqama / visa documents.
+    // Submissions always enter as 'pending' — only staff can approve.
+    // ==========================================
+    match /visa_submissions/{docId} {
+      allow create: if isAuthenticated()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pending';
+      allow read: if isAuthenticated() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow update, delete: if isAdmin();
+    }
+
+    // ==========================================
+    // 5. PUBLIC SUBMISSIONS / GUEST FORMS
+    // ==========================================
+    match /reservation_requests/{requestId} {
+      allow create: if true; // Guests can submit without login
+      allow read: if isAuthenticated() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow update, delete: if isAdmin();
+    }
+
+    match /contact_messages/{docId} {
+      allow create: if true;
+      allow read, update, delete: if isAdmin();
+    }
+
+    match /app_interest/{docId} {
+      allow create: if true;
+      allow read, delete: if isAdmin();
+    }
+
+    match /testimonials_submissions/{docId} {
+      allow create: if true;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // ==========================================
+    // 6. SYSTEM LOGS, REWARDS & STATS
+    // ==========================================
+    match /activity_log/{docId} {
+      allow read: if (isAuthenticated() && resource.data.uid == request.auth.uid) || isAdmin();
+      allow create: if isAuthenticated() && request.resource.data.uid == request.auth.uid;
+    }
+
+    // Rewards ledger: owners read their own history, admins settle it.
+    // A traveler may only file a redemption REQUEST — never mint points.
+    match /rewards_transactions/{docId} {
+      allow read: if isAdmin() || (isAuthenticated() && (
+        resource.data.get('uid', '') == request.auth.uid ||
+        resource.data.get('userId', '') == request.auth.uid
+      ));
+      allow create: if isAdmin() || (isAuthenticated()
+        && request.resource.data.get('uid', '') == request.auth.uid
+        && request.resource.data.get('status', '') == 'REQUESTED');
+      allow update, delete: if isAdmin();
+    }
+
+    match /support_tickets/{docId} {
+      allow read: if (isAuthenticated() && resource.data.uid == request.auth.uid) || isAdmin();
+      allow create: if isAuthenticated() && request.resource.data.uid == request.auth.uid;
+      allow update: if isAdmin();
+    }
+
+    match /stats/{docId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+	
+	// ==========================================
+    // 7. HR OPERATIONS & STAFF TELEMETRY (ADD HERE)
+    // ==========================================
+    match /staff_audit_trail/{logId} {
+      allow read: if isAdmin();
+      allow create: if isAuthenticated() && isAdmin();
+      allow update, delete: if false; // Immutable audit logs
+    }
+
+    match /hr_applications/{appId} {
+      allow create: if true; // Public candidates can submit applications
+      allow read, update, delete: if isAdmin();
+    }
+	
+	// ==========================================
+    // 8. HOTELS & DYNAMIC SYSTEM CONFIGS
+    // ==========================================
+    match /hotels/{hotelId} {
+      allow read: if true; // Public access for map markers and search filters
+      allow write: if isAdmin();
+    }
+
+    match /system_configs/{configId} {
+      allow read: if true; // Public access for Master Payload dropdown synchronization
+      allow write: if isAdmin();
+    }
+
+    // ==========================================
+    // 9. OTA PLATFORM COLLECTIONS (55-page surface)
+    // ==========================================
+
+    // Umrah departures are shown publicly on /umrah_packages/.
+    match /umrah_groups/{groupId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // CMS entries (banners, destinations, FAQs, guides) render on public pages.
+    match /cms_content/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Internal commercial data — staff only, no public read.
+    match /pricing_rules/{docId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /refund_requests/{docId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /b2b_agents/{docId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /custom_quotes/{docId} {
+      allow read, update, delete: if isAdmin();
+      // Public visitors may submit a bespoke trip request via /custom_trip/.
+      // Only 'new' submissions are accepted from non-staff; staff can create any status.
+      allow create: if isAdmin() || request.resource.data.status == 'new';
+    }
+
+    match /audit_logs/{docId} {
+      allow read, write: if isAdmin();
+    }
+
+    // ==========================================
+    // DEFAULT CATCH-ALL (DENY ALL UNMATCHED)
+    // ==========================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

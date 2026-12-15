@@ -1,0 +1,295 @@
+---
+layout: base.njk
+title: Cancellation & Refund Policy | Danah Travel & Tourism
+description: KSA-compliant cancellation and refund schedule for flights, hotels, packages and Umrah, including non-refundable Nusuk permit rules.
+includeHomepageScript: false
+---
+
+<!-- ============================================================
+     REFUND POLICY
+     Mirrors the tier engine in /admin/refunds_disputes_admin/:
+       Standard : 30+ days 10% · 14–29 days 25% · 7–13 days 50% · <7 days 100%
+       Umrah    : 30+ days 25% · 14–29 days 50% · 7–13 days 75% · <7 days 100%
+       Nusuk permits are non-refundable. VAT (15%) applies to the penalty.
+============================================================ -->
+<section class="section-py bg-2" style="min-height: 100vh; padding-top: calc(var(--nav-h) + 40px);">
+  <div class="container-xl">
+
+    <div class="text-center mb-5 reveal">
+      <span class="tag mb-2"><i class="fas fa-file-invoice" aria-hidden="true"></i> <span data-i18n="refundpg.hero.tag">Cancellation &amp; Refunds</span></span>
+      <h1 class="sec-title mb-2" style="font-size: 2.2rem;" data-i18n="refundpg.hero.title">Cancellation &amp; refund policy</h1>
+      <p class="mx-auto mb-2" style="max-width: 700px; color: var(--text-muted); font-size: .95rem; line-height: 1.75;" data-i18n="refundpg.hero.sub">
+        Clear, transparent cancellation tiers for every Danah booking — aligned with Saudi consumer protection rules and ZATCA invoicing.
+      </p>
+      <p class="mb-0" style="font-size: .76rem; color: var(--text-muted);" data-i18n="refundpg.hero.updated">Last updated: December 2026</p>
+    </div>
+
+    <!-- INTRO -->
+    <div class="glass-card p-4 p-md-5 mb-4 reveal" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 22px;">
+      <h2 class="h5 fw-bold mb-2" style="font-family: var(--ff-head); color: var(--text-h);" data-i18n="refundpg.intro.title">Our commitment</h2>
+      <p class="mb-0" style="font-size: .9rem; color: var(--text-p); line-height: 1.8;" data-i18n="refundpg.intro.p">
+        We aim to settle every cancellation fairly and promptly. The penalty tiers below match the cancellation calculator used by our operations team, and every confirmed refund is documented with a ZATCA-compliant credit note. Nothing in this policy limits your rights under the laws of the Kingdom of Saudi Arabia.
+      </p>
+    </div>
+
+    <!-- STANDARD TIERS -->
+    <div class="glass-card p-4 p-md-5 mb-4 reveal" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 22px;">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+          <h2 class="h5 fw-bold mb-1" style="font-family: var(--ff-head); color: var(--text-h);" data-i18n="refundpg.tiers.title">Standard cancellation schedule</h2>
+          <p class="mb-0" style="font-size: .84rem; color: var(--text-muted);" data-i18n="refundpg.tiers.sub">
+            Applies to flights, hotels and packages. The penalty is calculated on the booking amount.
+          </p>
+        </div>
+        <span class="refund-badge" data-i18n="refundpg.tiers.badge">ZATCA-aligned tiers</span>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table align-middle mb-0 refund-table">
+          <thead>
+            <tr>
+              <th data-i18n="refundpg.table.window">Days before departure</th>
+              <th data-i18n="refundpg.table.penalty">Cancellation penalty</th>
+              <th data-i18n="refundpg.table.refund">Refundable to client</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-i18n="refundpg.tier1.days">30 days or more</td>
+              <td data-i18n="refundpg.tier1.rate">10%</td>
+              <td data-i18n="refundpg.tier1.refund">Booking amount minus penalty and 15% VAT on the penalty</td>
+            </tr>
+            <tr>
+              <td data-i18n="refundpg.tier2.days">14–29 days</td>
+              <td data-i18n="refundpg.tier2.rate">25%</td>
+              <td data-i18n="refundpg.tier2.refund">Booking amount minus penalty and 15% VAT on the penalty</td>
+            </tr>
+            <tr>
+              <td data-i18n="refundpg.tier3.days">7–13 days</td>
+              <td data-i18n="refundpg.tier3.rate">50%</td>
+              <td data-i18n="refundpg.tier3.refund">Booking amount minus penalty and 15% VAT on the penalty</td>
+            </tr>
+            <tr>
+              <td data-i18n="refundpg.tier4.days">Less than 7 days</td>
+              <td data-i18n="refundpg.tier4.rate">100%</td>
+              <td data-i18n="refundpg.tier4.refund">No refund — 100% penalty</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="mt-3 mb-0" style="font-size: .8rem; color: var(--text-muted);" data-i18n="refundpg.formula">
+        Refundable amount = booking amount − penalty − (penalty × 15% VAT).
+      </p>
+    </div>
+
+    <!-- UMRAH TIERS -->
+    <div class="glass-card p-4 p-md-5 mb-4 reveal" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 22px;">
+      <div class="mb-3">
+        <span class="tag mb-2"><i class="fas fa-kaaba" aria-hidden="true"></i> <span data-i18n="refundpg.umrah.tag">Umrah &amp; Ziyarah</span></span>
+        <h2 class="h5 fw-bold mb-1" style="font-family: var(--ff-head); color: var(--text-h);" data-i18n="refundpg.umrah.title">Umrah package schedule (Nusuk permits)</h2>
+        <p class="mb-0" style="font-size: .84rem; color: var(--text-muted);" data-i18n="refundpg.umrah.sub">
+          Umrah packages follow a stricter schedule because issued Nusuk permits and visa fees are non-refundable.
+        </p>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table align-middle mb-0 refund-table">
+          <thead>
+            <tr>
+              <th data-i18n="refundpg.table.window">Days before departure</th>
+              <th data-i18n="refundpg.table.penalty">Cancellation penalty</th>
+              <th data-i18n="refundpg.table.refund">Refundable to client</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-i18n="refundpg.umrah.t1.days">30 days or more</td>
+              <td data-i18n="refundpg.umrah.t1.rate">25%</td>
+              <td data-i18n="refundpg.umrah.t1.refund">Booking amount minus penalty and 15% VAT on the penalty</td>
+            </tr>
+            <tr>
+              <td data-i18n="refundpg.umrah.t2.days">14–29 days</td>
+              <td data-i18n="refundpg.umrah.t2.rate">50%</td>
+              <td data-i18n="refundpg.umrah.t2.refund">Booking amount minus penalty and 15% VAT on the penalty</td>
+            </tr>
+            <tr>
+              <td data-i18n="refundpg.umrah.t3.days">7–13 days</td>
+              <td data-i18n="refundpg.umrah.t3.rate">75%</td>
+              <td data-i18n="refundpg.umrah.t3.refund">Booking amount minus penalty and 15% VAT on the penalty</td>
+            </tr>
+            <tr>
+              <td data-i18n="refundpg.umrah.t4.days">Less than 7 days</td>
+              <td data-i18n="refundpg.umrah.t4.rate">100%</td>
+              <td data-i18n="refundpg.umrah.t4.refund">No refund — 100% penalty</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="refund-alert mt-4">
+        <i class="fas fa-triangle-exclamation" aria-hidden="true"></i>
+        <p class="mb-0" data-i18n="refundpg.umrah.note">
+          Nusuk Umrah permits, issued visas and any government fees already paid are non-refundable in all cases, even if the rest of the package is refundable.
+        </p>
+      </div>
+    </div>
+
+    <!-- VAT + TIMING -->
+    <div class="row g-4 mb-4">
+      <div class="col-lg-6 reveal-left">
+        <div class="glass-card p-4 h-100" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 22px;">
+          <div class="refund-icon"><i class="fas fa-receipt" aria-hidden="true"></i></div>
+          <h2 class="h6 fw-bold mt-3 mb-2" style="color: var(--text-h);" data-i18n="refundpg.vat.title">VAT treatment</h2>
+          <p class="mb-0" style="font-size: .85rem; color: var(--text-p); line-height: 1.75;" data-i18n="refundpg.vat.p">
+            A 15% VAT is charged on the cancellation penalty, not on the refunded amount, matching ZATCA e-invoicing rules. A credit note is issued for the refund so your records stay complete.
+          </p>
+        </div>
+      </div>
+      <div class="col-lg-6 reveal-right">
+        <div class="glass-card p-4 h-100" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 22px;">
+          <div class="refund-icon"><i class="fas fa-clock-rotate-left" aria-hidden="true"></i></div>
+          <h2 class="h6 fw-bold mt-3 mb-2" style="color: var(--text-h);" data-i18n="refundpg.timing.title">Refund processing time</h2>
+          <p class="mb-0" style="font-size: .85rem; color: var(--text-p); line-height: 1.75;" data-i18n="refundpg.timing.p">
+            Approved refunds are returned exclusively through the payment gateway to the original payment card used at checkout (SNB ePay or Moyasar as the SNB-approved PSP). Funds typically appear within 7–14 business days depending on your bank, in line with SAMA guidelines.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- CREDIT OPTION + NON-REFUNDABLE -->
+    <div class="row g-4 mb-4">
+      <div class="col-lg-6 reveal-left">
+        <div class="glass-card p-4 h-100" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 22px;">
+          <div class="refund-icon"><i class="fas fa-file-invoice-dollar" aria-hidden="true"></i></div>
+          <h2 class="h6 fw-bold mt-3 mb-2" style="color: var(--text-h);" data-i18n="refundpg.credit.title">Travel credit option</h2>
+          <p class="mb-0" style="font-size: .85rem; color: var(--text-p); line-height: 1.75;" data-i18n="refundpg.credit.p">
+            Where eligible, you may choose a Danah credit note valid for 12 months against future bookings instead of a cash refund. Our team will confirm eligibility before issuing it.
+          </p>
+        </div>
+      </div>
+      <div class="col-lg-6 reveal-right">
+        <div class="glass-card p-4 h-100" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 22px;">
+          <div class="refund-icon"><i class="fas fa-ban" aria-hidden="true"></i></div>
+          <h2 class="h6 fw-bold mt-3 mb-2" style="color: var(--text-h);" data-i18n="refundpg.nonref.title">Non-refundable items</h2>
+          <ul class="refund-list mb-0">
+            <li data-i18n="refundpg.nonref.i1">Issued Nusuk Umrah permits and government visa fees</li>
+            <li data-i18n="refundpg.nonref.i2">Airline tickets after ticketing, subject to the airline's fare rules</li>
+            <li data-i18n="refundpg.nonref.i3">Confirmed hotel nights inside the supplier's cancellation window</li>
+            <li data-i18n="refundpg.nonref.i4">Service fees for completed visa applications</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- HOW TO REQUEST -->
+    <div class="glass-card p-4 p-md-5 mb-4 reveal" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 22px;">
+      <h2 class="h5 fw-bold mb-3" style="font-family: var(--ff-head); color: var(--text-h);" data-i18n="refundpg.how.title">How to request a cancellation or refund</h2>
+      <ol class="refund-steps mb-0">
+        <li data-i18n="refundpg.how.i1">Open My Bookings in your Danah account and choose “Request cancellation” on the booking.</li>
+        <li data-i18n="refundpg.how.i2">Your request enters our refund queue and is reviewed by a consultant who confirms the applicable penalty tier.</li>
+        <li data-i18n="refundpg.how.i3">Once approved, the refund or credit note is processed and confirmed by email with a ZATCA-compliant credit note.</li>
+      </ol>
+    </div>
+
+    <!-- DISPUTES -->
+    <div class="glass-card p-4 p-md-5 mb-4 reveal" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 22px;">
+      <h2 class="h5 fw-bold mb-2" style="font-family: var(--ff-head); color: var(--text-h);" data-i18n="refundpg.dispute.title">Billing disputes</h2>
+      <p class="mb-0" style="font-size: .88rem; color: var(--text-p); line-height: 1.75;" data-i18n="refundpg.dispute.p">
+        If you notice an unauthorised charge or billing discrepancy, contact our support team immediately. As required by SAMA consumer protection rules, we investigate and provide you with a decision within ten (10) calendar days.
+      </p>
+    </div>
+
+    <p class="text-center mb-4" style="font-size: .78rem; color: var(--text-muted);" data-i18n="refundpg.governing">
+      This policy is governed by the laws of the Kingdom of Saudi Arabia and the consumer protection principles of the Saudi Central Bank (SAMA).
+    </p>
+
+    <!-- GATEWAY REFUNDS (Clause 6-1) -->
+    <div class="glass-card p-4 p-md-5 mb-4 reveal" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 22px;">
+      <h2 class="h5 fw-bold mb-3" style="font-family: var(--ff-head); color: var(--text-h);" data-i18n="refundpg.gateway.title">Gateway refunds to the original card</h2>
+      <p class="mb-0" style="font-size: .9rem; color: var(--text-p); line-height: 1.8;" data-i18n="refundpg.gateway.p">
+        Approved refunds are submitted exclusively through our active payment gateway (SNB ePay or Moyasar as the SNB-approved PSP) back to the original payment card used at checkout. Cash refunds and manual card refunds are not permitted. Refund requests and payment inquiries are acknowledged within 7 business days.
+      </p>
+    </div>
+
+    <!-- MERCHANT ENTITY + 7-BUSINESS-DAY SLA (Clause 6-1) -->
+    <div class="glass-card p-4 p-md-5 mb-4 reveal" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 22px;">
+      <h2 class="h5 fw-bold mb-3" style="font-family: var(--ff-head); color: var(--text-h);" data-i18n="refundpg.entity.title">Merchant entity &amp; support SLA</h2>
+      <ul class="mb-0" style="list-style: none; padding: 0; display: grid; gap: 8px; font-size: .9rem; color: var(--text-p);">
+        <li><i class="fas fa-building me-2" style="color: var(--blue);" aria-hidden="true"></i><strong data-i18n="refundpg.entity.name">Danah Abdullah Al-Dera Trading Est. (مؤسسة دانه عبدالله الدرع للتجارة)</strong></li>
+        <li><i class="fas fa-id-card me-2" style="color: var(--blue);" aria-hidden="true"></i><span data-i18n="refundpg.entity.cr">Commercial Register: 7053951054</span></li>
+        <li><i class="fas fa-location-dot me-2" style="color: var(--blue);" aria-hidden="true"></i><span data-i18n="refundpg.entity.address">Al-Jouf – Dumat Al-Jandal, Saudi Arabia</span></li>
+        <li><i class="fas fa-envelope me-2" style="color: var(--blue);" aria-hidden="true"></i><span data-i18n="refundpg.entity.support">Customer support: info@danahtravel.sa · +966 56 153 0997</span></li>
+        <li><i class="fas fa-clock me-2" style="color: var(--blue);" aria-hidden="true"></i><span data-i18n="refundpg.entity.sla">Inquiry response SLA: we respond to cancellation, refund and payment inquiries within 7 business days.</span></li>
+      </ul>
+    </div>
+
+    <!-- CTA -->
+    <div class="glass-card p-4 p-md-5 text-center reveal" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 22px;">
+      <h2 class="h4 fw-bold mb-2" style="font-family: var(--ff-head); color: var(--text-h);" data-i18n="refundpg.cta.title">Need to cancel a booking?</h2>
+      <p class="mb-4 mx-auto" style="max-width: 560px; color: var(--text-muted); font-size: .88rem;" data-i18n="refundpg.cta.sub">
+        Submit a request from your account or speak with our team and we will walk you through the options.
+      </p>
+      <div class="d-flex flex-wrap justify-content-center gap-2">
+        <a href="/my_bookings/" class="btn-blue px-4 py-2" style="justify-content: center;">
+          <i class="fas fa-calendar-check me-2" aria-hidden="true"></i>
+          <span data-i18n="refundpg.cta.primary">Go to My Bookings</span>
+        </a>
+        <a href="/contact/" class="btn-outline px-4 py-2" style="justify-content: center;">
+          <i class="fas fa-headset me-2" aria-hidden="true"></i>
+          <span data-i18n="refundpg.cta.secondary">Contact support</span>
+        </a>
+      </div>
+      <div class="d-flex flex-wrap justify-content-center gap-3 mt-4">
+        <a href="/payment_policy/" class="small fw-semibold" style="color: var(--blue); text-decoration: none;" data-i18n="refundpg.link.payment">Read our Payment Policy</a>
+        <a href="/terms/" class="small fw-semibold" style="color: var(--blue); text-decoration: none;" data-i18n="refundpg.link.terms">Terms of Service</a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<style>
+  .refund-badge {
+    display: inline-flex; align-items: center;
+    font-size: .7rem; font-weight: 800; text-transform: uppercase; letter-spacing: .4px;
+    padding: 5px 12px; border-radius: 99px;
+    background: rgba(59,130,246,.12); color: var(--blue);
+  }
+  .refund-table { color: var(--text-p); }
+  .refund-table thead th {
+    font-size: .72rem; text-transform: uppercase; letter-spacing: .4px;
+    color: var(--text-muted); font-weight: 800; border-bottom: 1px solid var(--border);
+    background: transparent;
+  }
+  .refund-table td {
+    font-size: .85rem; color: var(--text-p);
+    border-bottom: 1px solid var(--border); background: transparent;
+    padding-top: 12px; padding-bottom: 12px;
+  }
+  .refund-table tbody tr:last-child td { border-bottom: none; }
+  .refund-alert {
+    display: flex; align-items: flex-start; gap: 11px;
+    background: rgba(245,158,11,.09); border: 1px solid rgba(245,158,11,.28);
+    border-radius: 14px; padding: 13px 15px;
+    font-size: .84rem; color: var(--text-p); line-height: 1.65;
+  }
+  .refund-alert > i { color: var(--amber); margin-top: 3px; }
+  .refund-icon {
+    width: 42px; height: 42px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(59,130,246,.12); color: var(--blue); font-size: 1.02rem;
+  }
+  .refund-list { list-style: none; padding: 0; display: grid; gap: 8px; }
+  .refund-list li {
+    position: relative; padding-inline-start: 20px;
+    font-size: .85rem; color: var(--text-p); line-height: 1.6;
+  }
+  .refund-list li::before {
+    content: "\\2022"; position: absolute; inset-inline-start: 4px;
+    color: var(--amber); font-weight: 900;
+  }
+  .refund-steps { padding-inline-start: 20px; display: grid; gap: 9px; }
+  .refund-steps li { font-size: .88rem; color: var(--text-p); line-height: 1.7; }
+  [dir="rtl"] .refund-table th, [dir="rtl"] .refund-table td { text-align: start; }
+</style>

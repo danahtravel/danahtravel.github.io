@@ -1,0 +1,182 @@
+---
+layout: base.njk
+title: Package Details | Danah Travel & Tourism
+description: Full itinerary, inclusions, and pricing for your Danah Travel package.
+pageScript: /assets/js/package-details-page.js
+includeHomepageScript: false
+---
+
+<!-- ============================================================
+     PACKAGE DETAILS — dynamic single-product view (?id=)
+============================================================ -->
+<section class="section-py bg-2" style="min-height: 100vh; padding-top: calc(var(--nav-h) + 32px);">
+  <div class="container-xl">
+
+    <!-- LOADING -->
+    <div id="pkg-loading" class="text-center py-5">
+      <div class="spinner-border mb-3" style="color: var(--blue);" role="status" aria-hidden="true"></div>
+      <p class="mb-0" style="color: var(--text-muted);" data-i18n="pkgd.loading">Loading package details…</p>
+    </div>
+
+    <!-- NOT FOUND -->
+    <div id="pkg-missing" style="display:none;">
+      <div class="glass-card p-5 text-center mx-auto" style="max-width:560px;background:var(--bg-1);border:1px solid var(--border);border-radius:20px;">
+        <i class="fas fa-box-open mb-3" style="font-size:2rem;color:var(--amber);" aria-hidden="true"></i>
+        <h1 class="h5 fw-bold" style="color:var(--text-h);" data-i18n="pkgd.missing.title">Package not found</h1>
+        <p style="color:var(--text-muted);font-size:.9rem;" data-i18n="pkgd.missing.desc">
+          This package may have been removed or the link is incomplete.
+        </p>
+        <a href="/packages_pricing/" class="btn-blue" style="justify-content:center;">
+          <i class="fas fa-box-open me-2" aria-hidden="true"></i>
+          <span data-i18n="mybookings.browse">Browse packages</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div id="pkg-content" style="display:none;">
+      <div class="mb-3">
+        <a href="/packages_pricing/" class="small fw-semibold" style="color:var(--blue);text-decoration:none;">
+          <i class="fas fa-arrow-left me-1" aria-hidden="true"></i>
+          <span data-i18n="checkout.backToPackages">Back to packages</span>
+        </a>
+      </div>
+
+      <div class="row g-4">
+        <!-- MAIN -->
+        <div class="col-lg-8">
+          <div class="glass-card overflow-hidden mb-4" style="background:var(--bg-1);border:1px solid var(--border);border-radius:20px;">
+            <div id="pkg-hero" style="height:260px;background:linear-gradient(135deg,#0B1426,#1A3A8A);display:flex;align-items:center;justify-content:center;overflow:hidden;">
+              <i class="fas fa-suitcase-rolling" style="font-size:3rem;color:rgba(255,255,255,.45);" aria-hidden="true"></i>
+            </div>
+            <div class="p-4">
+              <h1 id="pkg-title" class="sec-title mb-2" style="font-size:1.7rem;">—</h1>
+              <p id="pkg-summary" class="mb-3" style="color:var(--text-p);">—</p>
+              <div id="pkg-chips" class="d-flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+
+          <!-- ITINERARY -->
+          <div class="glass-card p-4 mb-4" style="background:var(--bg-1);border:1px solid var(--border);border-radius:20px;">
+            <h2 class="h5 fw-bold mb-3" style="font-family:var(--ff-head);">
+              <i class="fas fa-route me-2" style="color:var(--blue);" aria-hidden="true"></i>
+              <span data-i18n="pkgd.itinerary">Day-by-day itinerary</span>
+            </h2>
+            <div id="pkg-itinerary"></div>
+          </div>
+
+          <!-- INCLUSIONS / EXCLUSIONS -->
+          <div class="row g-4">
+            <div class="col-md-6">
+              <div class="glass-card p-4 h-100" style="background:var(--bg-1);border:1px solid var(--border);border-radius:20px;">
+                <h2 class="h6 fw-bold mb-3" style="font-family:var(--ff-head);color:#059669;">
+                  <i class="fas fa-circle-check me-2" aria-hidden="true"></i>
+                  <span data-i18n="pkgd.inclusions">What's included</span>
+                </h2>
+                <ul id="pkg-inclusions" class="pkg-list"></ul>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="glass-card p-4 h-100" style="background:var(--bg-1);border:1px solid var(--border);border-radius:20px;">
+                <h2 class="h6 fw-bold mb-3" style="font-family:var(--ff-head);color:#DC2626;">
+                  <i class="fas fa-circle-xmark me-2" aria-hidden="true"></i>
+                  <span data-i18n="pkgd.exclusions">Not included</span>
+                </h2>
+                <ul id="pkg-exclusions" class="pkg-list"></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PRICE CALCULATOR -->
+        <div class="col-lg-4">
+          <div class="glass-card p-4" style="background:var(--bg-1);border:1px solid var(--border);border-radius:20px;position:sticky;top:calc(var(--nav-h) + 20px);">
+            <h2 class="h6 fw-bold mb-3" style="font-family:var(--ff-head);">
+              <i class="fas fa-calculator me-2" style="color:var(--amber);" aria-hidden="true"></i>
+              <span data-i18n="pkgd.calculator">Price calculator</span>
+            </h2>
+
+            <div class="d-flex justify-content-between align-items-center mb-3" style="font-size:.88rem;">
+              <span style="color:var(--text-p);" data-i18n="pkgd.unitPrice">Price per traveller</span>
+              <strong id="pkg-unit" style="color:var(--text-h);">—</strong>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <label for="pkg-pax" class="mb-0" style="color:var(--text-p);font-size:.88rem;" data-i18n="checkout.passengers">Passengers</label>
+              <select id="pkg-pax" class="form-select w-auto" aria-label="Travellers"
+                      style="background:var(--bg-2);border:1px solid var(--border);color:var(--text-h);font-weight:600;">
+                <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+                <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+                <option value="7">7</option><option value="8">8</option><option value="9">9</option>
+                <option value="10">10</option>
+              </select>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-2" style="font-size:.8rem;color:var(--text-muted);">
+              <span data-i18n="pkgd.subtotal">Subtotal</span>
+              <span id="pkg-subtotal">—</span>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mb-3" style="font-size:.8rem;color:var(--text-muted);">
+              <span data-i18n="pkgd.taxNote">Taxes calculated at checkout</span>
+              <span>—</span>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center pt-3 mb-3" style="border-top:1px dashed var(--border);">
+              <span class="fw-bold" style="color:var(--text-h);" data-i18n="checkout.estimatedTotal">Estimated total</span>
+              <span id="pkg-total" class="fw-bold" style="color:var(--blue);font-size:1.15rem;">—</span>
+            </div>
+
+            <button type="button" id="pkg-checkout" class="btn-blue w-100 py-2" style="justify-content:center;" disabled>
+              <i class="fas fa-lock me-2" aria-hidden="true"></i>
+              <span data-i18n="pkgd.proceed">Proceed to checkout</span>
+            </button>
+
+            <p class="mt-2 mb-3" style="font-size:.72rem;color:var(--text-muted);" data-i18n="checkout.amountNote">
+              The final charge is recalculated and verified on our servers in SAR before your gateway creates the invoice. No minimum order amount applies to mada and no gateway surcharge is added.
+            </p>
+
+            <div class="pt-3" style="border-top:1px solid var(--border);">
+              <a href="/booking_lookup/" class="small fw-semibold d-block mb-2" style="color:var(--blue);text-decoration:none;">
+                <i class="fas fa-magnifying-glass me-1" aria-hidden="true"></i>
+                <span data-i18n="lookup.title">Manage my booking</span>
+              </a>
+              <a href="/contact/" class="small fw-semibold" style="color:var(--text-muted);text-decoration:none;">
+                <i class="fas fa-headset me-1" aria-hidden="true"></i>
+                <span data-i18n="status.btn.support">Contact support</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<style>
+  .pkg-list { list-style: none; padding: 0; margin: 0; }
+  .pkg-list li {
+    display: flex; gap: 9px; align-items: flex-start;
+    font-size: .86rem; color: var(--text-p);
+    padding: 7px 0; border-bottom: 1px solid var(--border);
+  }
+  .pkg-list li:last-child { border-bottom: none; }
+  .pkg-list li i { margin-top: 3px; flex: 0 0 auto; font-size: .78rem; }
+
+  .itin-item { display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+  .itin-item:last-child { border-bottom: none; }
+  .itin-day {
+    flex: 0 0 auto; width: 44px; height: 44px; border-radius: 12px;
+    background: rgba(59,130,246,.1); color: var(--blue);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-weight: 900; font-family: var(--ff-head); line-height: 1;
+  }
+  .itin-day small { font-size: .55rem; font-weight: 700; opacity: .8; letter-spacing: .5px; }
+  .itin-title { font-weight: 700; color: var(--text-h); font-size: .92rem; margin-bottom: 2px; }
+  .itin-detail { font-size: .84rem; color: var(--text-muted); line-height: 1.6; }
+  .pkg-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: .74rem; font-weight: 700; padding: 5px 12px;
+    border-radius: 99px; background: var(--bg-2); border: 1px solid var(--border); color: var(--text-p);
+  }
+</style>

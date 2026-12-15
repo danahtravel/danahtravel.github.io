@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Danah | Payment Test</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background:#0B1426; color:#e6edf6;
+           min-height:100vh; display:flex; align-items:center; justify-content:center; margin:0; }
+    .card { background:#0F2050; padding:36px; border-radius:20px; width:min(440px,90vw);
+            box-shadow:0 20px 50px rgba(0,0,0,.4); }
+    h1 { font-size:1.25rem; margin:0 0 4px; }
+    p  { color:#9fb3d6; font-size:.9rem; margin:0 0 24px; }
+    button { width:100%; padding:15px; border:0; border-radius:12px; background:#3B82F6;
+             color:#fff; font-size:1rem; font-weight:700; cursor:pointer; }
+    button:disabled { opacity:.6; cursor:not-allowed; }
+    pre { background:#0B1426; padding:14px; border-radius:10px; font-size:.78rem;
+          overflow:auto; margin-top:20px; white-space:pre-wrap; }
+    .badge { display:inline-block; padding:4px 12px; border-radius:99px; font-weight:700;
+             font-size:.85rem; }
+    .ok { background:rgba(16,185,129,.15); color:#34d399; }
+    .bad{ background:rgba(239,68,68,.15); color:#f87171; }
+    .wait{ background:rgba(245,158,11,.15); color:#fbbf24; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Danah — n-genius sandbox test</h1>
+    <p>Single test flight · server-fixed amount</p>
+    <div id="view"></div>
+  </div>
+
+  <script>
+    const view = document.getElementById('view');
+    const params = new URLSearchParams(location.search);
+    const ref = params.get('ref');
+
+    if (ref) { verify(ref); } else { showPayButton(); }
+
+    function showPayButton() {
+      view.innerHTML = '<button id="pay">Pay test amount</button><pre id="out" style="display:none"></pre>';
+      document.getElementById('pay').onclick = async (e) => {
+        e.target.disabled = true; e.target.textContent = 'Creating secure order…';
+        try {
+          const r = await fetch('/api/payments/create-order', {
+            method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'
+          });
+          const d = await r.json();
+          if (d.paymentUrl) { location.href = d.paymentUrl; return; }
+          fail(d);
+        } catch (err) { fail({ error: String(err) }); }
+        e.target.disabled = false; e.target.textContent = 'Pay test amount';
+      };
+    }
+
+    async function verify(reference) {
+      view.innerHTML = '<span class="badge wait">Verifying…</span>';
+      try {
+        const r = await fetch('/api/payments/status/' + encodeURIComponent(reference));
+        const d = await r.json();
+        const s = (d.state || 'UNKNOWN').toUpperCase();
+        const good = s === 'CAPTURED' || s === 'AUTHORISED' || s === 'PURCHASED';
+        view.innerHTML =
+          '<span class="badge ' + (good ? 'ok' : 'bad') + '">' + s + '</span>' +
+          '<pre>ref: ' + reference + '</pre>' +
+          '<button onclick="location.href=\'/payment_test.html\'">Run another test</button>';
+      } catch (err) { fail({ error: String(err) }); }
+    }
+
+    function fail(d) {
+      const out = document.getElementById('out');
+      if (out) { out.style.display = 'block'; out.textContent = JSON.stringify(d, null, 2); }
+      else view.innerHTML = '<span class="badge bad">ERROR</span><pre>' + JSON.stringify(d, null, 2) + '</pre>';
+    }
+  </script>
+</body>
+</html>

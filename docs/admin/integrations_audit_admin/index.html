@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  
+  <link rel="stylesheet" href="/assets/css/main.css?v=20261215">
+  <link rel="preload" href="/assets/webfonts/Purista.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="/assets/webfonts/Janna_LT_Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="/assets/css/print.css?v=20261215" media="print">
+  <link rel="canonical" href="/admin/integrations_audit_admin/">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#3B82F6">
+
+  <title>Danah | Integrations &amp; Audit</title>
+
+  
+  <link rel="icon" type="image/svg+xml" href="/media/images/logos/favicon.svg">
+  <link rel="alternate icon" type="image/png" href="/media/images/logos/favicon.png">
+  <link rel="shortcut icon" href="/favicon.ico">
+
+  
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="/assets/css/portal.css?v=20261215">
+
+  
+  <script>
+    (function() {
+      const html = document.documentElement;
+      
+      // Strict override: Default to light, ignore OS preferences
+      const savedTheme = localStorage.getItem('danah-theme') || 'light';
+      html.setAttribute('data-theme', savedTheme);
+
+      const lang = html.getAttribute('lang') || localStorage.getItem('danah-lang') || 'en';
+      html.setAttribute('lang', lang);
+      html.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+      if (!localStorage.getItem('danah-lang')) {
+        localStorage.setItem('danah-lang', lang);
+      }
+    })();
+  </script>
+
+  
+  <style>
+    /* Department accordion inherits the dark-glass tokens instead of Bootstrap chrome */
+    .admin-nav-acc {
+      --bs-accordion-bg: transparent;
+      --bs-accordion-border-width: 0;
+      --bs-accordion-border-color: transparent;
+      --bs-accordion-border-radius: 0;
+      --bs-accordion-inner-border-radius: 0;
+      --bs-accordion-btn-bg: transparent;
+      --bs-accordion-btn-color: var(--text-muted);
+      --bs-accordion-btn-padding-x: 8px;
+      --bs-accordion-btn-padding-y: 8px;
+      --bs-accordion-btn-icon-width: .7rem;
+      --bs-accordion-btn-focus-box-shadow: none;
+      --bs-accordion-active-bg: rgba(59, 130, 246, .1);
+      --bs-accordion-active-color: var(--blue);
+      margin-bottom: 4px;
+    }
+    .admin-nav-acc .accordion-item { background: transparent; border: 0; }
+    .admin-nav-acc .accordion-button {
+      font-size: .65rem;
+      font-weight: 800;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      gap: 9px;
+      border-radius: 8px;
+      box-shadow: none;
+    }
+    .admin-nav-acc .accordion-button::after { margin-inline-start: auto; }
+    .admin-nav-acc .accordion-button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    .admin-nav-acc .accordion-button i.dept-icon { width: 15px; text-align: center; font-size: .72rem; }
+    .admin-nav-acc .accordion-body { padding: 2px 0 8px; }
+
+    /* Planned (not yet built) destinations stay visible but unmistakably inert */
+    .dash-planned {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      margin: 2px 0;
+      border-radius: 9px;
+      font-size: .82rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      opacity: .6;
+      cursor: default;
+      user-select: none;
+    }
+    .dash-planned i { width: 16px; text-align: center; font-size: .8rem; }
+    .nav-soon {
+      margin-inline-start: auto;
+      flex-shrink: 0;
+      font-size: .55rem;
+      font-weight: 800;
+      letter-spacing: .8px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 7px;
+    }
+
+    /* Collapsed rail: department headers become icon-only */
+    .admin-sidebar.collapsed .admin-nav-acc .accordion-button { justify-content: center; padding: 10px 8px; }
+    .admin-sidebar.collapsed .admin-nav-acc .accordion-button::after,
+    .admin-sidebar.collapsed .admin-nav-acc .acc-dept-label,
+    .admin-sidebar.collapsed .dash-planned .nav-soon { display: none; }
+  </style>
+</head>
+<body class="admin-body">
+  
+  <noscript>
+    <div style="background:#FEF3C7;color:#92400E;padding:12px 20px;text-align:center;font-weight:600;position:relative;z-index:9999;">
+      JavaScript is required for the full Danah Operations Command experience. Please enable it in your browser settings.
+    </div>
+  </noscript>
+
+  <div id="preloader" role="status" aria-live="polite" aria-label="Loading Danah Travel">
+    <div class="pre-logo">Danah</div>
+    <div class="pre-bar"><div class="pre-fill"></div></div>
+    <div class="pre-label" data-i18n="preloader.label">Loading Experience…</div>
+  </div>
+
+  <div id="cursor-dot" aria-hidden="true"></div>
+  <div id="cursor-ring" aria-hidden="true"></div>
+
+  
+  <!-- Toast Container -->
+  <div id="global-toast-container" role="status" aria-live="polite" style="position: fixed; bottom: 20px; inset-inline-end: 20px; z-index: 9999; display: grid; gap: 10px;"></div>
+
+  <!-- ============================================================ ADMIN COMMAND CENTER ZONE -->
+  
+  <div class="cmdpal-backdrop" id="cmdpal">
+    <div class="cmdpal">
+      <div class="cmdpal-search">
+        <i class="fas fa-search" style="color:var(--text-muted);"></i>
+        <input type="text" id="cmdpal-input" placeholder="Search bookings, clients, PNR, visa ID…" data-i18n-placeholder="admin.cmd.placeholder" data-i18n-aria-label="admin.cmd.placeholder" aria-label="Search bookings, clients, PNR, visa ID…" autocomplete="off">
+        <kbd class="kbd">ESC</kbd>
+      </div>
+      <div class="cmdpal-results" id="cmdpal-results">
+        <!-- command palette results filled by JS -->
+      </div>
+      <div class="cmdpal-footer">
+        <span data-i18n="admin.cmd.navigate"><code>↑↓</code> Navigate</span>
+        <span data-i18n="admin.cmd.open"><code>↵</code> Open</span>
+        <span data-i18n="admin.cmd.close"><code>ESC</code> Close</span>
+      </div>
+    </div>
+  </div>
+
+  
+  <aside class="admin-sidebar" id="sidebar" aria-label="Admin navigation" data-i18n-aria-label="admin.sidebar.aria">
+    <div class="admin-brand" style="height:70px;padding:0 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);flex-shrink:0;">
+      <button type="button" class="brand-icon" id="sidebar-toggle" title="Toggle sidebar" aria-label="Toggle sidebar" data-i18n-title="admin.sidebar.toggle" data-i18n-aria-label="admin.sidebar.toggle" aria-controls="sidebar" aria-expanded="false" style="cursor: pointer; border: 0;">D</button>
+      <div class="logo-texts" style="flex:1;min-width:0;">
+      <div class="logo-name" style="color:var(--text-h);">DAN<em style="color:var(--blue);">AH</em></div>
+      <div class="logo-sub" style="color:var(--text-muted);font-size:.55rem;letter-spacing:1.5px;text-transform:uppercase;font-weight:700;">Operations Command</div>
+      </div>
+    </div>
+
+    <div style="flex:1;overflow-y:auto;padding:14px 10px;">
+
+      
+      
+      
+      
+      
+      
+      
+
+      <div class="accordion admin-nav-acc" id="admin-nav">
+
+        
+        <div class="accordion-item">
+          <div class="accordion-header" id="dept-command-head">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#dept-command" aria-expanded="false" aria-controls="dept-command">
+              <i class="fas fa-satellite-dish dept-icon" aria-hidden="true"></i>
+              <span class="acc-dept-label" data-i18n="admin.dept.command">Command &amp; Analytics</span>
+            </button>
+          </div>
+          <div id="dept-command" class="accordion-collapse collapse " aria-labelledby="dept-command-head" data-bs-parent="#admin-nav">
+            <div class="accordion-body">
+              <nav class="dash-nav">
+                <a href="/admin/" class="dash-link ">
+                  <i class="fas fa-tachometer-alt"></i>
+                  <span class="link-text" data-i18n="admin.sidebar.commandCenter">Command Center</span>
+                </a>
+                <a href="/admin/analytics_reports/" class="dash-link ">
+                  <i class="fas fa-chart-line"></i>
+                  <span class="link-text" data-i18n="admin.sidebar.analyticsReports">Analytics &amp; Reports</span>
+                </a>
+              </nav>
+            </div>
+          </div>
+        </div>
+
+        
+        <div class="accordion-item">
+          <div class="accordion-header" id="dept-bookings-head">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#dept-bookings" aria-expanded="false" aria-controls="dept-bookings">
+              <i class="fas fa-route dept-icon" aria-hidden="true"></i>
+              <span class="acc-dept-label" data-i18n="admin.dept.bookings">Bookings &amp; Fulfillment</span>
+            </button>
+          </div>
+          <div id="dept-bookings" class="accordion-collapse collapse " aria-labelledby="dept-bookings-head" data-bs-parent="#admin-nav">
+            <div class="accordion-body">
+              <nav class="dash-nav">
+                <a href="/admin/reservation_admin/" class="dash-link ">
+                  <i class="fas fa-calendar-check"></i>
+                  <span class="link-text" data-i18n="admin.sidebar.reservations">Booking Requests</span>
+                </a>
+                <a href="/admin/hotel_reservation_admin/" class="dash-link ">
+                  <i class="fas fa-hotel"></i>
+                  <span class="link-text" data-i18n="admin.sidebar.hotelOps">Hotel &amp; Payload Ops</span>
+                </a>
+                <a href="/admin/visa_vault_admin/" class="dash-link ">
+                  <i class="fas fa-passport"></i>
+                  <span class="link-text" data-i18n="admin.sidebar.visaVault">Visa Vault</span>
+                </a>
+                <a href="/admin/umrah_groups_admin/" class="dash-link ">
+                  <i class="fas fa-kaaba"></i>
+                  <span class="link-text" data-i18n="admin.sidebar.umrahGroups">Umrah &amp; Ziyarah</span>
+                </a>
+                <a href="/admin/suppliers_dmc_admin/" class="dash-link ">
+                  <i class="fas fa-handshake"></i>
+                  <span class="link-text" data-i18n="admin.sidebar.suppliers">Suppliers &amp; DMCs</span>
+                </a>
+                <a href="/admin/itinerary_builder_admin/" class="dash-link ">
+                  <i class="fas fa-map-location-dot"></i>
+                  <span class="link-text" data-i18n="admin.sidebar.itineraryBuilder">Itinerary Builder</span>
+                </a>
+              </nav>
+            </div>
+          </div>
+        </div>
+
+        
+        <div class="accordion-item">
+          <div class="accordion-header" id="dept-catalog-head">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#dept-catalog" aria-expanded="false" aria-controls="dept-catalog">
+              <i class="fas fa-layer-group dept-icon" aria-hidden="true"></i>
+              <span class="acc-dept-label" data-i18n="admin.dept.catalog">Catalog &amp; Pricing</span>
+            </button>
+          </div>
+          <div id="dept-catalog" class="accordion-collapse collapse " aria-labelledby="dept-catalog-head" data-bs-parent="#admin-nav">
+            <div class="accordion-body">
+              <nav class="dash-nav">
+                <a href="/admin/packages_admin/" class="dash-link ">
+                  <i class="fas fa-box"></i>
+                  <span class="link-text" data-i18n="admin.sidebar.packages">Packages</span>
+                </a>
+                <a href="/admin/packages_center/" class="dash-link ">
+                  <i class="fas fa-cubes"></i>
+                  <span class="link-text" data-i18n="admin.sidebar.packagesCenter">Packages Center</span>
+                </a>
+                <a href="/admin/product_room_admin/" class="dash-link ">
+                  <i class="fas fa-tags"></i>
+                  <span class="link-text" data-i18n="admin.sidebar.products">Product Room</span>
+                </a>
+                <a href="/admin/reward_admin/" class="dash-link ">
+                  <i class="fas fa-award"></i>
+                  <span class="link-text" data-i18n="admin.sidebar.rewards">Rewards &amp; Points</span>
+                </a>
+                <a href="/admin/pricing_markup_admin/" class="dash-link ">
+                  <i class="fas fa-percent"></i>
+                  <span class="link-text" data-i18n="admin.sidebar.pricingMarkup">Pricing &amp; Markup</span>
+                </a>
+                <a href="/admin/cms_content_admin/" class="dash-link ">
+                  <i class="fas fa-newspaper"></i>
+                  <span class="link-text" data-i18n="admin.sidebar.cmsContent">CMS Content</span>
+                </a>
+              </nav>
+            </div>
+          </div>
+        </div>
+
+        
+        <div class="accordion-item">
+          <div class="accordion-header" id="dept-finance-head">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#dept-finance" aria-expanded="false" aria-controls="dept-finance">
+              <i class="fas fa-scale-balanced dept-icon" aria-hidden="true"></i>
+              <span class="acc-dept-label" data-i18n="admin.dept.finance">Finance &amp; Ledger</span>
+            </button>
+          </div>
+          <div id="dept-finance" class="accordion-collapse collapse " aria-labelledby="dept-finance-head" data-bs-parent="#admin-nav">
+            <div class="accordion-body">
+              <nav class="dash-nav">
+                <a href="/admin/invoice_generator/" class="dash-link ">
+                  <i class="fas fa-file-invoice-dollar"></i>
+                  <span class="link-text" data-i18n="admin.sidebar.invoice">Invoice Generator</span>
+                </a>
+                <a href="/admin/payments/" class="dash-link ">
+                  <i class="fas fa-wallet"></i>
+                  <span class="link-text" data-i18n="admin.sidebar.payments">Payments Ledger</span>
+                </a>
+                <a href="/admin/refunds_disputes_admin/" class="dash-link ">
+                  <i class="fas fa-rotate-left"></i>
+                  <span class="link-text" data-i18n="admin.sidebar.refundsDisputes">Refunds &amp; Disputes</span>
+                </a>
+                <a href="/admin/finance_margin_ledger/" class="dash-link ">
+                  <i class="fas fa-scale-unbalanced"></i>
+                  <span class="link-text" data-i18n="admin.sidebar.marginLedger">Margin Ledger</span>
+                </a>
+              </nav>
+            </div>
+          </div>
+        </div>
+
+        
+        <div class="accordion-item">
+          <div class="accordion-header" id="dept-b2b-head">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#dept-b2b" aria-expanded="false" aria-controls="dept-b2b">
+              <i class="fas fa-headset dept-icon" aria-hidden="true"></i>
+              <span class="acc-dept-label" data-i18n="admin.dept.b2b">B2B &amp; Support</span>
+            </button>
+          </div>
+          <div id="dept-b2b" class="accordion-collapse collapse " aria-labelledby="dept-b2b-head" data-bs-parent="#admin-nav">
+            <div class="accordion-body">
+              <nav class="dash-nav">
+                <a href="/admin/support_tickets_admin/" class="dash-link ">
+                  <i class="fas fa-ticket"></i>
+                  <span class="link-text" data-i18n="admin.sidebar.supportTickets">Support Tickets</span>
+                </a>
+                <a href="/admin/b2b_agents_admin/" class="dash-link ">
+                  <i class="fas fa-user-group"></i>
+                  <span class="link-text" data-i18n="admin.sidebar.b2bAgents">B2B Agents</span>
+                </a>
+              </nav>
+            </div>
+          </div>
+        </div>
+
+        
+        <div class="accordion-item">
+          <div class="accordion-header" id="dept-system-head">
+            <button class="accordion-button " type="button" data-bs-toggle="collapse"
+                    data-bs-target="#dept-system" aria-expanded="true" aria-controls="dept-system">
+              <i class="fas fa-shield-halved dept-icon" aria-hidden="true"></i>
+              <span class="acc-dept-label" data-i18n="admin.dept.system">System &amp; Audit</span>
+            </button>
+          </div>
+          <div id="dept-system" class="accordion-collapse collapse show" aria-labelledby="dept-system-head" data-bs-parent="#admin-nav">
+            <div class="accordion-body">
+              <nav class="dash-nav">
+                <a href="/admin/hr_operations/" class="dash-link ">
+                  <i class="fas fa-user-tie"></i>
+                  <span class="link-text" data-i18n="admin.sidebar.hr">HR &amp; Operations</span>
+                </a>
+                <a href="/admin/credentials_admin_profile/" class="dash-link ">
+                  <i class="fas fa-id-badge"></i>
+                  <span class="link-text" data-i18n="admin.sidebar.credentials">Credentials &amp; Profile</span>
+                </a>
+                <!-- Master Admin Only: revealed by guard.js -->
+                <a href="/admin/users/" class="dash-link " id="nav-access-control" style="display: none;">
+                  <i class="fas fa-users-cog"></i>
+                  <span class="link-text" data-i18n="admin.sidebar.accessControl">Access Control</span>
+                </a>
+                <a href="/admin/integrations_audit_admin/" class="dash-link active">
+                  <i class="fas fa-clipboard-list"></i>
+                  <span class="link-text" data-i18n="admin.sidebar.integrationsAudit">Integrations &amp; Audit</span>
+                </a>
+              </nav>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);">
+        <nav class="dash-nav">
+          <a href="/" class="dash-link" target="_blank">
+            <i class="fas fa-globe"></i>
+            <span class="link-text" data-i18n="admin.sidebar.publicSite">View Public Site</span>
+          </a>
+        </nav>
+      </div>
+    </div>
+
+    <div style="padding:14px;border-top:1px solid var(--border);flex-shrink:0;">
+      <div style="display:flex;align-items:center;gap:10px;cursor:pointer;" id="sidebar-user-card">
+        <div id="sidebar-user-avatar" class="u-avatar">SA</div>
+        <div class="u-info" style="flex:1;min-width:0;overflow:hidden;">
+          <div id="sidebar-user-name" style="font-size:.845rem;font-weight:700;color:var(--text-h);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Admin</div>
+          <div id="sidebar-user-email" style="font-size:.7rem;color:var(--text-muted);">admin@danahtravel.sa</div>
+        </div>
+        <div style="font-size:.7rem;color:var(--red);font-weight:700;cursor:pointer;flex-shrink:0;white-space:nowrap;" class="u-info" onclick="event.stopPropagation();adminLogout()" data-i18n="admin.signOut">Sign Out</div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="admin-sidebar-overlay" id="admin-sidebar-overlay" aria-hidden="true"></div>
+
+  
+  <div class="admin-main" id="main-area">
+
+    
+    <header class="admin-header" style="position:sticky;top:0;z-index:100;">
+      <div style="display:flex;align-items:center;gap:12px;flex:1;">
+        <button type="button" class="notif-btn d-xl-none" id="mob-sidebar-toggle" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation menu" data-i18n-aria-label="admin.sidebar.openMenu" style="flex-shrink:0;"><i class="fas fa-bars" aria-hidden="true"></i></button>
+        <div class="search-bar" id="admin-search-trigger" role="button" tabindex="0" onclick="openCmdPal()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCmdPal();}" aria-label="Open command palette" data-i18n-aria-label="admin.cmd.trigger" style="cursor:pointer;">
+          <i class="fas fa-search" style="color:var(--text-muted);font-size:.8rem;" aria-hidden="true"></i>
+          <input type="text" placeholder="Search or ⌘K for commands…" readonly tabindex="-1" aria-hidden="true" style="cursor:pointer;">
+          <span class="kbd">⌘K</span>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+        <div class="live-clock" id="live-clock">
+          <div class="live-dot"></div>
+          <span id="clock-display">—</span>
+        </div>
+
+        <div style="position:relative;">
+          <button type="button" class="notif-btn" id="notif-btn" onclick="toggleNotif()" aria-haspopup="true" aria-expanded="false" aria-controls="notif-dropdown" aria-label="Notifications" data-i18n-aria-label="admin.notif.title"><i class="fas fa-bell" aria-hidden="true"></i><div class="notif-badge" id="notif-badge">3</div></button>
+          <div class="notif-dropdown" id="notif-dropdown" role="menu">
+            <div style="padding:14px 18px 10px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+              <span style="font-size:.9rem;font-weight:700;color:var(--text-h);" data-i18n="admin.notif.title">Notifications</span>
+              <button type="button" class="notif-mark-read" id="notif-mark-read" data-i18n="admin.notif.markRead">Mark all read</button>
+            </div>
+            <div id="notif-list">
+              <a href="/admin/reservation_admin/" class="notif-item" role="menuitem"><i class="fas fa-calendar-check" aria-hidden="true"></i><span data-i18n="admin.notif.bookings">New booking requests awaiting review</span></a>
+              <a href="/admin/support_tickets_admin/" class="notif-item" role="menuitem"><i class="fas fa-headset" aria-hidden="true"></i><span data-i18n="admin.notif.support">Support tickets needing a reply</span></a>
+              <a href="/admin/payments/" class="notif-item" role="menuitem"><i class="fas fa-wallet" aria-hidden="true"></i><span data-i18n="admin.notif.payments">Payment ledger activity</span></a>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:4px;">
+          <button class="lang-orb" onclick="switchLang('en')" id="lang-en-admin" title="English" type="button"
+                  style="width:28px;height:28px;border-radius:50%;overflow:hidden;cursor:pointer;border:2px solid transparent;background:none;padding:0;">
+            <img src="/media/images/GB.png" alt="EN" style="width:100%;height:100%;object-fit:cover;">
+          </button>
+          <button class="lang-orb" onclick="switchLang('ar')" id="lang-ar-admin" title="Arabic" type="button"
+                  style="width:28px;height:28px;border-radius:50%;overflow:hidden;cursor:pointer;border:2px solid transparent;background:none;padding:0;">
+            <img src="/media/images/Ar_1.png" alt="AR" style="width:100%;height:100%;object-fit:cover;">
+          </button>
+        </div>
+
+        <button type="button" class="notif-btn" id="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme" data-i18n-aria-label="admin.theme.toggle">
+          <i class="fas fa-moon" id="theme-icon" aria-hidden="true"></i>
+        </button>
+      </div>
+    </header>
+    
+    
+	<main class="admin-canvas" id="admin-canvas-root" data-page-script="/admin/js/integrations-audit-page.js" style="transition: opacity 0.2s ease;">
+	  
+<div class="page-head">
+  <div>
+    <div class="breadcrumb">
+      <span data-i18n="admin.breadcrumb.admin">Admin</span><span class="sep">/</span>
+      <span data-i18n="admin.dept.system">System &amp; Audit</span><span class="sep">/</span>
+      <span class="current" data-i18n="admin.sidebar.integrationsAudit">Integrations &amp; Audit</span>
+    </div>
+    <h1 data-i18n="admin.integrations.title">Integrations &amp; Audit</h1>
+    <div style="font-size:.8rem;color:var(--text-muted);" data-i18n="admin.integrations.subtitle">Service health, RBAC role matrix and immutable admin activity logs.</div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <button class="btn-outline" id="audit-refresh" style="padding:8px 16px;font-size:.8rem;">
+      <i class="fas fa-rotate"></i> <span data-i18n="admin.integrations.refresh">Refresh</span>
+    </button>
+  </div>
+</div>
+
+<!-- SERVICE HEALTH -->
+<div class="row g-3">
+  <div class="col-xl-3 col-sm-6">
+    <div class="kpi-card k-blue">
+      <div class="kpi-label" data-i18n="admin.integrations.amadeus">Amadeus GDS</div>
+      <div class="kpi-value" id="svc-amadeus" style="font-size:1.15rem;">—</div>
+      <div class="kpi-sub" data-i18n="admin.integrations.amadeusSub">Flight search &amp; PNR</div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-sm-6">
+    <div class="kpi-card k-green">
+      <div class="kpi-label" data-i18n="admin.integrations.moyasar">Moyasar webhooks</div>
+      <div class="kpi-value" id="svc-moyasar" style="font-size:1.15rem;">—</div>
+      <div class="kpi-sub" data-i18n="admin.integrations.moyasarSub">Invoice payment callbacks</div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-sm-6">
+    <div class="kpi-card k-amber">
+      <div class="kpi-label" data-i18n="admin.integrations.auditFeed">Audit feed</div>
+      <div class="kpi-value" id="svc-audit" style="font-size:1.15rem;">—</div>
+      <div class="kpi-sub" data-i18n="admin.integrations.auditFeedSub">Last logged admin action</div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-sm-6">
+    <div class="kpi-card k-blue">
+      <div class="kpi-label" data-i18n="admin.integrations.eventCount">Events loaded</div>
+      <div class="kpi-value" id="svc-count" style="font-size:1.15rem;">0</div>
+      <div class="kpi-sub" data-i18n="admin.integrations.eventCountSub">From audit_logs</div>
+    </div>
+  </div>
+</div>
+
+<!-- RBAC MATRIX -->
+<div class="ops-card">
+  <div class="ops-head">
+    <div class="section-head" data-i18n="admin.integrations.rbac">RBAC role matrix</div>
+    <span class="status-badge blue" data-i18n="admin.integrations.rbacBadge">Read-only reference</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table-admin">
+      <thead>
+        <tr>
+          <th data-i18n="admin.integrations.capability">Capability</th>
+          <th data-i18n="admin.integrations.superAdmin">Super admin</th>
+          <th data-i18n="admin.integrations.adminRole">Admin</th>
+          <th data-i18n="admin.integrations.agentRole">Agent</th>
+          <th data-i18n="admin.integrations.supportRole">Support</th>
+        </tr>
+      </thead>
+      <tbody id="rbac-body"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- AUDIT LOG -->
+<div class="ops-card">
+  <div class="ops-head">
+    <div class="section-head" data-i18n="admin.integrations.auditTrail">Immutable admin activity</div>
+    <div class="filter-bar">
+      <input type="text" class="filter-select" id="audit-search" placeholder="Search actor, action or target" style="width:240px;">
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="table-admin">
+      <thead>
+        <tr>
+          <th data-i18n="admin.integrations.actor">Actor</th>
+          <th data-i18n="admin.integrations.action">Action</th>
+          <th data-i18n="admin.integrations.target">Target</th>
+          <th data-i18n="admin.integrations.when">When</th>
+        </tr>
+      </thead>
+      <tbody id="audit-tbody">
+        <tr><td colspan="4" class="text-center py-5" data-i18n="admin.integrations.loading">Loading audit trail…</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+	</main>
+    
+    
+   <footer id="footer" role="contentinfo">
+    <div class="container-xl">
+      <div class="footer-top">
+        <div class="row g-4">
+          <div class="col-lg-4 col-md-6">
+            <div class="foot-logo">Dan<em>ah</em></div>
+            <p class="foot-desc" data-i18n="footer.desc">
+              Your trusted travel partner in downtown Riyadh since 2016 — connecting Saudi Arabia to the world through exceptional service and unbeatable value.
+            </p>
+            <div class="compliance-card" style="margin-top: 20px; margin-bottom: 20px; padding: 16px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 10px;">
+              <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.06);">
+                <img src="/media/images/logos/moc-logo.svg.png" alt="Ministry of Commerce" title="Ministry of Commerce" style="height: 34px; width: 92px; filter: brightness(0) invert(1) opacity(0.85);" loading="lazy">
+                <div style="font-size: 0.78rem; color: rgba(255,255,255,0.7); line-height: 1.5;">
+                  <strong style="color: #fff; display: block; font-size: 0.82rem;" data-i18n="footer.hq">Head Office: Riyadh, Central Region</strong>
+                  <span data-i18n="footer.cr">Trade Record / CR: 3401102606<br>Unified National Number (UNN): 7038711987</span>
+                </div>
+              </div>
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+                <img src="/media/images/logos/zatca-logo.svg.png" alt="ZATCA VAT Licensed" title="ZATCA VAT Licensed" style="height: 32px; width: 128px; filter: brightness(0) invert(1) opacity(0.75);" loading="lazy">
+                <img src="/media/images/logos/vision2030-logo.svg.png" alt="Saudi Vision 2030" title="Saudi Vision 2030" style="height: 26px; width: 42px; filter: brightness(0) invert(1) opacity(0.75);" loading="lazy">
+              </div>
+            </div>
+
+            <div class="foot-socials">
+              <a href="#" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
+              <a href="#" aria-label="Twitter / X"><i class="fab fa-x-twitter" aria-hidden="true"></i></a>
+              <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f" aria-hidden="true"></i></a>
+              <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in" aria-hidden="true"></i></a>
+              <a href="#" aria-label="YouTube"><i class="fab fa-youtube" aria-hidden="true"></i></a>
+              <a href="#" aria-label="TikTok"><i class="fab fa-tiktok" aria-hidden="true"></i></a>
+            </div>
+          </div>
+
+          <div class="col-lg-2 col-md-6 col-6">
+            <div class="foot-head" data-i18n="footer.services">Services</div>
+            <ul class="foot-links">
+              <li><a href="/#booking"><i class="fas fa-angle-right" aria-hidden="true"></i><span data-i18n="footer.booking">Flight Booking</span></a></li>
+              <li><a href="/#services"><i class="fas fa-angle-right" aria-hidden="true"></i><span data-i18n="footer.visa">Visa Services</span></a></li>
+              <li><a href="/#pricing"><i class="fas fa-angle-right" aria-hidden="true"></i><span data-i18n="footer.tours">Tour Packages</span></a></li>
+              <li><a href="/#services"><i class="fas fa-angle-right" aria-hidden="true"></i><span data-i18n="footer.hotel">Hotel Booking</span></a></li>
+              <li><a href="/#services"><i class="fas fa-angle-right" aria-hidden="true"></i><span data-i18n="footer.corp">Corporate Travel</span></a></li>
+              <li><a href="/reservation/"><i class="fas fa-angle-right" aria-hidden="true"></i><span data-i18n="footer.reservations">Reservations</span></a></li>
+            </ul>
+          </div>
+
+          <div class="col-lg-2 col-md-6 col-6">
+            <div class="foot-head" data-i18n="footer.topDests">Top Destinations</div>
+            <ul class="foot-links">
+              <li><a href="/#portfolio"><i class="fas fa-angle-right" aria-hidden="true"></i>Dubai, UAE</a></li>
+              <li><a href="/#portfolio"><i class="fas fa-angle-right" aria-hidden="true"></i>Istanbul, Turkey</a></li>
+              <li><a href="/#portfolio"><i class="fas fa-angle-right" aria-hidden="true"></i>London, UK</a></li>
+              <li><a href="/#portfolio"><i class="fas fa-angle-right" aria-hidden="true"></i>Paris, France</a></li>
+              <li><a href="/#portfolio"><i class="fas fa-angle-right" aria-hidden="true"></i>Maldives</a></li>
+              <li><a href="/#portfolio"><i class="fas fa-angle-right" aria-hidden="true"></i>Tokyo, Japan</a></li>
+            </ul>
+          </div>
+
+          <div class="col-lg-4 col-md-6">
+            <div class="foot-head" data-i18n="footer.newsletter">Stay in the Loop</div>
+            <p style="font-size:.855rem;color:rgba(255,255,255,.4);margin-bottom:16px;line-height:1.65;" data-i18n="footer.newsletter_desc">
+              Subscribe for exclusive deals, early-bird offers, and travel inspiration delivered directly to your inbox.
+            </p>
+            <div class="nl-wrap">
+              <input type="email" class="nl-input" data-i18n-placeholder="footer.placeholder" placeholder="Enter your email address…" aria-label="Email for newsletter">
+              <button class="nl-btn" data-i18n="footer.subscribe" type="button">Subscribe</button>
+            </div>
+            <p style="font-size:.74rem;color:rgba(255,255,255,.25);margin-top:10px;" data-i18n="footer.nospam">
+              No spam, ever. Unsubscribe at any time.
+            </p>
+
+            <div style="display:flex;gap:12px;margin-top:20px;flex-wrap:wrap;">
+              <div style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);padding:7px 12px;border-radius:8px;font-size:.72rem;color:rgba(255,255,255,.4);display:flex;align-items:center;gap:6px;">
+                <i class="fas fa-shield-halved" style="color:var(--blue);" aria-hidden="true"></i> <span data-i18n="footer.sta">STA Licensed</span>
+              </div>
+              <div style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);padding:7px 12px;border-radius:8px;font-size:.72rem;color:rgba(255,255,255,.4);display:flex;align-items:center;gap:6px;">
+                <i class="fas fa-certificate" style="color:var(--amber);" aria-hidden="true"></i> <span data-i18n="footer.iata">IATA Accredited</span>
+              </div>
+              <div style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);padding:7px 12px;border-radius:8px;font-size:.72rem;color:rgba(255,255,255,.4);display:flex;align-items:center;gap:6px;">
+                <i class="fas fa-lock" style="color:var(--green);" aria-hidden="true"></i> <span data-i18n="footer.ssl">SSL Secured</span>
+              </div>
+            </div>
+
+            <div style="margin-top: 24px; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, 0.08);">
+              <div style="font-size: 0.7rem; color: rgba(255,255,255,0.4); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 1px; font-weight: 700;">Secure Payments</div>
+              <div style="display: flex; gap: 14px; align-items: center; flex-wrap: wrap;">
+                <img src="/media/images/logos/pay-mada.svg.png" alt="MADA" title="MADA" style="height: 18px; filter: grayscale(1) opacity(0.6); transition: all 0.3s ease;" loading="lazy" onmouseover="this.style.filter='none'" onmouseout="this.style.filter='grayscale(1) opacity(0.6)'">
+                <img src="/media/images/logos/pay-visa.svg" alt="Visa" title="Visa" style="height: 18px; filter: grayscale(1) opacity(0.6); transition: all 0.3s ease;" loading="lazy" onmouseover="this.style.filter='none'" onmouseout="this.style.filter='grayscale(1) opacity(0.6)'">
+                <img src="/media/images/logos/pay-mastercard.svg" alt="Mastercard" title="Mastercard" style="height: 22px; filter: grayscale(1) opacity(0.6); transition: all 0.3s ease;" loading="lazy" onmouseover="this.style.filter='none'" onmouseout="this.style.filter='grayscale(1) opacity(0.6)'">
+                <img src="/media/images/logos/pay-paypal.svg.png" alt="PayPal" title="PayPal" style="height: 20px; filter: grayscale(1) opacity(0.6); transition: all 0.3s ease;" loading="lazy" onmouseover="this.style.filter='none'" onmouseout="this.style.filter='grayscale(1) opacity(0.6)'">
+                <img src="/media/images/logos/pay-wu.svg.png" alt="Western Union" title="Western Union" style="height: 22px; filter: grayscale(1) opacity(0.6); transition: all 0.3s ease;" loading="lazy" onmouseover="this.style.filter='none'" onmouseout="this.style.filter='grayscale(1) opacity(0.6)'">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bot">
+        <div class="foot-copy" data-i18n="footer.copy">
+		  © <span id="current-year">2026</span> Far Horizons Travel & Tourism. All rights reserved. | STA License #STA-RUH-2016-0442 | Updated <span id="last-updated">July 2026</span>
+		</div>
+		<div class="foot-legal">
+          <a href="/privacy/" data-i18n="footer.privacy">Privacy Policy</a>
+          <a href="/terms/" data-i18n="footer.terms">Terms of Service</a>
+          <a href="/privacy/" data-i18n="footer.cookies">Cookie Policy</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+    
+  </div>
+
+  
+  <script src="/assets/libs/jquery/dist/jquery.min.js"></script>
+  <script src="/assets/libs/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+  <script type="module" src="/assets/js/firebase-init.js"></script>
+  <script type="module" src="/admin/js/guard.js"></script>
+  <script type="module" src="/admin/js/core.js"></script>
+  
+  
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  
+  
+    <script type="module" src="/admin/js/integrations-audit-page.js"></script>
+  
+
+  
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const yearEl = document.getElementById('current-year');
+      if (yearEl) yearEl.textContent = new Date().getFullYear();
+      const lastUpd = document.getElementById('last-updated');
+      if (lastUpd) lastUpd.textContent = new Date().toLocaleString('default', { month: 'long', year: 'numeric' });
+    });
+  </script>
+
+  
+  <script>
+    (function () {
+      function syncActiveDept() {
+        var acc = document.getElementById('admin-nav');
+        if (!acc || !window.bootstrap) return;
+        var link = acc.querySelector('.dash-link.active');
+        if (!link) return;
+        var pane = link.closest('.accordion-collapse');
+        if (!pane || !pane.id || pane.classList.contains('show')) return;
+        var trigger = document.querySelector('[data-bs-target="#' + pane.id + '"]');
+        if (!trigger) return;
+        window.bootstrap.Collapse.getOrCreateInstance(pane, { toggle: false }).show();
+      }
+      document.addEventListener('DOMContentLoaded', syncActiveDept);
+      document.addEventListener('click', function (e) {
+        if (e.target.closest('#admin-nav .dash-link')) setTimeout(syncActiveDept, 150);
+      });
+      window.addEventListener('popstate', function () { setTimeout(syncActiveDept, 80); });
+    })();
+  </script>
+</body>
+</html>

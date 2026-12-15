@@ -55,10 +55,10 @@
   });
   if (bttBtn) bttBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
-  /* ---- 5. HAMBURGER / MOBILE NAV -------------------------- */
+  /* ---- 5. HAMBURGER / MOBILE NAV (deferred to shared core.js drawer) ---- */
   const hamburgerBtn = document.getElementById('hamburger');
   const mobileNavEl = document.getElementById('mobile-nav');
-  if (hamburgerBtn && mobileNavEl) {
+  if (!window.toggleSidebar && hamburgerBtn && mobileNavEl) {
     hamburgerBtn.addEventListener('click', () => {
       const isOpen = hamburgerBtn.classList.toggle('open');
       mobileNavEl.classList.toggle('open', isOpen);

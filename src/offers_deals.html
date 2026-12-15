@@ -1,0 +1,189 @@
+---
+layout: base.njk
+title: Offers & Deals | Danah Travel & Tourism
+description: Seasonal KSA and GCC travel promotions, featured packages and current Danah Travel offers.
+pageScript: /assets/js/offers-deals-page.js
+includeHomepageScript: false
+---
+
+<!-- ============================================================
+     OFFERS & DEALS
+     Sources: published `cms_content` banners (type: banner) and
+     featured `products` (status: active, featured: true)
+============================================================ -->
+<section class="section-py bg-2" style="min-height: 100vh; padding-top: calc(var(--nav-h) + 40px);">
+  <div class="container-xl">
+
+    <div class="text-center mb-5 reveal">
+      <span class="tag mb-2"><i class="fas fa-tags" aria-hidden="true"></i> <span data-i18n="offers.hero.tag">Seasonal Offers</span></span>
+      <h1 class="sec-title mb-2" style="font-size: 2.2rem;" data-i18n="offers.hero.title">Offers &amp; deals for KSA and GCC travellers</h1>
+      <p class="mx-auto mb-0" style="max-width: 680px; color: var(--text-muted); font-size: .95rem; line-height: 1.75;" data-i18n="offers.hero.sub">
+        Seasonal promotions, featured packages and limited seats from Riyadh to the Gulf and beyond — all priced transparently.
+      </p>
+    </div>
+
+    <div id="offers-msg" class="form-msg mb-4" style="display: none;" role="alert" aria-live="polite"></div>
+
+    <!-- CURRENT PROMOTIONS (cms_content banners) -->
+    <div class="mb-5">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h2 class="h4 fw-bold mb-0" style="font-family: var(--ff-head); color: var(--text-h);" data-i18n="offers.banners.title">Current promotions</h2>
+        <a href="/packages_pricing/" class="btn-outline" style="padding: 7px 14px; font-size: .8rem;">
+          <i class="fas fa-box-open me-1" aria-hidden="true"></i>
+          <span data-i18n="offers.banners.cta">Explore packages</span>
+        </a>
+      </div>
+
+      <div id="offers-banners-loading" class="glass-card p-4 text-center" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 18px;">
+        <div class="spinner-border spinner-border-sm me-2" style="color: var(--blue);" role="status" aria-hidden="true"></div>
+        <span style="color: var(--text-muted); font-size: .86rem;" data-i18n="offers.banners.loading">Loading current promotions…</span>
+      </div>
+
+      <div id="offers-banners-grid" class="row g-4"></div>
+
+      <div id="offers-banners-empty" class="glass-card p-5 text-center" style="display: none; background: var(--bg-1); border: 1px dashed var(--border); border-radius: 18px;">
+        <i class="fas fa-bullhorn mb-3" style="font-size: 1.8rem; color: var(--text-muted); opacity: .55;" aria-hidden="true"></i>
+        <p class="mb-0" style="color: var(--text-muted); font-size: .88rem;" data-i18n="offers.banners.empty">
+          No promotions published right now. Check back soon or browse our packages.
+        </p>
+      </div>
+    </div>
+
+    <!-- FEATURED PRODUCTS -->
+    <div class="mb-5">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h2 class="h4 fw-bold mb-0" style="font-family: var(--ff-head); color: var(--text-h);" data-i18n="offers.featured.title">Featured packages</h2>
+      </div>
+
+      <div id="offers-featured-loading" class="glass-card p-4 text-center" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 18px;">
+        <div class="spinner-border spinner-border-sm me-2" style="color: var(--blue);" role="status" aria-hidden="true"></div>
+        <span style="color: var(--text-muted); font-size: .86rem;" data-i18n="offers.featured.loading">Loading featured packages…</span>
+      </div>
+
+      <div id="offers-featured-grid" class="row g-4"></div>
+
+      <div id="offers-featured-empty" class="glass-card p-5 text-center" style="display: none; background: var(--bg-1); border: 1px dashed var(--border); border-radius: 18px;">
+        <i class="fas fa-star mb-3" style="font-size: 1.8rem; color: var(--text-muted); opacity: .55;" aria-hidden="true"></i>
+        <p class="mb-3" style="color: var(--text-muted); font-size: .88rem;" data-i18n="offers.featured.empty">
+          No featured packages right now. Browse the full catalogue to find your next trip.
+        </p>
+        <a href="/packages_pricing/" class="btn-blue" style="justify-content: center;">
+          <i class="fas fa-box-open me-2" aria-hidden="true"></i>
+          <span data-i18n="offers.banners.cta">Explore packages</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- SEASONAL HIGHLIGHTS -->
+    <div class="mb-5 reveal">
+      <div class="text-center mb-4">
+        <span class="tag mb-2"><i class="fas fa-sun" aria-hidden="true"></i> <span data-i18n="offers.highlights.tag">Seasonal Picks</span></span>
+        <h2 class="h4 fw-bold mb-1" style="font-family: var(--ff-head); color: var(--text-h);" data-i18n="offers.highlights.title">Seasonal highlights</h2>
+        <p class="mb-0 mx-auto" style="max-width: 620px; color: var(--text-muted); font-size: .88rem;" data-i18n="offers.highlights.sub">
+          Hand-picked ideas for Saudi families, GCC weekend breaks and Umrah travellers.
+        </p>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-md-6 col-lg-3">
+          <div class="glass-card offer-highlight p-4 h-100">
+            <div class="offer-highlight-icon"><i class="fas fa-mountain-sun" aria-hidden="true"></i></div>
+            <h3 class="h6 fw-bold mt-3 mb-1" style="color: var(--text-h);" data-i18n="offers.highlight.ksa.title">Discover Saudi</h3>
+            <p class="mb-3" style="font-size: .83rem; color: var(--text-muted);" data-i18n="offers.highlight.ksa.desc">Short breaks to AlUla, Abha and the Red Sea with flights, hotels and transfers.</p>
+            <a href="/packages_pricing/" class="btn-outline w-100" style="justify-content: center; padding: 8px 12px; font-size: .8rem;" data-i18n="offers.highlight.ksa.cta">See KSA trips</a>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="glass-card offer-highlight p-4 h-100">
+            <div class="offer-highlight-icon"><i class="fas fa-city" aria-hidden="true"></i></div>
+            <h3 class="h6 fw-bold mt-3 mb-1" style="color: var(--text-h);" data-i18n="offers.highlight.gcc.title">GCC weekender</h3>
+            <p class="mb-3" style="font-size: .83rem; color: var(--text-muted);" data-i18n="offers.highlight.gcc.desc">Dubai, Doha, Kuwait and Bahrain escapes with fast check-in and family options.</p>
+            <a href="/flights/" class="btn-outline w-100" style="justify-content: center; padding: 8px 12px; font-size: .8rem;" data-i18n="offers.highlight.gcc.cta">Search flights</a>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="glass-card offer-highlight p-4 h-100">
+            <div class="offer-highlight-icon"><i class="fas fa-kaaba" aria-hidden="true"></i></div>
+            <h3 class="h6 fw-bold mt-3 mb-1" style="color: var(--text-h);" data-i18n="offers.highlight.umrah.title">Umrah &amp; Ziyarah</h3>
+            <p class="mb-3" style="font-size: .83rem; color: var(--text-muted);" data-i18n="offers.highlight.umrah.desc">Group departures with Nusuk permits, Haram-area hotels and Makkah ⇄ Madinah transport.</p>
+            <a href="/umrah_packages/" class="btn-outline w-100" style="justify-content: center; padding: 8px 12px; font-size: .8rem;" data-i18n="offers.highlight.umrah.cta">View Umrah packages</a>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="glass-card offer-highlight p-4 h-100">
+            <div class="offer-highlight-icon"><i class="fas fa-crown" aria-hidden="true"></i></div>
+            <h3 class="h6 fw-bold mt-3 mb-1" style="color: var(--text-h);" data-i18n="offers.highlight.vip.title">VIP &amp; honeymoon</h3>
+            <p class="mb-3" style="font-size: .83rem; color: var(--text-muted);" data-i18n="offers.highlight.vip.desc">Tailored escapes with suites, private transfers and celebration extras.</p>
+            <a href="/custom_trip/" class="btn-outline w-100" style="justify-content: center; padding: 8px 12px; font-size: .8rem;" data-i18n="offers.highlight.vip.cta">Build a custom trip</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TERMS -->
+    <div class="glass-card p-4 mb-5" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 18px;">
+      <p class="mb-0" style="font-size: .8rem; color: var(--text-muted);" data-i18n="offers.terms">
+        Promotions are subject to availability and may end without notice. Final prices are confirmed at checkout.
+      </p>
+    </div>
+
+    <!-- CTA -->
+    <div class="glass-card p-4 p-md-5 text-center reveal" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 22px;">
+      <h2 class="h4 fw-bold mb-2" style="font-family: var(--ff-head); color: var(--text-h);" data-i18n="offers.cta.title">Want a deal built around your dates?</h2>
+      <p class="mb-4 mx-auto" style="max-width: 560px; color: var(--text-muted); font-size: .88rem;" data-i18n="offers.cta.sub">
+        Tell us when you want to travel and what matters most — we will find the best available value.
+      </p>
+      <div class="d-flex flex-wrap justify-content-center gap-2">
+        <a href="/custom_trip/" class="btn-blue px-4 py-2" style="justify-content: center;">
+          <i class="fas fa-route me-2" aria-hidden="true"></i>
+          <span data-i18n="offers.cta.primary">Request a custom trip</span>
+        </a>
+        <a href="/contact/" class="btn-outline px-4 py-2" style="justify-content: center;">
+          <i class="fas fa-headset me-2" aria-hidden="true"></i>
+          <span data-i18n="offers.cta.secondary">Talk to our team</span>
+        </a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<style>
+  .offer-banner {
+    position: relative; overflow: hidden; height: 100%;
+    background: var(--bg-1); border: 1px solid var(--border); border-radius: 20px;
+    display: flex; flex-direction: column;
+  }
+  .offer-banner-media {
+    height: 190px; background: linear-gradient(135deg, #0B1426, #1A3A8A);
+    display: flex; align-items: center; justify-content: center;
+    color: rgba(255,255,255,.5); font-size: 2rem; overflow: hidden;
+  }
+  .offer-banner-media img, .offer-card-media img {
+    width: 100%; height: 100%; object-fit: cover;
+  }
+  .offer-card {
+    background: var(--bg-1); border: 1px solid var(--border); border-radius: 20px;
+    overflow: hidden; height: 100%; display: flex; flex-direction: column;
+    transition: transform .2s ease, border-color .2s ease;
+  }
+  .offer-card:hover { transform: translateY(-3px); border-color: rgba(59,130,246,.35); }
+  .offer-card-media {
+    height: 165px; background: linear-gradient(135deg, #0B1426, #1A3A8A);
+    display: flex; align-items: center; justify-content: center;
+    color: rgba(255,255,255,.5); font-size: 1.8rem; overflow: hidden;
+  }
+  .offer-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: .66rem; font-weight: 800; text-transform: uppercase; letter-spacing: .4px;
+    padding: 4px 10px; border-radius: 99px;
+    background: rgba(245,158,11,.14); color: #B45309;
+  }
+  .offer-price { font-family: var(--ff-head); font-size: 1.18rem; font-weight: 900; color: var(--blue); }
+  .offer-highlight-icon {
+    width: 44px; height: 44px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(59,130,246,.12); color: var(--blue); font-size: 1.05rem;
+  }
+  .offer-highlight { background: var(--bg-1); border: 1px solid var(--border); border-radius: 18px; }
+</style>

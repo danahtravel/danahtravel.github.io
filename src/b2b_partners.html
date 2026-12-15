@@ -1,0 +1,324 @@
+---
+layout: base.njk
+title: B2B Partners | Danah Travel & Tourism
+description: Corporate travel and sub-agent partnership portal — commission tiers, credit lines and agency onboarding with Danah Travel.
+pageScript: /assets/js/b2b-partners-page.js
+includeHomepageScript: false
+---
+
+<!-- ============================================================
+     B2B PARTNERS — corporate & sub-agent onboarding
+     Application writes to Firestore `support_tickets` with
+     category: 'b2b_onboarding' (requires a signed-in account
+     per firestore.rules) for review in /admin/b2b_agents_admin/
+============================================================ -->
+<section class="section-py bg-2" style="min-height: 100vh; padding-top: calc(var(--nav-h) + 40px);">
+  <div class="container-xl">
+
+    <div class="text-center mb-5 reveal">
+      <span class="tag mb-2"><i class="fas fa-handshake" aria-hidden="true"></i> <span data-i18n="b2b.hero.tag">B2B Partners</span></span>
+      <h1 class="sec-title mb-2" style="font-size: 2.2rem;" data-i18n="b2b.hero.title">Corporate travel &amp; sub-agent partnership</h1>
+      <p class="mx-auto mb-4" style="max-width: 700px; color: var(--text-muted); font-size: .95rem; line-height: 1.75;" data-i18n="b2b.hero.sub">
+        Partner with Danah Travel in Riyadh for consolidated flights, hotels, visas and group travel — with transparent commission tiers and dedicated account support.
+      </p>
+      <div class="d-flex flex-wrap justify-content-center gap-2">
+        <a href="#b2b-application" class="btn-blue px-4 py-2" style="justify-content: center;">
+          <i class="fas fa-file-signature me-2" aria-hidden="true"></i>
+          <span data-i18n="b2b.hero.cta">Apply to become a partner</span>
+        </a>
+        <a href="/login/?redirect=%2Fdashboard%2F" class="btn-outline px-4 py-2" style="justify-content: center;">
+          <i class="fas fa-right-to-bracket me-2" aria-hidden="true"></i>
+          <span data-i18n="b2b.hero.secondary">Existing partner sign in</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- BENEFITS -->
+    <div class="mb-5 reveal">
+      <div class="text-center mb-4">
+        <h2 class="h4 fw-bold mb-1" style="font-family: var(--ff-head); color: var(--text-h);" data-i18n="b2b.benefits.title">Why partner with Danah</h2>
+      </div>
+      <div class="row g-4">
+        <div class="col-md-6 col-lg-3">
+          <div class="glass-card p-4 h-100" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 18px;">
+            <div class="b2b-icon"><i class="fas fa-percent" aria-hidden="true"></i></div>
+            <h3 class="h6 fw-bold mt-3 mb-1" style="color: var(--text-h);" data-i18n="b2b.benefit1.title">Up to 7% commission</h3>
+            <p class="mb-0" style="font-size: .83rem; color: var(--text-muted);" data-i18n="b2b.benefit1.desc">Tiered commissions on flights, hotels and packages, settled monthly against confirmed travel.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="glass-card p-4 h-100" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 18px;">
+            <div class="b2b-icon"><i class="fas fa-wallet" aria-hidden="true"></i></div>
+            <h3 class="h6 fw-bold mt-3 mb-1" style="color: var(--text-h);" data-i18n="b2b.benefit2.title">Credit line &amp; wallet</h3>
+            <p class="mb-0" style="font-size: .83rem; color: var(--text-muted);" data-i18n="b2b.benefit2.desc">Approved accounts receive a credit limit and a prepaid wallet for fast, pre-funded bookings.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="glass-card p-4 h-100" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 18px;">
+            <div class="b2b-icon"><i class="fas fa-users" aria-hidden="true"></i></div>
+            <h3 class="h6 fw-bold mt-3 mb-1" style="color: var(--text-h);" data-i18n="b2b.benefit3.title">Group &amp; MICE desk</h3>
+            <p class="mb-0" style="font-size: .83rem; color: var(--text-muted);" data-i18n="b2b.benefit3.desc">Dedicated support for conferences, incentive trips, delegations and Umrah groups.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="glass-card p-4 h-100" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 18px;">
+            <div class="b2b-icon"><i class="fas fa-user-tie" aria-hidden="true"></i></div>
+            <h3 class="h6 fw-bold mt-3 mb-1" style="color: var(--text-h);" data-i18n="b2b.benefit4.title">Dedicated account manager</h3>
+            <p class="mb-0" style="font-size: .83rem; color: var(--text-muted);" data-i18n="b2b.benefit4.desc">A named contact for bookings, changes, invoices and after-hours assistance.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COMMISSION TIERS -->
+    <div class="mb-5 reveal">
+      <div class="text-center mb-4">
+        <h2 class="h4 fw-bold mb-1" style="font-family: var(--ff-head); color: var(--text-h);" data-i18n="b2b.tiers.title">Commission tiers</h2>
+        <p class="mb-0 mx-auto" style="max-width: 620px; color: var(--text-muted); font-size: .88rem;" data-i18n="b2b.tiers.sub">
+          Tier assignment is reviewed after your onboarding documents are verified.
+        </p>
+      </div>
+      <div class="row g-4">
+        <div class="col-md-4">
+          <div class="glass-card p-4 h-100 b2b-tier-card" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 20px;">
+            <div class="b2b-tier-icon"><i class="fas fa-medal" aria-hidden="true"></i></div>
+            <div class="d-flex align-items-baseline justify-content-between gap-2 mt-3 mb-2">
+              <h3 class="h5 fw-bold mb-0" style="font-family: var(--ff-head); color: var(--text-h);" data-i18n="b2b.tier.silverName">Silver</h3>
+              <span class="b2b-rate" data-i18n="b2b.tier.silverPct">3% commission</span>
+            </div>
+            <p class="mb-0" style="font-size: .84rem; color: var(--text-muted);" data-i18n="b2b.tier.silverDesc">
+              For new sub-agents building volume, with wallet-based settlement.
+            </p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="glass-card p-4 h-100 b2b-tier-card b2b-featured" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 20px;">
+            <div class="b2b-tier-icon gold"><i class="fas fa-award" aria-hidden="true"></i></div>
+            <div class="d-flex align-items-baseline justify-content-between gap-2 mt-3 mb-2">
+              <h3 class="h5 fw-bold mb-0" style="font-family: var(--ff-head); color: var(--text-h);" data-i18n="b2b.tier.goldName">Gold</h3>
+              <span class="b2b-rate" data-i18n="b2b.tier.goldPct">5% commission</span>
+            </div>
+            <p class="mb-0" style="font-size: .84rem; color: var(--text-muted);" data-i18n="b2b.tier.goldDesc">
+              For preferred sub-agents and small corporate accounts with regular volume.
+            </p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="glass-card p-4 h-100 b2b-tier-card" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 20px;">
+            <div class="b2b-tier-icon platinum"><i class="fas fa-gem" aria-hidden="true"></i></div>
+            <div class="d-flex align-items-baseline justify-content-between gap-2 mt-3 mb-2">
+              <h3 class="h5 fw-bold mb-0" style="font-family: var(--ff-head); color: var(--text-h);" data-i18n="b2b.tier.platinumName">Platinum</h3>
+              <span class="b2b-rate" data-i18n="b2b.tier.platinumPct">7% commission</span>
+            </div>
+            <p class="mb-0" style="font-size: .84rem; color: var(--text-muted);" data-i18n="b2b.tier.platinumDesc">
+              For high-volume agencies and corporate travel desks with negotiated terms.
+            </p>
+          </div>
+        </div>
+      </div>
+      <p class="text-center mt-3 mb-0" style="font-size: .76rem; color: var(--text-muted);" data-i18n="b2b.tier.note">
+        Commission is settled monthly against confirmed travel. Credit limits are subject to approval.
+      </p>
+    </div>
+
+    <!-- HOW IT WORKS -->
+    <div class="mb-5 reveal">
+      <div class="text-center mb-4">
+        <h2 class="h4 fw-bold mb-1" style="font-family: var(--ff-head); color: var(--text-h);" data-i18n="b2b.how.title">How onboarding works</h2>
+      </div>
+      <div class="row g-4">
+        <div class="col-md-6 col-lg-3">
+          <div class="glass-card p-4 h-100" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 18px;">
+            <div class="b2b-step-num">1</div>
+            <h3 class="h6 fw-bold mt-3 mb-1" style="color: var(--text-h);" data-i18n="b2b.how.s1.title">Submit application</h3>
+            <p class="mb-0" style="font-size: .83rem; color: var(--text-muted);" data-i18n="b2b.how.s1.desc">Complete the form below with your agency or company details.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="glass-card p-4 h-100" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 18px;">
+            <div class="b2b-step-num">2</div>
+            <h3 class="h6 fw-bold mt-3 mb-1" style="color: var(--text-h);" data-i18n="b2b.how.s2.title">Verification</h3>
+            <p class="mb-0" style="font-size: .83rem; color: var(--text-muted);" data-i18n="b2b.how.s2.desc">We review your commercial registration and contact details within two business days.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="glass-card p-4 h-100" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 18px;">
+            <div class="b2b-step-num">3</div>
+            <h3 class="h6 fw-bold mt-3 mb-1" style="color: var(--text-h);" data-i18n="b2b.how.s3.title">Agreement &amp; wallet</h3>
+            <p class="mb-0" style="font-size: .83rem; color: var(--text-muted);" data-i18n="b2b.how.s3.desc">Sign the partner agreement and activate your wallet or approved credit line.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="glass-card p-4 h-100" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 18px;">
+            <div class="b2b-step-num">4</div>
+            <h3 class="h6 fw-bold mt-3 mb-1" style="color: var(--text-h);" data-i18n="b2b.how.s4.title">Book &amp; earn</h3>
+            <p class="mb-0" style="font-size: .83rem; color: var(--text-muted);" data-i18n="b2b.how.s4.desc">Start booking for your clients and earn commission on every confirmed trip.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- APPLICATION FORM -->
+    <div id="b2b-application" class="row g-4 align-items-start mb-5">
+      <div class="col-lg-8 reveal-left">
+        <div class="glass-card p-4 p-md-5" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 22px;">
+          <div class="mb-4">
+            <span class="tag mb-2"><i class="fas fa-file-signature" aria-hidden="true"></i> <span data-i18n="b2b.form.tag">Partner portal</span></span>
+            <h2 class="h4 fw-bold mb-1" style="font-family: var(--ff-head); color: var(--text-h);" data-i18n="b2b.form.title">Agency onboarding application</h2>
+            <p class="mb-0" style="font-size: .88rem; color: var(--text-muted);" data-i18n="b2b.form.sub">
+              Tell us about your agency. Our partnerships team reviews applications within two business days.
+            </p>
+          </div>
+
+          <!-- Shown when signed out -->
+          <div id="b2b-auth-notice" class="b2b-notice" style="display: none;">
+            <i class="fas fa-lock" aria-hidden="true"></i>
+            <div>
+              <div class="fw-bold mb-1" data-i18n="b2b.form.authTitle">Sign in to apply</div>
+              <p class="mb-3" style="font-size: .84rem; color: var(--text-muted);" data-i18n="b2b.form.authDesc">
+                For security, partnership applications are linked to your Danah account. Sign in or create a free account, then complete the form.
+              </p>
+              <div class="d-flex flex-wrap gap-2">
+                <a href="/login/?redirect=%2Fb2b_partners%2F" class="btn-blue" style="padding: 8px 16px; font-size: .82rem; justify-content: center;">
+                  <i class="fas fa-right-to-bracket me-2" aria-hidden="true"></i>
+                  <span data-i18n="b2b.form.authBtn">Sign in to continue</span>
+                </a>
+                <a href="/register/" class="btn-outline" style="padding: 8px 16px; font-size: .82rem; justify-content: center;">
+                  <span data-i18n="b2b.form.registerBtn">Create an account</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Shown when signed in -->
+          <div id="b2b-form-wrap" style="display: none;">
+            <p class="mb-3" style="font-size: .8rem; color: var(--text-muted);">
+              <i class="fas fa-circle-check me-1" style="color: #10b981;" aria-hidden="true"></i>
+              <span data-i18n="b2b.form.signedInAs">Applying as</span>
+              <strong id="b2b-user-email" style="color: var(--text-h);"></strong>
+            </p>
+
+            <form id="b2b-form" novalidate>
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold" for="b2b-agency" data-i18n="b2b.form.agencyName">Agency / company name</label>
+                  <input type="text" class="form-control" id="b2b-agency" maxlength="120" autocomplete="organization"
+                         placeholder="e.g. Gulf Travel Partners" data-i18n-placeholder="b2b.form.agencyNamePh" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold" for="b2b-type" data-i18n="b2b.form.partnerType">Partnership type</label>
+                  <select class="form-select" id="b2b-type">
+                    <option value="sub-agent" data-i18n="b2b.form.typeSubAgent">Sub-agent / travel agency</option>
+                    <option value="corporate" data-i18n="b2b.form.typeCorporate">Corporate travel account</option>
+                  </select>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold" for="b2b-contact" data-i18n="b2b.form.contactName">Contact person</label>
+                  <input type="text" class="form-control" id="b2b-contact" maxlength="120" autocomplete="name"
+                         placeholder="Full name" data-i18n-placeholder="b2b.form.contactNamePh" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold" for="b2b-email" data-i18n="b2b.form.email">Business email</label>
+                  <input type="email" class="form-control" id="b2b-email" maxlength="120" autocomplete="email"
+                         placeholder="ops@partner.sa" data-i18n-placeholder="b2b.form.emailPh" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold" for="b2b-phone" data-i18n="b2b.form.phone">Phone number</label>
+                  <input type="tel" class="form-control" id="b2b-phone" maxlength="24" autocomplete="tel"
+                         placeholder="+966 5X XXX XXXX" data-i18n-placeholder="b2b.form.phonePh" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold" for="b2b-city" data-i18n="b2b.form.city">City</label>
+                  <input type="text" class="form-control" id="b2b-city" maxlength="80"
+                         placeholder="e.g. Riyadh" data-i18n-placeholder="b2b.form.cityPh">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold" for="b2b-cr" data-i18n="b2b.form.crNumber">Commercial registration no. (optional)</label>
+                  <input type="text" class="form-control" id="b2b-cr" maxlength="40"
+                         placeholder="e.g. 1010123456" data-i18n-placeholder="b2b.form.crNumberPh">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold" for="b2b-volume" data-i18n="b2b.form.volume">Estimated monthly travel volume (SAR)</label>
+                  <input type="number" min="0" step="1000" class="form-control" id="b2b-volume"
+                         placeholder="e.g. 100000" data-i18n-placeholder="b2b.form.volumePh">
+                </div>
+                <div class="col-12">
+                  <label class="form-label fw-semibold" for="b2b-message" data-i18n="b2b.form.message">Tell us about your business</label>
+                  <textarea class="form-control" id="b2b-message" rows="4" maxlength="1200"
+                            placeholder="Who are your clients, which routes or services do you need, and what volume do you expect?"
+                            data-i18n-placeholder="b2b.form.messagePh" required></textarea>
+                </div>
+              </div>
+
+              <div id="b2b-msg" class="form-msg mt-3" style="display: none;" role="alert" aria-live="polite"></div>
+
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mt-4">
+                <p class="mb-0" style="font-size: .75rem; color: var(--text-muted); max-width: 480px;" data-i18n="b2b.form.privacy">
+                  Your application is stored securely and reviewed only by the Danah partnerships team.
+                </p>
+                <button type="submit" id="b2b-submit" class="btn-blue px-4 py-2" style="justify-content: center;">
+                  <i class="fas fa-paper-plane me-2" aria-hidden="true"></i>
+                  <span id="b2b-submit-label" data-i18n="b2b.form.submit">Submit partnership application</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- SIDEBAR CONTACT -->
+      <div class="col-lg-4 reveal-right">
+        <div class="glass-card p-4" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 22px;">
+          <div class="b2b-icon mb-3"><i class="fas fa-headset" aria-hidden="true"></i></div>
+          <h2 class="h5 fw-bold mb-1" style="font-family: var(--ff-head); color: var(--text-h);" data-i18n="b2b.contact.title">Prefer to talk first?</h2>
+          <p class="mb-3" style="font-size: .84rem; color: var(--text-muted);" data-i18n="b2b.contact.desc">
+            Our partnerships team can walk you through commission tiers, wallet settlement and group travel requirements.
+          </p>
+          <a href="/contact/" class="btn-blue w-100" style="justify-content: center;">
+            <i class="fas fa-comments me-2" aria-hidden="true"></i>
+            <span data-i18n="b2b.contact.cta">Contact partnerships</span>
+          </a>
+          <a href="/booking_lookup/" class="btn-outline w-100 mt-2" style="justify-content: center;">
+            <i class="fas fa-magnifying-glass me-2" aria-hidden="true"></i>
+            <span data-i18n="b2b.contact.lookup">Manage an existing booking</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<style>
+  .b2b-icon {
+    width: 44px; height: 44px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(59,130,246,.12); color: var(--blue); font-size: 1.05rem;
+  }
+  .b2b-tier-icon {
+    width: 46px; height: 46px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(100,116,139,.14); color: #64748B; font-size: 1.1rem;
+  }
+  .b2b-tier-icon.gold { background: rgba(245,158,11,.16); color: #B45309; }
+  .b2b-tier-icon.platinum { background: rgba(99,102,241,.14); color: #4F46E5; }
+  .b2b-tier-card.b2b-featured { border-color: rgba(59,130,246,.45) !important; box-shadow: 0 10px 30px rgba(59,130,246,.10); }
+  .b2b-rate {
+    font-size: .78rem; font-weight: 800; color: var(--blue);
+    background: rgba(59,130,246,.10); padding: 4px 10px; border-radius: 99px;
+    white-space: nowrap;
+  }
+  .b2b-step-num {
+    width: 34px; height: 34px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(59,130,246,.12); color: var(--blue);
+    font-size: .85rem; font-weight: 800;
+  }
+  .b2b-notice {
+    display: flex; gap: 14px; align-items: flex-start;
+    background: rgba(245,158,11,.08); border: 1px solid rgba(245,158,11,.28);
+    border-radius: 16px; padding: 18px;
+  }
+  .b2b-notice > i { color: var(--amber); font-size: 1.1rem; margin-top: 3px; }
+  [dir="rtl"] .b2b-notice, [dir="rtl"] .b2b-step-num { text-align: start; }
+</style>

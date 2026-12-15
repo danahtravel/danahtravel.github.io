@@ -1,0 +1,75 @@
+[
+  {
+    "slug": "dubai-luxury-escape-5d",
+    "type": "journey",
+    "status": "active",
+    "featured": true,
+    "sortWeight": 10,
+    "title":   { "en": "5-Day Dubai Luxury Escape", "ar": "رحلة دبي الفاخرة 5 أيام" },
+    "summary": { "en": "Skyline views, a desert safari, and 5-star comfort.", "ar": "إطلالات الأفق ورحلة سفاري صحراوية وراحة 5 نجوم." },
+    "destination": { "city": "Dubai", "country": "AE", "region": "Middle East" },
+    "durationDays": 5,
+    "price": { "amount": 4200, "currency": "SAR", "taxIncluded": true },
+    "compareAtPrice": { "amount": 5100, "currency": "SAR" },
+    "media": { "hero": "/media/images/products/dubai-hero.jpg", "gallery": [] },
+    "inclusions": [
+      { "en": "Return economy flights", "ar": "رحلات ذهاب وعودة سياحية" },
+      { "en": "5★ hotel, 4 nights", "ar": "فندق 5 نجوم، 4 ليالٍ" },
+      { "en": "Desert safari + dinner", "ar": "سفاري صحراوي + عشاء" }
+    ],
+    "departures": [ { "date": "2026-09-12", "seatsAvailable": 14 }, { "date": "2026-10-03", "seatsAvailable": 20 } ],
+    "rating": { "score": 4.8, "count": 126 }
+  },
+  {
+    "slug": "istanbul-heritage-7d",
+    "type": "journey",
+    "status": "active",
+    "featured": true,
+    "sortWeight": 20,
+    "title":   { "en": "7-Day Istanbul Heritage Tour", "ar": "جولة إسطنبول التراثية 7 أيام" },
+    "summary": { "en": "Two continents, grand bazaars, and a Bosphorus cruise.", "ar": "قارتان وأسواق كبرى ورحلة بحرية في مضيق البسفور." },
+    "destination": { "city": "Istanbul", "country": "TR", "region": "Europe" },
+    "durationDays": 7,
+    "price": { "amount": 5600, "currency": "SAR", "taxIncluded": true },
+    "media": { "hero": "/media/images/products/istanbul-hero.jpg", "gallery": [] },
+    "inclusions": [
+      { "en": "Return economy flights", "ar": "رحلات ذهاب وعودة سياحية" },
+      { "en": "4★ hotel, 6 nights", "ar": "فندق 4 نجوم، 6 ليالٍ" },
+      { "en": "Bosphorus dinner cruise", "ar": "رحلة عشاء في البسفور" }
+    ],
+    "departures": [ { "date": "2026-09-20", "seatsAvailable": 22 } ],
+    "rating": { "score": 4.7, "count": 89 }
+  },
+  {
+    "slug": "maldives-overwater-4d",
+    "type": "journey",
+    "status": "active",
+    "featured": false,
+    "sortWeight": 30,
+    "title":   { "en": "4-Day Maldives Overwater Retreat", "ar": "منتجع المالديف فوق الماء 4 أيام" },
+    "summary": { "en": "Private overwater villa, reef snorkeling, full board.", "ar": "فيلا خاصة فوق الماء وغطس بين الشعاب وإقامة كاملة." },
+    "destination": { "city": "Malé", "country": "MV", "region": "Indian Ocean" },
+    "durationDays": 4,
+    "price": { "amount": 9800, "currency": "SAR", "taxIncluded": true },
+    "media": { "hero": "/media/images/products/maldives-hero.jpg", "gallery": [] },
+    "inclusions": [
+      { "en": "Return flights + seaplane transfer", "ar": "رحلات ذهاب وعودة + طائرة مائية" },
+      { "en": "Overwater villa, 3 nights", "ar": "فيلا فوق الماء، 3 ليالٍ" },
+      { "en": "Full board dining", "ar": "إقامة كاملة" }
+    ],
+    "departures": [ { "date": "2026-11-05", "seatsAvailable": 8 } ],
+    "rating": { "score": 4.9, "count": 54 }
+  },
+  {
+    "slug": "ruh-dxb-deal",
+    "type": "flight",
+    "status": "active",
+    "featured": false,
+    "sortWeight": 50,
+    "title":   { "en": "Riyadh → Dubai", "ar": "الرياض ← دبي" },
+    "summary": { "en": "Direct flights from SAR 899 round-trip.", "ar": "رحلات مباشرة من 899 ريال ذهاباً وإياباً." },
+    "route": { "originIata": "RUH", "destinationIata": "DXB", "roundTrip": true },
+    "fromPrice": { "amount": 899, "currency": "SAR" },
+    "media": { "hero": "/media/images/products/ruh-dxb.jpg" }
+  }
+]

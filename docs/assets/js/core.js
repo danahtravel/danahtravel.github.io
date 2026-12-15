@@ -2,8 +2,10 @@
   'use strict';
 /* ---- 1. PRELOADER ---------------------------------------- */
 window.addEventListener('load', () => {
+  const preloader = document.getElementById('preloader');
+  if (!preloader) return;
   setTimeout(() => {
-    document.getElementById('preloader').classList.add('done');
+    preloader.classList.add('done');
   }, 2400);
 });
 
@@ -11,85 +13,289 @@ window.addEventListener('load', () => {
 const cursorDot  = document.getElementById('cursor-dot');
 const cursorRing = document.getElementById('cursor-ring');
 
-document.addEventListener('mousemove', e => {
-  cursorDot.style.left  = e.clientX + 'px';
-  cursorDot.style.top   = e.clientY + 'px';
-  // Ring follows with a slight lag via CSS transition
-  cursorRing.style.left = e.clientX + 'px';
-  cursorRing.style.top  = e.clientY + 'px';
-});
+if (cursorDot && cursorRing) {
+  document.addEventListener('mousemove', e => {
+    cursorDot.style.left  = e.clientX + 'px';
+    cursorDot.style.top   = e.clientY + 'px';
+    // Ring follows with a slight lag via CSS transition
+    cursorRing.style.left = e.clientX + 'px';
+    cursorRing.style.top  = e.clientY + 'px';
+  });
 
-// Grow effect on interactive elements
-document.querySelectorAll('a, button, [role="button"], .gal-item, .ttab, .faq-q, .s-btn, .s-dot').forEach(el => {
-  el.addEventListener('mouseenter', () => {
-    cursorDot.classList.add('grow');
-    cursorRing.classList.add('grow');
+  // Grow effect on interactive elements
+  document.querySelectorAll('a, button, [role="button"], .gal-item, .ttab, .faq-q, .s-btn, .s-dot').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursorDot.classList.add('grow');
+      cursorRing.classList.add('grow');
+    });
+    el.addEventListener('mouseleave', () => {
+      cursorDot.classList.remove('grow');
+      cursorRing.classList.remove('grow');
+    });
   });
-  el.addEventListener('mouseleave', () => {
-    cursorDot.classList.remove('grow');
-    cursorRing.classList.remove('grow');
-  });
-});
+}
 
 /* ---- 3. THEME TOGGLE ------------------------------------- */
 const htmlEl     = document.documentElement;
 const themeBtn   = document.getElementById('theme-toggle');
 const themeIcon  = document.getElementById('theme-icon');
-let isDark = false;
+let isDark = htmlEl.getAttribute('data-theme') === 'dark';
 
-themeBtn.addEventListener('click', () => {
-  isDark = !isDark;
-  htmlEl.setAttribute('data-theme', isDark ? 'dark' : 'light');
-  themeIcon.className = isDark ? 'fas fa-sun' : 'fas fa-moon';
-  themeBtn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
-});
+if (themeBtn && themeIcon) {
+  themeBtn.addEventListener('click', () => {
+    isDark = !isDark;
+    htmlEl.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    themeIcon.className = isDark ? 'fas fa-sun' : 'fas fa-moon';
+    themeBtn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+  });
+}
 
 /* ---- 4. NAVIGATION SCROLL + BACK-TO-TOP + ACTIVE LINK --- */
 const navEl  = document.getElementById('nav');
 const bttBtn = document.getElementById('btt');
 
+function markActiveRoute() {
+  if (!navEl) return;
+  const path = window.location.pathname.replace(/\/+$/, '') || '/';
+  navEl.querySelectorAll('.nav-links a').forEach(a => {
+    const href = (a.getAttribute('href') || '').split('#')[0];
+    const norm = href.replace(/\/+$/, '') || '/';
+    const isCurrent = norm !== '/' && (path === norm || path.indexOf(norm + '/') === 0);
+    a.classList.toggle('active', isCurrent);
+    if (isCurrent) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  });
+}
+markActiveRoute();
+
 window.addEventListener('scroll', () => {
   const scrollY = window.scrollY;
 
   // Sticky nav style
-  navEl.classList.toggle('scrolled', scrollY > 50);
+  if (navEl) navEl.classList.toggle('scrolled', scrollY > 50);
 
   // Back-to-top visibility
-  bttBtn.classList.toggle('show', scrollY > 400);
+  if (bttBtn) bttBtn.classList.toggle('show', scrollY > 400);
 
-  // Active nav link highlight
+  // Section scroll-spy only on pages that actually contain sections
+  const sections = document.querySelectorAll('section[id]');
+  if (!sections.length || !navEl) return;
   let current = '';
-  document.querySelectorAll('section[id]').forEach(sec => {
+  sections.forEach(sec => {
     if (scrollY >= sec.offsetTop - 110) current = sec.id;
   });
-  document.querySelectorAll('.nav-links a').forEach(a => {
-    a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+  navEl.querySelectorAll('.nav-links a').forEach(a => {
+    const href = a.getAttribute('href') || '';
+    if (href.charAt(0) !== '#') return;
+    const active = href === '#' + current;
+    a.classList.toggle('active', active);
+    if (active) a.setAttribute('aria-current', 'location');
+    else a.removeAttribute('aria-current');
   });
 });
 
-bttBtn.addEventListener('click', () => {
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-});
+if (bttBtn) {
+  bttBtn.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+}
 
-/* ---- 5. HAMBURGER / MOBILE NAV -------------------------- */
+/* ---- 5. PORTAL DROPDOWNS (single-open, ARIA, outside/Escape) ---- */
+function closeAllPortalDropdowns(except) {
+  document.querySelectorAll('[data-dropdown]').forEach((dd) => {
+    if (dd === except) return;
+    dd.setAttribute('data-open', 'false');
+    const trigger = dd.querySelector('[aria-haspopup], [aria-expanded]');
+    if (trigger) trigger.setAttribute('aria-expanded', 'false');
+  });
+}
+
+function togglePortalDropdown(dd, forceState) {
+  if (!dd) return;
+  const isOpen = dd.getAttribute('data-open') === 'true';
+  const shouldOpen = typeof forceState === 'boolean' ? forceState : !isOpen;
+  closeAllPortalDropdowns(dd);
+  dd.setAttribute('data-open', shouldOpen ? 'true' : 'false');
+  const trigger = dd.querySelector('[aria-haspopup], [aria-expanded]');
+  if (trigger) trigger.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+}
+
+function initPortalDropdowns() {
+  document.querySelectorAll('[data-dropdown]').forEach((dd) => {
+    const trigger = dd.querySelector('[aria-haspopup], [aria-expanded]');
+    const menu = dd.querySelector('.portal-dropdown-menu');
+    if (!trigger || !menu) return;
+    trigger.setAttribute('aria-haspopup', 'true');
+    trigger.setAttribute('aria-expanded', dd.getAttribute('data-open') === 'true' ? 'true' : 'false');
+    trigger.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      togglePortalDropdown(dd);
+    });
+    menu.querySelectorAll('a, button').forEach((item) => {
+      item.addEventListener('click', () => {
+        if (item.tagName === 'A') closeAllPortalDropdowns();
+      });
+    });
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('[data-dropdown]')) closeAllPortalDropdowns();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    closeAllPortalDropdowns();
+  });
+}
+initPortalDropdowns();
+
+/* ---- UNIFIED DRAWER CONTROLLER -------------------------- */
+const overlay = document.getElementById('page-overlay');
+const navDrawer = document.getElementById('sidebar-menu');
+const cartDrawer = document.getElementById('cart-sidebar');
 const hamburgerBtn = document.getElementById('hamburger');
-const mobileNavEl  = document.getElementById('mobile-nav');
+let lastDrawerFocus = null;
 
-hamburgerBtn.addEventListener('click', () => {
-  const isOpen = hamburgerBtn.classList.toggle('open');
-  mobileNavEl.classList.toggle('open', isOpen);
-  hamburgerBtn.setAttribute('aria-expanded', isOpen);
-  document.body.style.overflow = isOpen ? 'hidden' : '';
+function setDrawerState(drawer, isOpen) {
+  if (!drawer) return;
+  drawer.classList.toggle('active', isOpen);
+  drawer.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+}
+
+function closeAllDrawers() {
+  setDrawerState(navDrawer, false);
+  setDrawerState(cartDrawer, false);
+  hamburgerBtn?.classList.remove('open');
+  hamburgerBtn?.setAttribute('aria-expanded', 'false');
+  overlay?.classList.remove('active');
+  document.body.style.overflow = '';
+  document.body.classList.remove('site-drawer-open');
+  if (lastDrawerFocus && typeof lastDrawerFocus.focus === 'function') {
+    try { lastDrawerFocus.focus(); } catch (_) {}
+  }
+  lastDrawerFocus = null;
+}
+
+function getFocusable(container) {
+  if (!container) return [];
+  return Array.from(container.querySelectorAll(
+    'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+  )).filter((el) => el.offsetParent !== null || el === document.activeElement);
+}
+
+function toggleSidebar(forceState) {
+  const shouldOpen = typeof forceState === 'boolean' ? forceState : !(navDrawer && navDrawer.classList.contains('active'));
+  const trigger = document.activeElement;
+  closeAllDrawers();
+  if (shouldOpen && navDrawer) {
+    lastDrawerFocus = trigger;
+    setDrawerState(navDrawer, true);
+    hamburgerBtn?.classList.add('open');
+    hamburgerBtn?.setAttribute('aria-expanded', 'true');
+    overlay?.classList.add('active');
+    document.body.style.overflow = 'hidden';
+    document.body.classList.add('site-drawer-open');
+    const focusables = getFocusable(navDrawer);
+    if (focusables.length) setTimeout(() => focusables[0].focus(), 60);
+  }
+}
+
+// Update count (use this when items are added)
+function updateCartCount(count) {
+  const badge = document.getElementById('cart-count');
+  if (!badge) return;
+  badge.textContent = count > 99 ? '99+' : count;
+  badge.style.display = count > 0 ? 'flex' : 'none';
+}
+
+function toggleCart(forceState) {
+  const shouldOpen = typeof forceState === 'boolean' ? forceState : !(cartDrawer && cartDrawer.classList.contains('active'));
+  const trigger = document.activeElement;
+  closeAllDrawers();
+  if (shouldOpen && cartDrawer) {
+    lastDrawerFocus = trigger;
+    setDrawerState(cartDrawer, true);
+    overlay?.classList.add('active');
+    document.body.style.overflow = 'hidden';
+    document.body.classList.add('site-drawer-open');
+    const focusables = getFocusable(cartDrawer);
+    if (focusables.length) setTimeout(() => focusables[0].focus(), 60);
+  }
+}
+
+function showCartIcon(show = true) {
+  const cartIcon = document.getElementById('cart-icon');
+  if (cartIcon) cartIcon.style.display = show ? 'inline-flex' : 'none';
+}
+
+// Bind overlay click to close everything
+overlay?.addEventListener('click', closeAllDrawers);
+
+// Bind hamburger
+hamburgerBtn?.addEventListener('click', () => toggleSidebar());
+
+// Auto-close nav when clicking a link inside it
+navDrawer?.querySelectorAll('a').forEach(link => {
+  link.addEventListener('click', closeAllDrawers);
+});
+cartDrawer?.querySelectorAll('a').forEach(link => {
+  link.addEventListener('click', closeAllDrawers);
 });
 
-// Close mobile nav when a link is clicked
-document.querySelectorAll('.mob-link').forEach(link => {
-  link.addEventListener('click', () => {
+// Escape closes drawers and traps focus while a drawer is open
+document.addEventListener('keydown', (e) => {
+  const openDrawer = (navDrawer && navDrawer.classList.contains('active')) ? navDrawer
+    : ((cartDrawer && cartDrawer.classList.contains('active')) ? cartDrawer : null);
+  if (e.key === 'Escape' && openDrawer) {
+    e.preventDefault();
+    closeAllDrawers();
+    hamburgerBtn?.focus();
+    return;
+  }
+  if (e.key === 'Tab' && openDrawer) {
+    const focusables = getFocusable(openDrawer);
+    if (!focusables.length) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
+});
+
+window.toggleSidebar = toggleSidebar;
+window.toggleCart = toggleCart;
+window.updateCartCount = updateCartCount;
+window.showCartIcon = showCartIcon;
+
+/* Ensure the shell drawers always boot closed (and close when resized to desktop).
+   CSS also hard-hides them, but syncing classes/ARIA guarantees the toggle button
+   starts with aria-expanded="false" on <=1023px mobile viewports. */
+function initShellDrawerState() {
+  closeAllDrawers();
+  if (hamburgerBtn) {
     hamburgerBtn.classList.remove('open');
-    mobileNavEl.classList.remove('open');
     hamburgerBtn.setAttribute('aria-expanded', 'false');
-    document.body.style.overflow = '';
-  });
+  }
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initShellDrawerState, { once: true });
+} else {
+  initShellDrawerState();
+}
+
+window.addEventListener('resize', () => {
+  const hasOpenDrawer = (navDrawer && navDrawer.classList.contains('active')) ||
+    (cartDrawer && cartDrawer.classList.contains('active'));
+  if (window.innerWidth > 1023 && hasOpenDrawer) {
+    closeAllDrawers();
+  }
 });
 
 /* ---- 6. SCROLL REVEAL (IntersectionObserver) ------------ */
@@ -106,261 +312,209 @@ document.querySelectorAll('.reveal, .reveal-left, .reveal-right').forEach(el => 
   revealObserver.observe(el);
 });
 
-/* ---- 15. NEWSLETTER FORM -------------------------------- */
+/* ---- 15. NEWSLETTER FORM (REAL FIREBASE INTEGRATION) ---- */
 const nlBtn = document.querySelector('.nl-btn');
 if (nlBtn) {
-  nlBtn.addEventListener('click', () => {
-  const input = document.querySelector('.nl-input');
-  const email = input.value.trim();
-  const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  nlBtn.addEventListener('click', async () => {
+    const input = document.querySelector('.nl-input');
+    const email = input.value.trim();
+    const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
-  if (isValid) {
-    input.value = '';
-    input.style.borderColor = '';
-    // Brief success flash
-    const btn = document.querySelector('.nl-btn');
-    const orig = btn.textContent;
-    btn.textContent = '✓ Subscribed!';
-    btn.style.background = '#10B981';
-    setTimeout(() => {
-      btn.textContent = orig;
-      btn.style.background = '';
-    }, 3000);
-  } else {
-    input.style.borderColor = '#EF4444';
-    input.placeholder = 'Please enter a valid email…';
-    setTimeout(() => {
+    // 1. Local Validation
+    if (!isValid) {
+      input.style.borderColor = '#EF4444';
+      input.placeholder = 'Please enter a valid email…';
+      setTimeout(() => {
+        input.style.borderColor = '';
+        input.placeholder = 'Enter your email address…';
+      }, 3000);
+      return;
+    }
+
+    // 2. State Lock & Network Request
+    try {
+      const origText = nlBtn.textContent;
+      nlBtn.textContent = 'Subscribing...';
+      nlBtn.disabled = true;
+
+      // Execute API Call to Cloud Function
+      await window.DanahAPI.subscribeNewsletter(email);
+
+      // 3. Success State
+      input.value = '';
       input.style.borderColor = '';
-      input.placeholder = 'Enter your email address…';
-    }, 3000);
-  }
-});
+      nlBtn.textContent = '✓ Subscribed!';
+      nlBtn.style.background = '#10B981';
+
+      setTimeout(() => {
+        nlBtn.textContent = origText;
+        nlBtn.style.background = '';
+        nlBtn.disabled = false;
+      }, 3000);
+
+    } catch (error) {
+      // 4. Fallback / Error State
+      nlBtn.textContent = 'Error!';
+      nlBtn.style.background = '#EF4444';
+      setTimeout(() => {
+        nlBtn.textContent = 'Subscribe';
+        nlBtn.style.background = '';
+        nlBtn.disabled = false;
+      }, 3000);
+    }
+  });
 }
 
 /* ---- 18. SMOOTH-SCROLL all anchor hrefs ----------------- */
 document.querySelectorAll('a[href^="#"]').forEach(anchor => {
   anchor.addEventListener('click', e => {
-    const target = document.querySelector(anchor.getAttribute('href'));
+    const href = anchor.getAttribute('href');
+    if (!href || href === '#') return;
+    let target = null;
+    try {
+      target = document.querySelector(href);
+    } catch (_) {
+      return;
+    }
     if (target) {
       e.preventDefault();
-      const top = target.getBoundingClientRect().top + window.scrollY - parseInt(getComputedStyle(document.documentElement).getPropertyValue('--nav-h'));
+      const navOffset = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--nav-h'), 10) || 0;
+      const top = target.getBoundingClientRect().top + window.scrollY - navOffset;
       window.scrollTo({ top, behavior: 'smooth' });
     }
   });
 });
 
-/* ---- 19. LANGUAGE SWITCHER -------------------------------- */
-function switchLang(lang) {
-  const enOrb = document.getElementById('lang-en');
-  const arOrb = document.getElementById('lang-ar');
+/* ============================================================
+   SYNCHRONIZED LANGUAGE TOGGLE (FADE-EFFECT)
+   ============================================================ */
+window.switchLang = function(lang) {
+    const isEn = lang === 'en';
+    
+    // 1. Update DOM Attributes
+    document.documentElement.setAttribute('lang', lang);
+    document.documentElement.setAttribute('dir', isEn ? 'ltr' : 'rtl');
+    localStorage.setItem('danah-lang', lang);
 
-  // Visual active state
-  if (lang === 'en') {
-    enOrb.style.borderColor = 'var(--blue)';
-    arOrb.style.borderColor = 'transparent';
-    document.documentElement.setAttribute('lang', 'en');
-    document.documentElement.setAttribute('dir', 'ltr');
-    localStorage.setItem('danah-lang', 'en');
-  } else if (lang === 'ar') {
-    arOrb.style.borderColor = 'var(--blue)';
-    enOrb.style.borderColor = 'transparent';
-    document.documentElement.setAttribute('lang', 'ar');
-    document.documentElement.setAttribute('dir', 'rtl');
-    localStorage.setItem('danah-lang', 'ar');
-  }
+    // 2. Toggle Visibility (The Fade/Hide Logic)
+    const enButtons = document.querySelectorAll('#lang-en, #lang-en-sidebar');
+    const arButtons = document.querySelectorAll('#lang-ar, #lang-ar-sidebar');
 
-  // Optional: dispatch event for i18n system
-  window.dispatchEvent(new CustomEvent('danah-lang-change', { detail: { lang } }));
-}
+    if (isEn) {
+        // We are in English, so HIDE the English button, SHOW the Arabic one
+        enButtons.forEach(btn => btn.classList.add('hidden'));
+        arButtons.forEach(btn => btn.classList.remove('hidden'));
+    } else {
+        // We are in Arabic, so HIDE the Arabic button, SHOW the English one
+        arButtons.forEach(btn => btn.classList.add('hidden'));
+        enButtons.forEach(btn => btn.classList.remove('hidden'));
+    }
 
-// EXPOSE TO GLOBAL SCOPE FOR INLINE HTML ONCLICK
+    // 2b. Keep the dropdown label and pressed state in sync
+    const langLabel = document.getElementById('lang-current-label');
+    if (langLabel) langLabel.textContent = isEn ? 'EN' : 'AR';
+    enButtons.forEach(btn => btn.setAttribute('aria-pressed', isEn ? 'true' : 'false'));
+    arButtons.forEach(btn => btn.setAttribute('aria-pressed', isEn ? 'false' : 'true'));
+    closeAllPortalDropdowns();
+
+    // 3. Fire Event for Dictionary Update
+    window.dispatchEvent(new CustomEvent('danah-lang-change', { detail: { lang } }));
+    
+    // If your applyTranslations function is global, trigger it here:
+    if (typeof applyTranslations === 'function') {
+        applyTranslations(lang);
+    }
+};
 window.switchLang = switchLang;
 
-// Initialise language from localStorage on page load
-(function initLang() {
-  const saved = localStorage.getItem('danah-lang') || 'en';
-  switchLang(saved);
-})();
+/* ============================================================
+   INIT LANGUAGE ON PAGE LOAD
+   ============================================================ */
+document.addEventListener('DOMContentLoaded', () => {
+    const savedLang = localStorage.getItem('danah-lang') || 'en';
+    // Run the function to set initial button states without firing extra events
+    window.switchLang(savedLang);
+});
 
-/* ---- 20. SHOPPING CART ----------------------------------- */
-function toggleCart() {
-  // Create a simple dropdown cart panel (first call)
-  let cartPanel = document.getElementById('cart-dropdown');
+/* ---- 20. SHOPPING CART -----------------------------------
+   The cart drawer (#cart-sidebar) and count badge are handled by the
+   shared drawer controller above. Keep the icon visible for auth users. */
+showCartIcon(true);
 
-  if (!cartPanel) {
-    cartPanel = document.createElement('div');
-    cartPanel.id = 'cart-dropdown';
-    cartPanel.style.cssText = `
-      position: absolute; top: 100%; right: 0;
-      width: 320px; background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 14px; padding: 20px;
-      box-shadow: var(--shadow-lg);
-      z-index: 999; margin-top: 8px;
-      font-family: var(--ff-body);
-    `;
-    cartPanel.innerHTML = `
-      <div style="font-weight:700; font-size:.9rem; color:var(--text-h); margin-bottom:12px;">
-        <i class="fas fa-shopping-cart me-2"></i>Shopping Cart
-      </div>
-      <div id="cart-items" style="font-size:.82rem; color:var(--text-muted);">
-        <p style="text-align:center; padding:20px 0;">Your cart is empty.</p>
-      </div>
-      <button onclick="document.getElementById('cart-dropdown').remove()"
-        style="display:block; width:100%; margin-top:12px; padding:8px; background:var(--bg-2); border:1px solid var(--border); border-radius:8px; font-size:.8rem; cursor:pointer; color:var(--text-p);">
-        Close
-      </button>
-    `;
-    document.getElementById('cart-icon').appendChild(cartPanel);
-  } else {
-    cartPanel.remove();
-  }
+/* ---- 21. REAL FIREBASE USER AUTH STATE ----------------------- */
+
+function initFirebaseAuth() {
+    // Await module injection to prevent 'undefined' race conditions
+    if (!window.DanahAPI || !window.DanahAPI.onAuthChange) {
+        setTimeout(initFirebaseAuth, 50); 
+        return;
+    }
+
+    // Bind the live Firebase observer
+    window.DanahAPI.onAuthChange((user) => {
+        updateUserUI(user);
+    });
 }
 
-// EXPOSE TO GLOBAL SCOPE FOR INLINE HTML ONCLICK
-window.toggleCart = toggleCart;
+function updateUserUI(user) {
+    const body = document.body;
+    const profileSection = document.getElementById('user-profile-section');
+    const displayName = document.getElementById('user-display-name');
+    const sidebarName = document.getElementById('sidebar-user-name');
 
-// Update cart count (call this when items are added/removed)
-function updateCartCount(count) {
-  const badge = document.getElementById('cart-count');
-  if (!badge) return;
-  if (count > 0) {
-    badge.textContent = count > 99 ? '99+' : count;
-    badge.style.display = 'flex';
-  } else {
-    badge.style.display = 'none';
-  }
+    if (user) {
+        // ---- AUTHENTICATED STATE ----
+        // Triggers the .user-auth-only CSS rules we built in main.css
+        body.classList.add('is-authenticated');
+        body.classList.remove('is-guest');
+        
+        // Extract name (fallback to email prefix if no display name exists)
+        const name = user.displayName || 'Member';
+        if (displayName) displayName.textContent = name;
+        if (sidebarName) sidebarName.textContent = name;
+        
+        if (profileSection) {
+            profileSection.classList.remove('user-status-hidden');
+            profileSection.style.setProperty('display', 'flex', 'important');
+        }
+    } else {
+        // ---- GUEST STATE ----
+        // Triggers the .guest-auth-only CSS rules (Login/Signup buttons)
+        body.classList.add('is-guest');
+        body.classList.remove('is-authenticated');
+        
+        if (displayName) displayName.textContent = 'Login';
+        if (sidebarName) sidebarName.textContent = 'User';
+        
+        if (profileSection) {
+            profileSection.classList.add('user-status-hidden');
+            profileSection.style.setProperty('display', 'none', 'important');
+        }
+    }
 }
 
-// Show cart icon on store pages, hide elsewhere
-function showCartIcon(show = true) {
-  const cartIcon = document.getElementById('cart-icon');
-  if (cartIcon) {
-    cartIcon.style.display = show ? 'block' : 'none';
-  }
+// Connect the Logout HTML buttons to the secure termination script
+async function handleLogout() {
+    if (confirm('Are you sure you want to log out?')) {
+        try {
+            await window.DanahAPI.logout();
+            window.location.href = '/'; // Kick back to root domain
+        } catch (error) {
+            console.error("Session termination failed:", error);
+            alert("Error terminating session. Check your connection.");
+        }
+    }
 }
 
-// EXPOSE UTILITIES TO GLOBAL SCOPE FOR CONSOLE TESTING
-window.toggleCart = toggleCart;
-window.updateCartCount = updateCartCount;
-window.showCartIcon = showCartIcon;
-
-// Example: call showCartIcon(true) on store.html, showCartIcon(false) on index.html
-showCartIcon(true); // hide on homepage by default
-
-/* ---- 21. USER AUTH --------------------------------------- */
-// Simulated auth state (replace with real auth later)
-const DanahAuth = {
-  isLoggedIn: function() {
-    return localStorage.getItem('danah-user') !== null;
-  },
-  getUser: function() {
-    const raw = localStorage.getItem('danah-user');
-    return raw ? JSON.parse(raw) : null;
-  },
-  login: function(user) {
-    localStorage.setItem('danah-user', JSON.stringify(user));
-    updateUserUI();
-  },
-  logout: function() {
-    localStorage.removeItem('danah-user');
-    updateUserUI();
-  }
-};
-
-// Update navbar UI based on login state
-function updateUserUI() {
-  const profileSection = document.getElementById('user-profile-section');
-  const displayName    = document.getElementById('user-display-name');
-
-  if (!profileSection || !displayName) return;
-
-  if (DanahAuth.isLoggedIn()) {
-    const user = DanahAuth.getUser();
-    displayName.textContent = user?.name || 'Client';
-	
-// Explicitly toggle class state and apply override styling layout
-    profileSection.classList.remove('user-status-hidden');
-    profileSection.style.setProperty('display', 'flex', 'important');
-  } else {
-    displayName.textContent = 'Client';
-    profileSection.classList.add('user-status-hidden');
-    profileSection.style.setProperty('display', 'none', 'important');
-  }
-}
-
-// Logout handler (attached to the Logout button)
-function handleLogout() {
-  if (confirm('Are you sure you want to log out?')) {
-    DanahAuth.logout();
-    // Optional: redirect to homepage
-    window.location.href = 'index.html';
-  }
-}
-
-// Simulate a login (for testing — call from browser console)
-function simulateLogin(name, email) {
-  DanahAuth.login({
-    name: name || 'Sarah Al-Rashid',
-    email: email || 'sarah@danahtravel.sa',
-    avatar: 'media/images/profile/avatar-1.png'
-  });
-}
-
-// EXPOSE TO GLOBAL SCOPE FOR HTML HOOKS AND DEV CONSOLE
+// Expose globally for inline onclick execution
 window.handleLogout = handleLogout;
-window.simulateLogin = simulateLogin;
 
-// Initialise UI on page load
-updateUserUI();
+// Boot the auth listener
+initFirebaseAuth();
 
-/* ---- 22. CART SIDEBAR (OPTIONAL) ------------------------- */
-function initCartSidebar() {
-  // Only run on store pages
-  if (!document.getElementById('cart-icon') || window.location.pathname.indexOf('store') === -1) return;
-
-  let sidebar = document.getElementById('cart-sidebar');
-  if (!sidebar) {
-    sidebar = document.createElement('div');
-    sidebar.id = 'cart-sidebar';
-    sidebar.innerHTML = `
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
-        <h4 style="margin:0; font-family:var(--ff-body); font-size:1.1rem;">Your Cart</h4>
-        <button onclick="document.getElementById('cart-sidebar').classList.remove('open')"
-          style="background:none; border:none; font-size:1.3rem; cursor:pointer; color:var(--text-p);">&times;</button>
-      </div>
-      <div id="cart-sidebar-items" style="flex:1; overflow-y:auto;">
-        <p style="text-align:center; color:var(--text-muted); padding:40px 0;">Your cart is empty.</p>
-      </div>
-      <div style="border-top:1px solid var(--border); padding-top:14px; margin-top:auto;">
-        <div style="display:flex; justify-content:space-between; font-weight:700; margin-bottom:14px;">
-          <span>Total</span>
-          <span id="cart-total">SAR 0</span>
-        </div>
-        <button style="width:100%; padding:12px; background:var(--blue); color:#fff; border:none; border-radius:10px; font-weight:600; cursor:pointer;">
-          Checkout
-        </button>
-      </div>
-    `;
-    sidebar.style.cssText = `
-      position: fixed; top: 0; right: 0; width: 380px; max-width: 90vw; height: 100vh;
-      background: var(--bg-card); z-index: 9999; padding: 24px;
-      display: flex; flex-direction: column;
-      box-shadow: -4px 0 40px rgba(0,0,0,.15);
-      transform: translateX(100%);
-      transition: transform .35s var(--ease);
-    `;
-    document.body.appendChild(sidebar);
-  }
-
-  // Override toggleCart to open sidebar
-  window.toggleCart = function() {
-    sidebar.classList.toggle('open');
-  };
-}
-
-// Call on page load
-initCartSidebar();
+/* ---- 22. CART SIDEBAR (SHARED DRAWER) --------------------
+   The legacy dynamic cart sidebar mutator was removed; #cart-sidebar
+   already exists in base.njk and is toggled by window.toggleCart(false). */
 
 /* ============================================================
    MAIN JAVASCRIPT
@@ -404,6 +558,17 @@ const danahI18n = {
 	"hero.card3.countries": "Countries",
 	"hero.card3.experience": "Experience",
 	"hero.card3.rating": "Rating ★",
+	"hero.searchPlaceholder": "Search packages…",
+	"hero.pointsPromoSub": "Redeem for flights, upgrades, and lounge access.",
+	"hero.dashboardBtn": "My Dashboard",
+	"portfolio.exploreBtn": "Explore All Packages",
+	"testimonials.shareBtn": "Share Your Experience",
+	"testimonials.formTitle": "Leave a Review",
+	"testimonials.nameLabel": "Your Name",
+	"testimonials.reviewLabel": "Your Review",
+	"testimonials.submitReview": "Submit Review",
+	"appPromo.title": "Get the Danah App",
+	"appPromo.sub": "Be the first to know when our mobile app launches.",
 	"scroll": "Scroll",
 	"stats.clients": "Happy Clients",
 	"stats.destinations": "Destinations",
@@ -649,6 +814,8 @@ const danahI18n = {
 	"reservation.notes": "Special Requests or Notes",
 	"reservation.notes_placeholder": "Any special requirements, dietary needs, preferred airlines, hotel preferences…",
 	"reservation.submit": "Submit Reservation Request",
+	"reservation.form.passport_label": "Passport/ID Copy",
+	"reservation.form.passport_note": "Upload a clear copy for identity verification.",
 	"contact.aria": "Contact Danah Travel",
 	"contact.tag": "Contact",
 	"contact.title": "Get in Touch",
@@ -681,7 +848,7 @@ const danahI18n = {
 	"contact.message": "Message",
 	"contact.message_placeholder": "Tell us about your travel plans or ask us anything…",
 	"contact.send": "Send Message",
-	"footer.desc": "Your trusted travel partner in downtown Riyadh since 2016 — connecting Saudi Arabia to the world through exceptional service and unbeatable value.",
+	"footer.desc": "Your trusted travel partner in the Kingdom of Saudi Arabia since 2016 — connecting travellers to the world through exceptional service and unbeatable value.",
 	"footer.services": "Services",
 	"footer.booking": "Flight Booking",
 	"footer.visa": "Visa Services",
@@ -698,10 +865,13 @@ const danahI18n = {
 	"footer.sta": "STA Licensed",
 	"footer.iata": "IATA Accredited",
 	"footer.ssl": "SSL Secured",
-	"footer.copy": "© 2026 Danah Travel & Tourism. All rights reserved. | STA License #STA-RUH-2016-0442",
+	"footer.copy": "© 2026 Danah Abdullah Al-Dera for Trading. All rights reserved. | Trade Record: 7053951054",
 	"footer.privacy": "Privacy Policy",
 	"footer.terms": "Terms of Service",
 	"footer.cookies": "Cookie Policy",
+	"footer.hq": "Danah Abdullah Al-Dera Trading Est. — Al-Jouf, Dumat Al-Jandal",
+	"footer.cr": "Commercial Register: 7053951054",
+	"footer.cs": "Customer Service: +966 56 153 0997 · info@danahtravel.sa",
 	"login.brandSub": "Travel & Tourism",
 	"login.welcomeTitle": "Welcome back",
 	"login.welcomeSub": "Login to manage your trips & exclusive offers",
@@ -1014,7 +1184,1562 @@ const danahI18n = {
 	"packages.cta.title": "Ready to Book Your Next Adventure?",
 	"packages.cta.desc": "Use code <strong>DANAH15</strong> before 31 August 2026 and save 15% on any international package.",
 	"packages.cta.btn1": "Book Now & Save 15%",
-	"packages.cta.btn2": "Talk to an Expert"
+	"packages.cta.btn2": "Talk to an Expert",
+	"signup.brandSub": "Travel & Tourism",
+    "signup.welcomeTitle": "Create an Account",
+    "signup.welcomeSub": "Join us to manage your bookings and unlock exclusive deals",
+    "signup.nameLabel": "Full Name",
+    "signup.namePlaceholder": "e.g. Sarah Al-Rashid",
+    "signup.emailLabel": "Email Address",
+    "signup.emailPlaceholder": "client@danahtravel.sa",
+    "signup.passwordLabel": "Password",
+    "signup.passwordPlaceholder": "Create a strong password",
+    "signup.confirmLabel": "Confirm Password",
+    "signup.confirmPlaceholder": "Repeat your password",
+    "signup.submitBtn": "Create Account",
+    "signup.dividerText": "OR SIGN UP WITH",
+    "signup.google": "Google",
+    "signup.apple": "Apple",
+    "signup.loginTextPrefix": "Already have an account?",
+    "signup.loginLink": "Log in here",
+    "signup.secureNote": "Secure registration • Protected by SSL",
+	"product.back": "Back to Packages",
+    "product.secure_session": "Secure Session",
+    "product.highlights": "Itinerary Highlights",
+    "product.inc_flight": "Premium Flight Booking Included",
+    "product.inc_hotel": "5-Star Accommodation",
+    "product.inc_transfer": "VIP Airport Transfers",
+    "product.inc_support": "24/7 Danah Concierge Support",
+    "product.summary": "Booking Summary",
+    "product.base_fare": "Base Fare",
+    "product.taxes": "Taxes & Fees (15% VAT)",
+    "product.included": "Included",
+    "product.total": "Total Due",
+    "product.guarantee": "Processed securely via Moyasar",
+    "product.btn_proceed": "Proceed to Payment",
+	"calculator.aria": "Travel Budget Estimator",
+	"calculator.tag": "Budget Estimator",
+	"calculator.title": "Plan Your Travel Finances",
+	"calculator.desc": "Get a real-time estimate for your upcoming trip. Adjust the parameters to see how duration and travel class impact your overall budget.",
+	"calculator.region_label": "Region",
+	"calculator.region1": "GCC & Middle East",
+	"calculator.region2": "Europe & UK",
+	"calculator.region3": "Asia Pacific",
+	"calculator.region4": "Americas",
+	"calculator.days_label": "Duration (Days)",
+	"calculator.style_label": "Travel Style",
+	"calculator.style1": "Budget (3-Star, Standard Flights)",
+	"calculator.style2": "Comfort (4-Star, Direct Flights)",
+	"calculator.style3": "Luxury (5-Star, Business Class)",
+	"calculator.result_label": "Estimated Total Cost",
+	"calculator.note": "*Includes flights, accommodation, and daily average expenses.",
+	"flight": "Flight:",
+	"total": "Total Package",
+	"viewBtn": "View Details",
+	"empty": "No packages available for this region.",
+	"success": "Active!",
+	"checkout.tag": "Secure Payment",
+	"checkout.title": "Complete Your Booking",
+	"checkout.confirmed": "Confirmed Seat",
+	"checkout.departs": "Departs: 09:00 AM (RUH)",
+	"checkout.arrives": "Arrives: 11:45 AM (DXB)",
+	"checkout.summary": "Order Summary",
+	"checkout.base_fare": "Base Fare",
+	"checkout.taxes": "Taxes & Fees",
+	"checkout.total": "Total Due",
+	"checkout.btn_proceed": "Proceed to Secure Payment",
+	"checkout.secure_note": "Payments processed securely by Moyasar",
+	"checkout.premium": "Premium All-Inclusive",
+    "checkout.flight": "Tourism Package: RUH to SRI",
+    "checkout.date": "August 15, 2026 • VIP Booking",
+    "checkout.airline": "Saudia Airlines (SV 782)",
+    "checkout.hotel": "5-Star Luxury Resort (10 Nights)",
+    "checkout.dining": "Fine Dining & All-Inclusive Meals",
+    "checkout.tourism": "Guided Tourism Packets & Safari",
+    "checkout.baggage": "Extended VIP Baggage Allowance",
+    "checkout.disclaimer": "Danah Travel & Tourism is not responsible for any loss of private properties, valuables, or baggage mishandling during transit or hotel stays. This booking is subject to our strict privacy policy and the overarching terms of service.",
+	"checkout.flow_title": "What Happens After You Pay?",
+    "checkout.step1_title": "1. Secure Authorization",
+    "checkout.step1_desc": "Your funds are securely held by Moyasar using 256-bit encryption. We never see or store your credit card details.",
+    "checkout.step2_title": "2. Ledger Verification",
+    "checkout.step2_desc": "Our backend system verifies the transaction status. Only when the gateway confirms the funds, the database creates your itinerary.",
+    "checkout.step3_title": "3. Instant E-Ticket",
+    "checkout.step3_desc": "Your confirmed e-ticket and invoice are instantly emailed to you and securely stored in your user profile for easy access.",
+	"dash.nav.travel": "Travel",
+    "dash.nav.identityFinance": "Identity & Finance",
+    "dash.nav.account": "Account",
+    "dash.nav.overview": "Overview",
+    "dash.nav.bookings": "My Bookings",
+    "dash.nav.saved": "Saved Packages",
+    "dash.nav.vault": "Identity Vault",
+    "dash.nav.companions": "Companions",
+    "dash.nav.invoices": "Payment History",
+    "dash.nav.rewards": "Danah Rewards",
+    "dash.nav.support": "Concierge",
+    "dash.nav.settings": "Settings",
+    "dash.nav.logout": "Logout",
+    "dash.main.Itineraries": "Upcoming Itineraries",
+    "dash.comp.title": "Family & Co-Travelers",
+    "dash.comp.add": "Add Passenger",
+    "dash.vault.empty": "No documents uploaded yet.",
+	"dash.vault.verified": "Verified",
+	"dash.vault.pending": "Pending",
+	"dash.vault.rejected": "Rejected",
+    "dash.inv.title": "Ledger History",
+    "dash.inv.ref": "Reference ID",
+    "dash.inv.date": "Date",
+    "dash.inv.amount": "Amount",
+    "dash.inv.status": "Status",
+    "dash.inv.receipt": "Receipt",
+	"dash.bookings.searchPlaceholder": "Search by destination, airline, or status...",
+	"dash.bookings.filterAll": "All Statuses",
+	"dash.bookings.filterConfirmed": "Confirmed",
+	"dash.bookings.filterPending": "Processing",
+	"dash.bookings.filterCancelled": "Cancelled",
+	"dash.bookings.filterDateAll": "All Dates",
+	"dash.bookings.filterFuture": "Upcoming",
+	"dash.bookings.filterPast": "Past",
+	"dash.saved.emptyTitle": "No saved packages",
+	"dash.saved.emptyDesc": "Heart a package on our packages page to save it here.",
+	"dash.saved.remove": "Remove",
+	"dash.saved.compare": "Compare Now",
+    "dash.sub.overview": "Here is your travel summary and upcoming itineraries.",
+    "dash.sub.bookings": "Review your past and upcoming travel history.",
+    "dash.sub.saved": "Packages and deals you have favorited for later.",
+    "dash.sub.vault": "Manage your sensitive travel documents securely.",
+    "dash.sub.companions": "Manage details for your family and co-travelers.",
+    "dash.sub.invoices": "Review your secure Moyasar payment ledger and download receipts.",
+    "dash.sub.rewards": "Redeem your Danah Points for exclusive upgrades.",
+    "dash.sub.support": "Connect directly with your dedicated travel concierge.",
+    "dash.sub.settings": "Manage your profile and security preferences.",
+	"dash.rewards.balance": "Your Balance",
+	"dash.rewards.points": "Danah Points",
+	"dash.rewards.tierProgress": "Tier Progress",
+	"dash.rewards.pointsToNext": "You need <strong id=\"points-to-next\">3,000</strong> more points to reach <strong id=\"next-tier-name\">Platinum</strong>.",
+	"dash.rewards.history": "Points History",
+	"dash.rewards.noHistory": "No points activity yet.",
+	"dash.rewards.catalogue": "Redeem Your Points",
+	"dash.rewards.item1Title": "10% Flight Discount",
+	"dash.rewards.item1Desc": "Save on your next booking",
+	"dash.rewards.item1Cost": "2,500 Points",
+	"dash.rewards.item2Title": "Airport Lounge Access",
+	"dash.rewards.item2Desc": "Relax before your flight",
+	"dash.rewards.item2Cost": "4,000 Points",
+	"dash.rewards.item3Title": "Free Hotel Upgrade",
+	"dash.rewards.item3Desc": "Upgrade to a suite",
+	"dash.rewards.item3Cost": "7,500 Points",
+	"dash.rewards.redeem": "Redeem",
+	"dash.support.agentName": "Ahmed Al-Shamrani",
+	"dash.support.agentRole": "Dedicated Travel Concierge",
+	"dash.support.call": "Call Now",
+	"dash.support.whatsapp": "WhatsApp",
+	"dash.support.email": "Email",
+	"dash.support.ticketTitle": "Submit a Support Ticket",
+	"dash.support.subject": "Subject",
+	"dash.support.selectSubject": "Select a topic",
+	"dash.support.topicBooking": "Booking Issue",
+	"dash.support.topicVisa": "Visa Enquiry",
+	"dash.support.topicPayment": "Payment / Refund",
+	"dash.support.topicTechnical": "Technical Support",
+	"dash.support.topicOther": "Other",
+	"dash.support.priority": "Priority",
+	"dash.support.normal": "Normal",
+	"dash.support.urgent": "Urgent",
+	"dash.support.message": "Message",
+	"dash.support.submit": "Submit Ticket",
+	"dash.settings.profile": "Account Profile",
+	"dash.settings.saveProfile": "Save Changes",
+	"dash.settings.password": "Change Password",
+	"dash.settings.currentPassword": "Current Password",
+	"dash.settings.newPassword": "New Password",
+	"dash.settings.confirmNewPassword": "Confirm New Password",
+	"dash.settings.updatePassword": "Update Password",
+	"dash.settings.notifications": "Notification Preferences",
+	"dash.settings.emailNotif": "Email notifications",
+	"dash.settings.whatsappNotif": "WhatsApp alerts",
+	"dash.settings.promoNotif": "Promotional offers",
+	"dash.settings.saveNotifications": "Save Preferences",
+	"dash.tier.explorer": "Explorer Member",
+	"dash.tier.gold": "Gold Member",
+	"dash.tier.platinum": "Platinum Member",
+	"dash.tier.elite": "Elite Member",
+	"dash.quick.bookFlight": "Book a Flight",
+	"dash.quick.visa": "Apply for Visa",
+	"dash.quick.checkin": "Online Check‑in",
+	"dash.quick.deals": "Browse Deals",
+	"inv.pdf.title": "Tax Invoice",
+    "inv.pdf.agency": "Travel & Tourism Agency",
+    "inv.pdf.location": "Amman, Jordan",
+    "inv.pdf.vat_no": "VAT No:",
+    "inv.pdf.ref": "Ref:",
+    "inv.pdf.date": "Date:",
+    "inv.pdf.billed_to": "Billed To:",
+    "inv.pdf.desc": "Description",
+    "inv.pdf.amount": "Amount",
+    "inv.pdf.booking_conf": "Travel Booking Confirmation",
+    "inv.pdf.cart_id": "Cart ID:",
+    "inv.pdf.gateway": "Gateway Network: Moyasar",
+    "inv.pdf.subtotal": "Subtotal",
+    "inv.pdf.tax": "VAT (15%)",
+    "inv.pdf.total": "Total",
+    "inv.pdf.currency": "SAR",
+    "inv.pdf.status_verified": "VERIFIED SECURE",
+    "inv.pdf.footer": "This is a computer-generated document and requires no physical signature.",
+    "inv.pdf.status_label": "Transaction Status:",
+	"credentials.tag": "Trust & Transparency",
+	"credentials.title": "Our Official Credentials",
+	"credentials.sub": "We are fully licensed, IATA accredited, and compliant with all regulatory authorities. View our official documents below.",
+
+    /* ---- Visitor auth, checkout & payment status (2026-12) ---- */
+    "login.secureNote": "Secure login • Protected by SSL",
+
+    "auth.err.required": "Please enter your email and password.",
+    "auth.err.requiredAll": "Please complete every required field.",
+    "auth.err.invalidEmail": "Please enter a valid email address.",
+    "auth.err.userDisabled": "This account has been disabled. Please contact support.",
+    "auth.err.userNotFound": "No Danah account was found for this email address.",
+    "auth.err.invalidCredentials": "Incorrect email or password. Please try again.",
+    "auth.err.tooMany": "Too many attempts. Please wait a few minutes and try again.",
+    "auth.err.network": "Network error. Please check your internet connection.",
+    "auth.err.emailInUse": "This email is already registered. Please sign in instead.",
+    "auth.err.weakPassword": "Your password is too weak. Use at least 6 characters.",
+    "auth.err.operationNotAllowed": "Email sign-in is disabled. Please contact support.",
+    "auth.err.unauthorizedDomain": "This domain is not authorised for sign-in. Please contact support.",
+    "auth.err.popupClosed": "The sign-in window was closed before finishing.",
+    "auth.err.popupBlocked": "Your browser blocked the sign-in window. Allow pop-ups and try again.",
+    "auth.err.differentCredential": "This email is already linked to a different sign-in method.",
+    "auth.err.invalidPhone": "Please enter a valid phone number.",
+    "auth.err.nameRequired": "Please enter your full name.",
+    "auth.err.passwordMismatch": "Passwords do not match.",
+    "auth.err.passwordShort": "Password must be at least 6 characters long.",
+    "auth.err.generic": "Something went wrong. Please try again.",
+    "auth.err.services": "Authentication service is unavailable. Please refresh the page and try again.",
+
+    "auth.msg.signingIn": "Signing in…",
+    "auth.msg.googleConnecting": "Connecting to Google…",
+    "auth.msg.creating": "Creating your account…",
+    "auth.msg.sending": "Sending reset link…",
+
+    "signup.phoneLabel": "Mobile Number",
+    "signup.phonePlaceholder": "+966 5X XXX XXXX",
+    "signup.langLabel": "Preferred Language",
+    "signup.langEn": "English",
+    "signup.langAr": "Arabic",
+
+    "reset.brandSub": "Travel & Tourism",
+    "reset.title": "Reset your password",
+    "reset.sub": "Enter the email address linked to your Danah account and we will send you a secure reset link.",
+    "reset.emailLabel": "Email Address",
+    "reset.emailPlaceholder": "client@danahtravel.sa",
+    "reset.submitBtn": "Send reset link",
+    "reset.successTitle": "Check your inbox",
+    "reset.successDesc": "We sent a password reset link to the address below. It expires after one hour — check your spam folder if it does not arrive within a few minutes.",
+    "reset.backToLogin": "Back to login",
+    "reset.secureNote": "Secure reset • Protected by SSL",
+
+    "checkout.page.tag": "Secure Checkout",
+    "checkout.page.title": "Complete Your Booking",
+    "checkout.page.sub": "Review your package, confirm the number of travellers, then pay securely in SAR through SNB ePay (Saudi National Bank) on a hosted payment page.",
+    "checkout.missing.title": "No package selected",
+    "checkout.missing.desc": "This checkout link is missing a package reference. Please choose a package first and try again.",
+    "checkout.missing.cta": "Browse packages",
+    "checkout.packageDetails": "Package Details",
+    "checkout.loading": "Loading package details…",
+    "checkout.itemFallback": "Selected travel package",
+    "checkout.notFound": "This package is no longer available. Please choose another package.",
+    "checkout.unavailable": "Package details could not be loaded in this browser. You can still continue — the final amount is calculated and verified on our servers before the invoice is created.",
+    "checkout.backToPackages": "Back to packages",
+    "checkout.summaryTitle": "Order Summary",
+    "checkout.packageLabel": "Package",
+    "checkout.unitPrice": "Price per passenger",
+    "checkout.passengers": "Passengers",
+    "checkout.pax.1": "1 passenger",
+    "checkout.pax.2": "2 passengers",
+    "checkout.pax.3": "3 passengers",
+    "checkout.pax.4": "4 passengers",
+    "checkout.pax.5": "5 passengers",
+    "checkout.pax.6": "6 passengers",
+    "checkout.pax.7": "7 passengers",
+    "checkout.pax.8": "8 passengers",
+    "checkout.pax.9": "9 passengers",
+    "checkout.pax.10": "10 passengers",
+    "checkout.gateway.title": "Payment method",
+    "checkout.gateway.moyasar": "Moyasar",
+    "checkout.gateway.moyasarDesc": "mada · Apple Pay · Visa · Mastercard",
+    "checkout.gateway.ngenius": "N-Genius Arabia",
+    "checkout.gateway.ngeniusDesc": "Network International · Visa · Mastercard",
+    "checkout.gateway.note": "One active gateway only (SNB ePay / Moyasar PSP), compliant with PCI-DSS SAQ-A. You pay on the gateway's hosted page and Danah never sees your card details.",
+    "checkout.estimatedTotal": "Estimated total",
+    "checkout.amountNote": "The final charge is recalculated and verified on our servers in SAR before your gateway creates the invoice. No minimum order amount applies to mada and no gateway surcharge is added.",
+    "checkout.payBtn": "Continue to secure payment",
+    "checkout.processing": "Opening secure payment page…",
+    "checkout.secureByMoyasar": "Payments processed securely by SNB ePay (Saudi National Bank) via hosted checkout",
+    "checkout.currency": "SAR",
+    "checkout.bullet.price": "Amount verified server-side against our Firestore catalogue",
+    "checkout.bullet.gateway": "Single active gateway: SNB ePay (Saudi National Bank) Hosted Checkout with mada, Visa and Mastercard",
+    "checkout.bullet.receipt": "Invoice and booking confirmation sent to your registered email",
+    "checkout.bullet.support": "Danah concierge support around the clock",
+    "checkout.trust.title": "What happens after you pay?",
+    "checkout.trust.gateway.title": "1. Hosted payment",
+    "checkout.trust.gateway.desc": "You complete the payment on SNB ePay's hosted page with 3-D Secure 2. Danah never sees or stores your card details (PCI DSS SAQ-A).",
+    "checkout.trust.verify.title": "2. Ledger verification",
+    "checkout.trust.verify.desc": "Our backend confirms the transaction directly with the gateway before any booking is marked as paid.",
+    "checkout.trust.ticket.title": "3. Confirmation",
+    "checkout.trust.ticket.desc": "Your invoice and booking confirmation appear in your account and arrive by email.",
+    "checkout.err.gateway": "The payment gateway could not be initialised. Please try again.",
+    "checkout.err.noUrl": "The gateway did not return a checkout link. Please try again.",
+    "checkout.err.network": "Network error. Please check your connection and try again.",
+    "checkout.err.generic": "Something went wrong. Please try again.",
+
+    "status.page.tag": "Payment Status",
+    "status.page.title": "Your payment update",
+    "status.checking": "Checking your payment…",
+    "status.refLabel": "Payment reference",
+    "status.amountLabel": "Amount",
+    "status.dateLabel": "Date",
+    "status.statusLabel": "Gateway status",
+    "status.paid.title": "Payment received",
+    "status.paid.desc": "Your payment was captured successfully. Your invoice and booking confirmation are on their way to your inbox.",
+    "status.pending.title": "Pending verification",
+    "status.pending.desc": "We have your payment reference and are waiting for the gateway to confirm it. This usually takes a few minutes — you do not need to pay again.",
+    "status.cancelled.title": "Payment cancelled",
+    "status.cancelled.desc": "No money was taken. You can return to checkout whenever you are ready to complete the booking.",
+    "status.failed.title": "Payment failed",
+    "status.failed.desc": "The gateway did not complete this payment. No booking was created — you can retry with the same or a different card.",
+    "status.unknown.title": "Nothing to show yet",
+    "status.unknown.desc": "We could not find a payment reference in this link. If you completed a payment, check My Bookings or contact our team with your receipt.",
+    "status.notSignedIn": "Sign in to see the full receipt details for this payment.",
+    "status.signIn": "Sign in",
+    "status.loadError": "We could not read your payment record just now. The gateway status below is still shown.",
+    "status.btn.bookings": "My Bookings",
+    "status.btn.explore": "Explore packages",
+    "status.btn.support": "Contact support",
+    "status.btn.retry": "Try again",
+    "status.btn.packages": "Browse packages",
+    "status.btn.home": "Back to home",
+    "status.secureNote": "Payments are processed by SNB ePay (Saudi National Bank). Danah never stores your card details.",
+
+    "mybookings.redirect": "Taking you to your bookings…",
+    "mybookings.link": "Open My Bookings",
+
+    /* ---- Traveler portal: bookings, vault, rewards, profile, lookup (2026-12) ---- */
+    "portal.tag": "Traveler Portal",
+    "portal.nav.bookings": "Bookings",
+    "portal.nav.vault": "Documents",
+    "portal.nav.rewards": "Rewards",
+    "portal.nav.profile": "Profile",
+
+    "mybookings.title": "My Bookings",
+    "mybookings.sub": "Every trip you have booked with Danah, in one place.",
+    "mybookings.newBooking": "New Booking",
+    "mybookings.tab.upcoming": "Upcoming",
+    "mybookings.tab.completed": "Completed",
+    "mybookings.tab.cancelled": "Cancelled",
+    "mybookings.loading": "Loading your bookings…",
+    "mybookings.empty.title": "Nothing here yet",
+    "mybookings.empty.desc": "When a booking lands in this tab, it will appear here.",
+    "mybookings.browse": "Browse packages",
+    "mybookings.bookingRef": "Booking reference",
+    "mybookings.trip": "Trip",
+    "mybookings.status.confirmed": "Confirmed",
+    "mybookings.status.cancelled": "Cancelled",
+    "mybookings.status.completed": "Completed",
+    "mybookings.item.trip": "Danah trip",
+    "mybookings.item.payment": "Booking payment",
+    "mybookings.item.request": "Reservation request",
+    "mybookings.pay.captured": "Paid",
+    "mybookings.pay.paid": "Paid",
+    "mybookings.pay.sale": "Paid",
+    "mybookings.pay.pending": "Awaiting payment",
+    "mybookings.pay.authorized": "Authorised",
+    "mybookings.pay.initiated": "Awaiting payment",
+    "mybookings.pay.failed": "Payment failed",
+    "mybookings.pay.cancelled": "Payment cancelled",
+    "mybookings.pay.canceled": "Payment cancelled",
+    "mybookings.pay.none": "No payment",
+    "mybookings.cancelBtn": "Request cancellation",
+    "mybookings.cancel.title": "Request a cancellation",
+    "mybookings.cancel.desc": "Send a cancellation request to our concierge. Nothing is cancelled automatically — a consultant will confirm the fare rules and any refund with you.",
+    "mybookings.cancel.reasonLabel": "Reason (optional)",
+    "mybookings.cancel.reasonPlaceholder": "Tell us why you need to cancel…",
+    "mybookings.cancel.keep": "Keep booking",
+    "mybookings.cancel.submit": "Send request",
+    "mybookings.cancel.noReason": "Cancellation requested from the traveler portal.",
+    "mybookings.cancel.success": "Your cancellation request has been sent. A consultant will contact you shortly.",
+    "mybookings.cancel.error": "We could not send the request. Please contact support directly.",
+    "mybookings.err.load": "We could not load your bookings. Please try again in a moment.",
+    "mybookings.err.services": "Bookings are temporarily unavailable. Please refresh the page.",
+
+    "vault.title": "Document Vault",
+    "vault.sub": "Keep your passport, Iqama / National ID and visa documents on file for faster visa processing.",
+    "vault.uploadTitle": "Upload a document",
+    "vault.typeLabel": "Document type",
+    "vault.typeChoose": "Select a document type…",
+    "vault.typePassport": "Passport",
+    "vault.typeNationalId": "National ID / Iqama",
+    "vault.typeVisa": "Visa document",
+    "vault.typeOther": "Document",
+    "vault.nameLabel": "Traveler name",
+    "vault.namePlaceholder": "As written on the document",
+    "vault.numberLabel": "Document number",
+    "vault.numberPlaceholder": "e.g. A12345678",
+    "vault.nationalityLabel": "Nationality",
+    "vault.nationalityPlaceholder": "e.g. Saudi",
+    "vault.expiryLabel": "Expiry date",
+    "vault.expiryHint": "We alert you before this date so a renewal never delays a trip.",
+    "vault.fileLabel": "File",
+    "vault.fileHint": "PDF, JPG or PNG · up to 10 MB · stored encrypted",
+    "vault.submit": "Upload securely",
+    "vault.privacy": "Only you and Danah verification staff can open these files.",
+    "vault.listTitle": "Your documents",
+    "vault.refresh": "Refresh",
+    "vault.loading": "Loading your documents…",
+    "vault.open": "Open",
+    "vault.empty.title": "No documents on file",
+    "vault.empty.desc": "Upload your passport or Iqama to speed up visa processing.",
+    "vault.status.approved": "Approved",
+    "vault.status.pending": "Pending review",
+    "vault.status.rejected": "Rejected",
+    "vault.expiry.none": "No expiry recorded",
+    "vault.expiry.expired": "Expired",
+    "vault.expiry.today": "Expires today",
+    "vault.expiry.remaining": "remaining",
+    "vault.daysShort": "d",
+    "vault.alert.expired": "You have documents that have expired. Please upload a renewed copy.",
+    "vault.alert.expiring": "Some documents expire within 30 days. Renew them before your next trip.",
+    "vault.success": "Document uploaded. Our visa team will review it shortly.",
+    "vault.err.load": "We could not load your documents right now. Please try again shortly.",
+    "vault.err.services": "The vault is temporarily unavailable. Please refresh the page.",
+    "vault.err.required": "Please complete every field and choose a file.",
+    "vault.err.size": "That file is larger than 10 MB. Please choose a smaller scan.",
+    "vault.err.type": "Only PDF, JPG or PNG files are accepted.",
+    "vault.err.denied": "Your account does not have permission to save this document yet. Please contact support.",
+    "vault.err.upload": "The upload did not complete. Please check your connection and try again.",
+
+    "loyalty.title": "Danah Rewards",
+    "loyalty.sub": "Earn points on every booking and turn them into real travel perks.",
+    "loyalty.balanceLabel": "Your balance",
+    "loyalty.points": "Danah Points",
+    "loyalty.tierProgress": "Tier progress",
+    "loyalty.stat.earned": "Earned",
+    "loyalty.stat.redeemed": "Redeemed",
+    "loyalty.stat.tx": "Activity",
+    "loyalty.catalogue": "Redeem your points",
+    "loyalty.v1.title": "10% Flight Discount",
+    "loyalty.v1.desc": "Save on your next booking",
+    "loyalty.v1.cost": "2,500 points",
+    "loyalty.v2.title": "Airport Lounge Access",
+    "loyalty.v2.desc": "Relax before your flight",
+    "loyalty.v2.cost": "4,000 points",
+    "loyalty.v3.title": "Free Hotel Upgrade",
+    "loyalty.v3.desc": "Upgrade to a suite",
+    "loyalty.v3.cost": "7,500 points",
+    "loyalty.redeem": "Redeem",
+    "loyalty.history": "Points activity",
+    "loyalty.refresh": "Refresh",
+    "loyalty.loading": "Loading your activity…",
+    "loyalty.tier.explorer": "Explorer",
+    "loyalty.tier.gold": "Gold",
+    "loyalty.tier.platinum": "Platinum",
+    "loyalty.tier.max": "Top tier",
+    "loyalty.needMore": "You need",
+    "loyalty.toReach": "to reach",
+    "loyalty.maxTier": "You have reached our highest tier. Thank you for travelling with Danah.",
+    "loyalty.insufficient": "Not enough points yet",
+    "loyalty.noHistory": "No points activity yet. Your first booking starts the ledger.",
+    "loyalty.tx.redeem": "Voucher redemption",
+    "loyalty.tx.earn": "Points earned",
+    "loyalty.tx.requested": "Awaiting issue",
+    "loyalty.confirm": "Redeem this voucher for {points} points? Our team will issue it and deduct the points from your balance.",
+    "loyalty.success": "Redemption requested. Our team will issue your voucher and update your balance shortly.",
+    "loyalty.err.load": "We could not load your points activity. Please try again shortly.",
+    "loyalty.err.redeem": "We could not record the redemption. Please contact support.",
+    "loyalty.err.services": "Rewards are temporarily unavailable. Please refresh the page.",
+
+    "profile.title": "Profile & Settings",
+    "profile.sub": "Keep your traveler details current so every booking goes through without a hitch.",
+    "profile.detailsTitle": "Traveler details",
+    "profile.fullName": "Full name",
+    "profile.email": "Email address",
+    "profile.emailLocked": "Your sign-in email cannot be changed here.",
+    "profile.phone": "Mobile number",
+    "profile.phonePlaceholder": "+966 5X XXX XXXX",
+    "profile.passport": "Passport / National ID",
+    "profile.passportPlaceholder": "Document number",
+    "profile.language": "Preferred language",
+    "profile.languageHint": "We use this for invoices, confirmations, and support replies.",
+    "profile.save": "Save changes",
+    "profile.saved": "Your profile has been updated.",
+    "profile.err.save": "We could not save your changes. Please try again.",
+    "profile.err.denied": "This change is not permitted for your account. Please contact support.",
+    "profile.err.services": "Settings are temporarily unavailable. Please refresh the page.",
+    "profile.securityTitle": "Account security",
+    "profile.securityDesc": "We will email you a secure link to choose a new password. Your current password is never shown to us.",
+    "profile.resetPassword": "Send password reset link",
+    "profile.resetSent": "Reset link sent. Check your inbox — it expires after one hour.",
+    "profile.resetError": "We could not send the reset link. Please try again later.",
+    "profile.companionsTitle": "Co-travelers",
+    "profile.companionAdd": "Add",
+    "profile.companionsDesc": "Save family members once and reuse their details on every booking.",
+    "profile.companionName": "Full name",
+    "profile.companionRelation": "Relation",
+    "profile.companionDob": "Date of birth",
+    "profile.companionPassport": "Passport / ID number",
+    "profile.companionSave": "Save",
+    "profile.cancel": "Cancel",
+    "profile.companionsLoading": "Loading co-travelers…",
+    "profile.companionsEmpty": "No co-travelers saved yet.",
+    "profile.companionSaved": "Co-traveler saved.",
+    "profile.companionRemoved": "Co-traveler removed.",
+    "profile.companionConfirmRemove": "Remove this co-traveler?",
+    "profile.err.companions": "We could not load your co-travelers right now.",
+    "profile.err.companionSave": "We could not save this co-traveler. Please try again.",
+    "profile.err.companionDelete": "We could not remove this co-traveler.",
+    "profile.relation.spouse": "Spouse",
+    "profile.relation.child": "Child",
+    "profile.relation.parent": "Parent",
+    "profile.relation.sibling": "Sibling",
+    "profile.relation.friend": "Friend",
+    "profile.relation.other": "Other",
+
+    "lookup.tag": "Self Service",
+    "lookup.title": "Manage my booking",
+    "lookup.sub": "No account needed. Enter your booking reference together with the email address or mobile number you booked with.",
+    "lookup.refLabel": "Booking reference / PNR",
+    "lookup.refPlaceholder": "e.g. ORD-1712345678901-AbCdE",
+    "lookup.refHint": "It appears on your confirmation email and invoice.",
+    "lookup.contactLabel": "Email or mobile number",
+    "lookup.contactPlaceholder": "you@example.com or +966 5X XXX XXXX",
+    "lookup.submit": "Find my booking",
+    "lookup.searching": "Searching…",
+    "lookup.privacy": "For your security we only show a booking when both the reference and the contact details match.",
+    "lookup.resultRef": "Booking reference",
+    "lookup.field.traveler": "Traveler",
+    "lookup.field.route": "Route / destination",
+    "lookup.field.date": "Travel date",
+    "lookup.field.amount": "Amount",
+    "lookup.openPortal": "Open in traveler portal",
+    "lookup.notProvided": "On file",
+    "lookup.status.confirmed": "Confirmed",
+    "lookup.status.cancelled": "Cancelled",
+    "lookup.status.completed": "Completed",
+    "lookup.status.pending": "Processing",
+    "lookup.err.ref": "Please enter the booking reference from your confirmation email.",
+    "lookup.err.contact": "Please enter the email address or mobile number used for the booking.",
+    "lookup.err.tooMany": "Too many attempts. Please wait a few minutes and try again.",
+    "lookup.err.notFound": "No booking matched that reference and contact details. Please check and try again.",
+    "lookup.err.network": "We could not reach our booking service. Please check your connection and try again.",
+
+    /* ---- Travel verticals: flights, hotels, packages, umrah, e-ticket (2026-12) ---- */
+    "flights.tag": "Live Fares",
+    "flights.title": "Find your flight",
+    "flights.sub": "Real availability from hundreds of airlines. Enter your route and dates — we search the GDS live.",
+    "flights.origin": "From (IATA)",
+    "flights.originPlaceholder": "RUH",
+    "flights.destination": "To (IATA)",
+    "flights.destinationPlaceholder": "DXB",
+    "flights.depart": "Departure",
+    "flights.return": "Return (optional)",
+    "flights.cabin": "Cabin class",
+    "flights.cabin.economy": "Economy",
+    "flights.cabin.premium": "Premium Economy",
+    "flights.cabin.business": "Business",
+    "flights.cabin.first": "First",
+    "flights.passengers": "Passengers",
+    "flights.search": "Search flights",
+    "flights.searching": "Searching…",
+    "flights.results": "Available flights",
+    "flights.found": "options found",
+    "flights.disclaimer": "Fares are quoted live by the airline reservation system and can change until ticketing. Danah confirms the final price with you before any payment is taken.",
+    "flights.empty.title": "No fares returned",
+    "flights.empty.desc": "Try different dates or a nearby airport. Our consultants can also source fares that are not published online.",
+    "flights.unit.d": "d",
+    "flights.unit.h": "h",
+    "flights.unit.m": "m",
+    "flights.nonstop": "Non-stop",
+    "flights.stop": "stop",
+    "flights.stops": "stops",
+    "flights.outbound": "Outbound",
+    "flights.inbound": "Return",
+    "flights.totalPrice": "Total fare",
+    "flights.perPax": "for all passengers",
+    "flights.bookBtn": "Book flight",
+    "flights.err.iata": "Enter both airports as 3-letter IATA codes (e.g. RUH, DXB).",
+    "flights.err.sameCity": "Origin and destination must be different airports.",
+    "flights.err.date": "Please choose a departure date.",
+    "flights.err.returnBefore": "The return date cannot be before the departure date.",
+    "flights.err.api": "The fare service could not complete this search: ",
+    "flights.err.apiGeneric": "The fare service did not respond as expected. Please try again.",
+    "flights.err.network": "We could not reach the fare service. Check your connection and try again.",
+    "flights.err.generic": "Something went wrong while searching. Please try again.",
+    "flights.modal.title": "Request this flight",
+    "flights.modal.name": "Full name",
+    "flights.modal.phone": "Mobile number",
+    "flights.modal.email": "Email address",
+    "flights.modal.notes": "Notes (optional)",
+    "flights.modal.notesPlaceholder": "Seat preference, baggage, special assistance…",
+    "flights.modal.submit": "Send request",
+    "flights.modal.success": "Request received. A Danah consultant will confirm the fare and ticket it with you.",
+    "flights.modal.denied": "Your account cannot submit this request. Please contact support.",
+    "flights.modal.error": "We could not send the request. Please try again or call our office.",
+
+    "hotels.tag": "Where you sleep matters",
+    "hotels.title": "Hotels & stays",
+    "hotels.sub": "Handpicked properties in Makkah, Madinah, Riyadh, Jeddah and beyond — from smart city stays to five-star suites.",
+    "hotels.filter.city": "City",
+    "hotels.filter.allCities": "All cities",
+    "hotels.filter.stars": "Minimum rating",
+    "hotels.filter.anyStars": "Any rating",
+    "hotels.filter.budget": "Max price per night",
+    "hotels.filter.anyPrice": "Any budget",
+    "hotels.filter.reset": "Reset",
+    "hotels.results": "Available stays",
+    "hotels.found": "stays found",
+    "hotels.loading": "Loading our hotel catalogue…",
+    "hotels.empty.title": "No stays match those filters",
+    "hotels.empty.desc": "Widen your budget or pick another city — or let our concierge source a property for you.",
+    "hotels.unnamed": "Hotel",
+    "hotels.instant": "Instant booking",
+    "hotels.request": "On request",
+    "hotels.bookNow": "Book now",
+    "hotels.enquire": "Request stay",
+    "hotels.cityUnknown": "Saudi Arabia",
+    "hotels.perNight": "Per night",
+    "hotels.unrated": "Unrated",
+    "hotels.err.services": "Our hotel catalogue is temporarily unavailable. Please refresh the page.",
+    "hotels.err.denied": "We could not read the hotel catalogue. Please contact our office.",
+    "hotels.err.load": "We could not load the hotel catalogue. Please try again shortly.",
+
+    "pkgd.loading": "Loading package details…",
+    "pkgd.missing.title": "Package not found",
+    "pkgd.missing.desc": "This package may have been removed or the link is incomplete.",
+    "pkgd.itinerary": "Day-by-day itinerary",
+    "pkgd.inclusions": "What's included",
+    "pkgd.exclusions": "Not included",
+    "pkgd.calculator": "Price calculator",
+    "pkgd.unitPrice": "Price per traveller",
+    "pkgd.subtotal": "Subtotal",
+    "pkgd.taxNote": "Taxes calculated at checkout",
+    "pkgd.proceed": "Proceed to checkout",
+    "pkgd.days": "days",
+    "pkgd.day": "DAY",
+    "pkgd.rated": "Rated",
+    "pkgd.noItinerary": "A detailed day-by-day plan is available from our concierge on request.",
+    "pkgd.noInclusions": "Inclusions are confirmed by our concierge.",
+    "pkgd.noExclusions": "Anything not listed under inclusions.",
+    "pkgd.noSummary": "A Danah curated travel package.",
+    "pkgd.error.title": "We could not load this package",
+    "pkgd.error.desc": "Please refresh the page or contact our office.",
+
+    "umrah.tag": "Makkah & Madinah",
+    "umrah.title": "Umrah & Ziyarah journeys",
+    "umrah.sub": "Group departures with Nusuk permits arranged, hotels within walking distance of the Haram, and private ground transport between Makkah and Madinah.",
+    "umrah.trust.nusuk": "Nusuk permits arranged",
+    "umrah.trust.hotels": "Haram-area hotels",
+    "umrah.trust.transport": "Makkah ⇄ Madinah transport",
+    "umrah.trust.guide": "Group guide & Ziyarah",
+    "umrah.groups.title": "Upcoming group departures",
+    "umrah.packages.title": "Umrah packages",
+    "umrah.loading": "Loading Umrah packages…",
+    "umrah.empty.title": "No packages published right now",
+    "umrah.empty.desc": "Our Umrah desk arranges custom groups all year. Send us your dates and pilgrim count.",
+    "umrah.empty.cta": "Request a group",
+    "umrah.talkToDesk": "Talk to the Umrah desk",
+    "umrah.packageFallback": "Umrah package",
+    "umrah.packageSummary": "Guided Umrah journey with hotels and transport.",
+    "umrah.badge.nusuk": "Nusuk permits",
+    "umrah.badge.transport": "Transport",
+    "umrah.badge.permits": "Nusuk permits",
+    "umrah.startingFrom": "Starting from",
+    "umrah.bookNow": "Book now",
+    "umrah.enquire": "Enquire",
+    "umrah.groupFallback": "Umrah group",
+    "umrah.pilgrims": "pilgrims",
+    "umrah.joinGroup": "Request a seat",
+    "umrah.found": "packages",
+    "umrah.departures": "departures",
+    "umrah.err.services": "Packages are temporarily unavailable. Please refresh the page.",
+    "umrah.err.load": "We could not load Umrah packages. Please try again shortly.",
+
+    "eticket.loading": "Preparing your e-ticket…",
+    "eticket.missing.title": "Booking not found",
+    "eticket.missing.desc": "We could not match this reference to a booking on your account. Check the link, or open the booking from your dashboard.",
+    "eticket.print": "Print / Save as PDF",
+    "eticket.docType": "E-Ticket & Itinerary Voucher",
+    "eticket.trip": "Trip details",
+    "eticket.route": "Route",
+    "eticket.airline": "Airline",
+    "eticket.flightNo": "Flight number",
+    "eticket.cabin": "Cabin class",
+    "eticket.date": "Departure date",
+    "eticket.destination": "Destination",
+    "eticket.manifest": "Passenger manifest",
+    "eticket.passenger": "Passenger",
+    "eticket.type": "Type",
+    "eticket.document": "Document",
+    "eticket.payment": "Payment",
+    "eticket.issued": "Issued",
+    "eticket.legal": "Present this voucher and a valid passport at check-in. Fares are subject to the airline's conditions of carriage.",
+    "eticket.status.confirmed": "Confirmed",
+    "eticket.status.pending": "Pending",
+    "eticket.status.cancelled": "Cancelled",
+    "eticket.status.unknown": "On file",
+
+    /* ---- Strings already in use on pages, surfaced by the full i18n audit (2026-12) ---- */
+    "hero.pointsPromoMain": "Earn Danah Points on Every Booking.",
+    "downloadApp.bannerTitle": "Get the Danah App",
+    "downloadApp.bannerSub": "Be the first to know when our mobile app launches.",
+    "downloadApp.bannerButton": "Notify Me",
+    "contact.openStatus": "Office Status",
+    "contact.followUs": "Follow Us",
+    "reservation.hero.tag": "Secure Your Journey",
+    "reservation.hero.title": "Request a Reservation",
+    "reservation.hero.desc": "Select your KSA destination, view live hotel inventory, and a Danah consultant will contact you to finalize the booking.",
+    "dash.support.chatTitle": "Live Chat",
+    "dash.support.chatDesc": "Chat with us in real time during business hours.",
+    "dash.support.startChat": "Start Chat",
+    "packages.dynamic.tag": "Destinations",
+    "packages.dynamic.title": "Explore Curated Packages",
+    "packages.dynamic.sub": "Filter by region to find the perfect getaway. Prices include flights, luxury accommodation, and standard tours.",
+    "packages.filter.all": "All Destinations",
+    "packages.filter.gulf": "GCC & Middle East",
+    "packages.filter.europe": "Europe & UK",
+    "packages.filter.asia": "Asia Pacific",
+    "checkout.terms_label": "Terms & Liability:",
+    "checkout.adult_1": "1 Adult",
+    "checkout.adult_2": "2 Adults",
+    "checkout.adult_3": "3 Adults",
+    "checkout.adult_4": "4 Adults",
+
+    /* ---- Commercial & lead-generation pages (2026-12) ---- */
+    "nav.flights": "Flights",
+    "nav.hotels": "Hotels",
+    "nav.umrah": "Umrah",
+    "nav.visa": "Visa Services",
+    "nav.more": "More",
+    "nav.customTrip": "Custom Trips",
+    "nav.offers": "Offers & Deals",
+    "nav.b2b": "B2B Partners",
+    "nav.lookup": "Manage Booking",
+    "nav.reservation": "Reservation",
+
+    "visasvc.hero.tag": "Visa Services",
+    "visasvc.hero.title": "Visa services, handled end to end",
+    "visasvc.hero.sub": "Check the requirements for GCC, Schengen and international destinations, then book a consultation with our Riyadh visa team.",
+    "visasvc.hero.badge1": "98.4% approval rate",
+    "visasvc.hero.badge2": "60+ countries",
+    "visasvc.hero.badge3": "Document review in 24h",
+    "visasvc.hero.badge4": "Bilingual support",
+    "visasvc.checker.title": "Visa requirements checker",
+    "visasvc.checker.sub": "Pick your destination and purpose of travel to see the typical visa type, stay, processing time and document checklist.",
+    "visasvc.checker.countryLabel": "Destination",
+    "visasvc.checker.countryPlaceholder": "Select a destination",
+    "visasvc.checker.purposeLabel": "Purpose of travel",
+    "visasvc.checker.region.gcc": "GCC",
+    "visasvc.checker.region.schengen": "Schengen Area",
+    "visasvc.checker.region.international": "International",
+    "visasvc.checker.btn": "Check requirements",
+    "visasvc.purpose.tourism": "Tourism",
+    "visasvc.purpose.business": "Business",
+    "visasvc.purpose.transit": "Transit",
+    "visasvc.purpose.study": "Study",
+    "visasvc.purposeNote.business": "Business applicants should add an invitation letter from the host company.",
+    "visasvc.purposeNote.study": "Student applications require an acceptance letter and proof of tuition funding.",
+    "visasvc.purposeNote.transit": "Transit visas require a confirmed onward ticket and the visa for your final destination.",
+    "visasvc.result.empty": "Choose a destination and purpose to see the requirements.",
+    "visasvc.result.visaType": "Visa type",
+    "visasvc.result.stay": "Max stay",
+    "visasvc.result.processing": "Processing time",
+    "visasvc.result.fee": "Government fee",
+    "visasvc.result.docs": "Required documents",
+    "visasvc.result.notes": "Danah notes",
+    "visasvc.result.purpose": "Purpose",
+    "visasvc.result.apply": "Apply with this visa",
+    "visasvc.result.disclaimer": "Requirements change frequently. Our visa team confirms the latest checklist before submission.",
+    "visasvc.form.tag": "Visa consultation",
+    "visasvc.form.title": "Start your visa consultation",
+    "visasvc.form.sub": "Send us your travel details and a Danah visa specialist will review your case and contact you within 24 hours.",
+    "visasvc.form.fullName": "Full name",
+    "visasvc.form.fullNamePh": "e.g. Mohammed Al-Qahtani",
+    "visasvc.form.phone": "Phone number",
+    "visasvc.form.phonePh": "+966 5X XXX XXXX",
+    "visasvc.form.email": "Email address",
+    "visasvc.form.emailPh": "you@example.com",
+    "visasvc.form.nationality": "Nationality",
+    "visasvc.form.nationalityPh": "e.g. Saudi",
+    "visasvc.form.destination": "Destination country",
+    "visasvc.form.destinationPh": "e.g. United Kingdom",
+    "visasvc.form.visaType": "Visa type",
+    "visasvc.form.visaTypePh": "e.g. Tourist visa",
+    "visasvc.form.travelDate": "Intended travel date",
+    "visasvc.form.travellers": "Travellers",
+    "visasvc.form.notes": "Notes (optional)",
+    "visasvc.form.notesPh": "Previous visas, travel history, special circumstances…",
+    "visasvc.form.submit": "Request visa consultation",
+    "visasvc.form.processing": "Sending your request…",
+    "visasvc.form.success": "Your visa consultation request has been received. A Danah visa specialist will contact you within 24 hours.",
+    "visasvc.form.err.required": "Please complete your name, phone, email and destination.",
+    "visasvc.form.err.email": "Please enter a valid email address.",
+    "visasvc.form.err.services": "The visa desk is temporarily unavailable. Please try again shortly.",
+    "visasvc.form.err.denied": "Your request could not be submitted. Please contact support.",
+    "visasvc.form.err.generic": "Something went wrong. Please try again.",
+    "visasvc.form.privacy": "Your details are only used to prepare your visa consultation and are stored securely.",
+    "visasvc.process.title": "How we handle your visa",
+    "visasvc.process.s1.title": "Eligibility check",
+    "visasvc.process.s1.desc": "We confirm the right visa category for your nationality, purpose and travel dates.",
+    "visasvc.process.s2.title": "Document collection",
+    "visasvc.process.s2.desc": "Our team reviews every paper, translation and photo against the latest embassy checklist.",
+    "visasvc.process.s3.title": "Submission & tracking",
+    "visasvc.process.s3.desc": "We submit the application and keep you updated at every stage until a decision is issued.",
+    "visasvc.process.s4.title": "Passport delivery",
+    "visasvc.process.s4.desc": "Collect your stamped passport from our Riyadh office or arrange secure courier delivery.",
+
+    "customtrip.hero.tag": "Custom Trips",
+    "customtrip.hero.title": "Build your bespoke journey",
+    "customtrip.hero.sub": "VIP escapes, honeymoons and multi-leg routes designed around your dates, your pace and your budget by a dedicated Danah travel designer.",
+    "customtrip.hero.b1": "VIP & honeymoon specialists",
+    "customtrip.hero.b2": "Multi-leg routing",
+    "customtrip.hero.b3": "Response within 24 hours",
+    "customtrip.hero.b4": "A specialist, not a chatbot",
+    "customtrip.styles.title": "Choose your travel style",
+    "customtrip.style.vip": "VIP & Luxury",
+    "customtrip.style.vipDesc": "First-class flights, five-star suites and private concierge.",
+    "customtrip.style.honeymoon": "Honeymoon",
+    "customtrip.style.honeymoonDesc": "Romantic resorts, private dinners and celebration touches.",
+    "customtrip.style.family": "Family Escape",
+    "customtrip.style.familyDesc": "Flexible pacing, connecting rooms and activities for every age.",
+    "customtrip.style.multileg": "Multi-City / Multi-Leg",
+    "customtrip.style.multilegDesc": "Several stops in one seamless itinerary and ticket.",
+    "customtrip.style.corporate": "Corporate & Incentive",
+    "customtrip.style.corporateDesc": "Team offsites, incentive travel and delegation logistics.",
+    "customtrip.style.bespoke": "Fully Bespoke",
+    "customtrip.style.bespokeDesc": "Something different — tell us the idea and we will shape it.",
+    "customtrip.form.title": "Tell us about your trip",
+    "customtrip.form.sub": "Choose a style, add your route and share your contact details. We will come back with a tailored plan and quote.",
+    "customtrip.form.fullName": "Full name",
+    "customtrip.form.fullNamePh": "e.g. Sara Al-Mutairi",
+    "customtrip.form.email": "Email address",
+    "customtrip.form.emailPh": "you@example.com",
+    "customtrip.form.phone": "Phone number",
+    "customtrip.form.phonePh": "+966 5X XXX XXXX",
+    "customtrip.form.pax": "Travellers",
+    "customtrip.form.cabin": "Cabin class",
+    "customtrip.cabin.economy": "Economy",
+    "customtrip.cabin.premium": "Premium Economy",
+    "customtrip.cabin.business": "Business",
+    "customtrip.cabin.first": "First",
+    "customtrip.form.startDate": "Preferred start date",
+    "customtrip.form.nights": "Nights",
+    "customtrip.form.nightsPh": "7",
+    "customtrip.form.budget": "Budget per person (SAR)",
+    "customtrip.form.budgetPh": "Optional",
+    "customtrip.form.legsTitle": "Itinerary legs",
+    "customtrip.form.legsSub": "Add each flight or stop on your route. Leave the fare blank if you want us to price it.",
+    "customtrip.leg.add": "Add another leg",
+    "customtrip.leg.remove": "Remove leg",
+    "customtrip.leg.from": "From",
+    "customtrip.leg.fromPh": "RUH",
+    "customtrip.leg.to": "To",
+    "customtrip.leg.toPh": "DXB",
+    "customtrip.leg.date": "Date",
+    "customtrip.leg.carrier": "Carrier",
+    "customtrip.leg.carrierPh": "SV 553",
+    "customtrip.leg.fare": "Fare (SAR)",
+    "customtrip.leg.farePh": "Optional",
+    "customtrip.form.servicesTitle": "Experiences & inclusions",
+    "customtrip.svc.transfers": "Private airport transfers",
+    "customtrip.svc.hotel": "Luxury hotel / suite upgrade",
+    "customtrip.svc.tours": "Private guided tours",
+    "customtrip.svc.visa": "Visa processing",
+    "customtrip.svc.photography": "Photography session",
+    "customtrip.svc.celebration": "Honeymoon & celebration setup",
+    "customtrip.svc.lounge": "Airport lounge access",
+    "customtrip.form.notes": "Anything else we should know?",
+    "customtrip.form.notesPh": "Special dates, preferred hotels, dietary needs, must-see places…",
+    "customtrip.form.submit": "Request my bespoke quote",
+    "customtrip.form.processing": "Sending your request…",
+    "customtrip.form.success": "Your custom trip request has been received. A Danah travel designer will contact you within 24 hours.",
+    "customtrip.form.err.required": "Please enter your name, email, phone and at least one route leg.",
+    "customtrip.form.err.email": "Please enter a valid email address.",
+    "customtrip.form.err.services": "The custom trip desk is temporarily unavailable. Please try again shortly.",
+    "customtrip.form.err.denied": "Your request could not be submitted. Please contact support.",
+    "customtrip.form.err.generic": "Something went wrong. Please try again.",
+    "customtrip.form.privacy": "Your details are only used to prepare your quote and are stored securely.",
+    "customtrip.steps.title": "From idea to itinerary",
+    "customtrip.steps.s1.title": "Share your vision",
+    "customtrip.steps.s1.desc": "Tell us your dates, style and route — even if it is just a rough idea.",
+    "customtrip.steps.s2.title": "Travel designer assigned",
+    "customtrip.steps.s2.desc": "A dedicated specialist reviews availability across airlines and hotels.",
+    "customtrip.steps.s3.title": "Tailored proposal",
+    "customtrip.steps.s3.desc": "You receive a clear day-by-day plan with transparent pricing.",
+    "customtrip.steps.s4.title": "Confirm & relax",
+    "customtrip.steps.s4.desc": "Approve the quote, pay securely, and we handle the rest end to end.",
+    "customtrip.side.visa": "Need a visa too?",
+
+    "offers.hero.tag": "Seasonal Offers",
+    "offers.hero.title": "Offers & deals for KSA and GCC travellers",
+    "offers.hero.sub": "Seasonal promotions, featured packages and limited seats from Riyadh to the Gulf and beyond — all priced transparently.",
+    "offers.banners.title": "Current promotions",
+    "offers.banners.cta": "Explore packages",
+    "offers.banners.loading": "Loading current promotions…",
+    "offers.banners.empty": "No promotions published right now. Check back soon or browse our packages.",
+    "offers.banners.badge": "Promotion",
+    "offers.banners.view": "View offer",
+    "offers.featured.title": "Featured packages",
+    "offers.featured.loading": "Loading featured packages…",
+    "offers.featured.empty": "No featured packages right now. Browse the full catalogue to find your next trip.",
+    "offers.featured.badge": "Featured",
+    "offers.featured.off": "OFF",
+    "offers.featured.from": "Starting from",
+    "offers.featured.details": "View details",
+    "offers.featured.book": "Book now",
+    "offers.highlights.tag": "Seasonal Picks",
+    "offers.highlights.title": "Seasonal highlights",
+    "offers.highlights.sub": "Hand-picked ideas for Saudi families, GCC weekend breaks and Umrah travellers.",
+    "offers.highlight.ksa.title": "Discover Saudi",
+    "offers.highlight.ksa.desc": "Short breaks to AlUla, Abha and the Red Sea with flights, hotels and transfers.",
+    "offers.highlight.ksa.cta": "See KSA trips",
+    "offers.highlight.gcc.title": "GCC weekender",
+    "offers.highlight.gcc.desc": "Dubai, Doha, Kuwait and Bahrain escapes with fast check-in and family options.",
+    "offers.highlight.gcc.cta": "Search flights",
+    "offers.highlight.umrah.title": "Umrah & Ziyarah",
+    "offers.highlight.umrah.desc": "Group departures with Nusuk permits, Haram-area hotels and Makkah ⇄ Madinah transport.",
+    "offers.highlight.umrah.cta": "View Umrah packages",
+    "offers.highlight.vip.title": "VIP & honeymoon",
+    "offers.highlight.vip.desc": "Tailored escapes with suites, private transfers and celebration extras.",
+    "offers.highlight.vip.cta": "Build a custom trip",
+    "offers.terms": "Promotions are subject to availability and may end without notice. Final prices are confirmed at checkout.",
+    "offers.err.load": "We could not load the offers right now. Please try again shortly.",
+    "offers.cta.title": "Want a deal built around your dates?",
+    "offers.cta.sub": "Tell us when you want to travel and what matters most — we will find the best available value.",
+    "offers.cta.primary": "Request a custom trip",
+    "offers.cta.secondary": "Talk to our team",
+
+    "b2b.hero.tag": "B2B Partners",
+    "b2b.hero.title": "Corporate travel & sub-agent partnership",
+    "b2b.hero.sub": "Partner with Danah Travel in Riyadh for consolidated flights, hotels, visas and group travel — with transparent commission tiers and dedicated account support.",
+    "b2b.hero.cta": "Apply to become a partner",
+    "b2b.hero.secondary": "Existing partner sign in",
+    "b2b.benefits.title": "Why partner with Danah",
+    "b2b.benefit1.title": "Up to 7% commission",
+    "b2b.benefit1.desc": "Tiered commissions on flights, hotels and packages, settled monthly against confirmed travel.",
+    "b2b.benefit2.title": "Credit line & wallet",
+    "b2b.benefit2.desc": "Approved accounts receive a credit limit and a prepaid wallet for fast, pre-funded bookings.",
+    "b2b.benefit3.title": "Group & MICE desk",
+    "b2b.benefit3.desc": "Dedicated support for conferences, incentive trips, delegations and Umrah groups.",
+    "b2b.benefit4.title": "Dedicated account manager",
+    "b2b.benefit4.desc": "A named contact for bookings, changes, invoices and after-hours assistance.",
+    "b2b.tiers.title": "Commission tiers",
+    "b2b.tiers.sub": "Tier assignment is reviewed after your onboarding documents are verified.",
+    "b2b.tier.silverName": "Silver",
+    "b2b.tier.silverPct": "3% commission",
+    "b2b.tier.silverDesc": "For new sub-agents building volume, with wallet-based settlement.",
+    "b2b.tier.goldName": "Gold",
+    "b2b.tier.goldPct": "5% commission",
+    "b2b.tier.goldDesc": "For preferred sub-agents and small corporate accounts with regular volume.",
+    "b2b.tier.platinumName": "Platinum",
+    "b2b.tier.platinumPct": "7% commission",
+    "b2b.tier.platinumDesc": "For high-volume agencies and corporate travel desks with negotiated terms.",
+    "b2b.tier.note": "Commission is settled monthly against confirmed travel. Credit limits are subject to approval.",
+    "b2b.how.title": "How onboarding works",
+    "b2b.how.s1.title": "Submit application",
+    "b2b.how.s1.desc": "Complete the form below with your agency or company details.",
+    "b2b.how.s2.title": "Verification",
+    "b2b.how.s2.desc": "We review your commercial registration and contact details within two business days.",
+    "b2b.how.s3.title": "Agreement & wallet",
+    "b2b.how.s3.desc": "Sign the partner agreement and activate your wallet or approved credit line.",
+    "b2b.how.s4.title": "Book & earn",
+    "b2b.how.s4.desc": "Start booking for your clients and earn commission on every confirmed trip.",
+    "b2b.form.tag": "Partner portal",
+    "b2b.form.title": "Agency onboarding application",
+    "b2b.form.sub": "Tell us about your agency. Our partnerships team reviews applications within two business days.",
+    "b2b.form.authTitle": "Sign in to apply",
+    "b2b.form.authDesc": "For security, partnership applications are linked to your Danah account. Sign in or create a free account, then complete the form.",
+    "b2b.form.authBtn": "Sign in to continue",
+    "b2b.form.registerBtn": "Create an account",
+    "b2b.form.signedInAs": "Applying as",
+    "b2b.form.agencyName": "Agency / company name",
+    "b2b.form.agencyNamePh": "e.g. Gulf Travel Partners",
+    "b2b.form.partnerType": "Partnership type",
+    "b2b.form.typeSubAgent": "Sub-agent / travel agency",
+    "b2b.form.typeCorporate": "Corporate travel account",
+    "b2b.form.contactName": "Contact person",
+    "b2b.form.contactNamePh": "Full name",
+    "b2b.form.email": "Business email",
+    "b2b.form.emailPh": "ops@partner.sa",
+    "b2b.form.phone": "Phone number",
+    "b2b.form.phonePh": "+966 5X XXX XXXX",
+    "b2b.form.city": "City",
+    "b2b.form.cityPh": "e.g. Riyadh",
+    "b2b.form.crNumber": "Commercial registration no. (optional)",
+    "b2b.form.crNumberPh": "e.g. 1010123456",
+    "b2b.form.volume": "Estimated monthly travel volume (SAR)",
+    "b2b.form.volumePh": "e.g. 100000",
+    "b2b.form.message": "Tell us about your business",
+    "b2b.form.messagePh": "Who are your clients, which routes or services do you need, and what volume do you expect?",
+    "b2b.form.submit": "Submit partnership application",
+    "b2b.form.processing": "Submitting your application…",
+    "b2b.form.success": "Your partnership application has been received. Our team will review it and contact you within two business days.",
+    "b2b.form.err.required": "Please complete all required fields.",
+    "b2b.form.err.email": "Please enter a valid business email address.",
+    "b2b.form.err.auth": "Please sign in to submit your application.",
+    "b2b.form.err.denied": "Your account cannot submit this application right now. Please contact support.",
+    "b2b.form.err.services": "The partner portal is temporarily unavailable. Please try again shortly.",
+    "b2b.form.err.generic": "Something went wrong. Please try again.",
+    "b2b.form.privacy": "Your application is stored securely and reviewed only by the Danah partnerships team.",
+    "b2b.contact.title": "Prefer to talk first?",
+    "b2b.contact.desc": "Our partnerships team can walk you through commission tiers, wallet settlement and group travel requirements.",
+    "b2b.contact.cta": "Contact partnerships",
+    "b2b.contact.lookup": "Manage an existing booking",
+
+    "aboutpage.hero.tag": "About Danah",
+    "aboutpage.hero.title": "Riyadh-based. World-ready.",
+    "aboutpage.hero.sub": "Danah Abdullah Al-Dera for Trading is a licensed travel and tourism company in the heart of Riyadh, connecting Saudi travellers to the world since 2016.",
+    "aboutpage.metric1.value": "12,000+",
+    "aboutpage.metric1.label": "Happy travellers",
+    "aboutpage.metric2.value": "85+",
+    "aboutpage.metric2.label": "Destinations",
+    "aboutpage.metric3.value": "98.4%",
+    "aboutpage.metric3.label": "Visa approval rate",
+    "aboutpage.metric4.value": "24/7",
+    "aboutpage.metric4.label": "Concierge support",
+    "aboutpage.metric5.value": "2016",
+    "aboutpage.metric5.label": "Serving travellers since",
+    "aboutpage.metric6.value": "60+",
+    "aboutpage.metric6.label": "Visa destinations",
+    "aboutpage.story.tag": "Who we are",
+    "aboutpage.story.title": "Danah Abdullah Al-Dera for Trading",
+    "aboutpage.story.p1": "From our office on Al-Olaya Street in downtown Riyadh, Danah brings flights, hotels, visas, Umrah services and bespoke travel under one roof. Our consultants combine deep airline and embassy knowledge with modern booking tools so every trip is clear, fast and fair.",
+    "aboutpage.story.p2": "We are a Saudi company owned and operated in the Kingdom, licensed by the Saudi Tourism Authority, accredited by IATA for international ticketing, and registered with ZATCA for compliant electronic invoicing. Whether it is a family holiday, a corporate delegation or an Umrah journey, our promise is the same: honest advice, transparent pricing and someone accountable at the other end of the line.",
+    "aboutpage.legal.title": "Licensed & regulated",
+    "aboutpage.legal.crLabel": "Commercial Register",
+    "aboutpage.legal.crValue": "7053951054",
+    "aboutpage.legal.vatLabel": "VAT / ZATCA",
+    "aboutpage.legal.vatValue": "Registered & e-invoicing compliant",
+    "aboutpage.legal.staLabel": "Saudi Tourism Authority",
+    "aboutpage.legal.staValue": "Licensed OTA",
+    "aboutpage.legal.iataLabel": "IATA",
+    "aboutpage.legal.iataValue": "Accredited ticketing agent",
+    "aboutpage.legal.addressLabel": "Head office",
+    "aboutpage.legal.addressValue": "Al-Olaya Street, Al-Murabba District, Riyadh 12244, KSA",
+    "aboutpage.services.tag": "What we do",
+    "aboutpage.services.title": "One travel desk for every journey",
+    "aboutpage.service1.title": "Flight booking",
+    "aboutpage.service1.desc": "Domestic and international fares on major airlines, with instant e-tickets and 24/7 support.",
+    "aboutpage.service2.title": "Hotels & stays",
+    "aboutpage.service2.desc": "Curated hotels across Makkah, Madinah, Riyadh, Jeddah and international cities.",
+    "aboutpage.service3.title": "Visa services",
+    "aboutpage.service3.desc": "GCC, Schengen and international visa processing with document review and appointment support.",
+    "aboutpage.service4.title": "Umrah & Ziyarah",
+    "aboutpage.service4.desc": "Group departures with Nusuk permits, Haram-area hotels and Makkah ⇄ Madinah transport.",
+    "aboutpage.service5.title": "Custom trips",
+    "aboutpage.service5.desc": "VIP, honeymoon and multi-leg itineraries built around your dates and preferences.",
+    "aboutpage.service6.title": "Corporate & B2B",
+    "aboutpage.service6.desc": "Corporate travel accounts and sub-agent partnerships with wallet and credit options.",
+    "aboutpage.values.title": "Why travellers choose Danah",
+    "aboutpage.value1.title": "Transparent pricing",
+    "aboutpage.value1.desc": "Every amount is verified server-side and disclosed with 15% VAT before you pay.",
+    "aboutpage.value2.title": "Human support, 24/7",
+    "aboutpage.value2.desc": "Real consultants in Riyadh reachable by phone, WhatsApp and email around the clock.",
+    "aboutpage.value3.title": "Secure payments",
+    "aboutpage.value3.desc": "Hosted checkout through SNB ePay (Saudi National Bank) or Moyasar PSP — we never store card details.",
+    "aboutpage.value4.title": "ZATCA e-invoices",
+    "aboutpage.value4.desc": "Compliant electronic invoices with QR codes issued for every confirmed booking.",
+    "aboutpage.cta.title": "Let's plan your next journey",
+    "aboutpage.cta.sub": "Browse our packages or speak directly with a Danah travel advisor in Riyadh.",
+    "aboutpage.cta.primary": "Browse packages",
+    "aboutpage.cta.secondary": "Talk to an advisor",
+
+    "destpage.hero.tag": "Destinations",
+    "destpage.hero.title": "Curated destinations for every season",
+    "destpage.hero.sub": "From Saudi heritage cities to European capitals and Asian islands — explore where Danah travellers are going next.",
+    "destpage.filter.all": "All destinations",
+    "destpage.filter.ksa": "Saudi Arabia",
+    "destpage.filter.gulf": "Gulf & Middle East",
+    "destpage.filter.europe": "Europe",
+    "destpage.filter.asia": "Asia & Pacific",
+    "destpage.loading": "Loading destinations…",
+    "destpage.err.load": "Live destination updates are unavailable right now — showing our curated picks.",
+    "destpage.emptyFilter": "No destinations in this region yet. Try another filter.",
+    "destpage.card.packages": "View packages",
+    "destpage.card.hotels": "Find hotels",
+    "destpage.card.fallbackTitle": "Destination",
+    "destpage.region.ksa": "Saudi Arabia",
+    "destpage.region.gulf": "Gulf & Middle East",
+    "destpage.region.europe": "Europe",
+    "destpage.region.asia": "Asia & Pacific",
+    "destpage.region.other": "More regions",
+    "destpage.fb1.name": "Riyadh",
+    "destpage.fb1.desc": "The capital's culture, dining and desert escapes — our home base.",
+    "destpage.fb2.name": "AlUla",
+    "destpage.fb2.desc": "Ancient tombs, stargazing and desert adventure in the heart of the Kingdom.",
+    "destpage.fb3.name": "Makkah & Madinah",
+    "destpage.fb3.desc": "Umrah and Ziyarah journeys with Nusuk permits, Haram-area hotels and transport.",
+    "destpage.fb4.name": "Jeddah & the Red Sea",
+    "destpage.fb4.desc": "Corniche evenings, Al-Balad heritage and Red Sea diving and island escapes.",
+    "destpage.fb5.name": "Dubai & the Gulf",
+    "destpage.fb5.desc": "Short-haul city breaks, family attractions and shopping — 90 minutes from Riyadh.",
+    "destpage.fb6.name": "Istanbul & Türkiye",
+    "destpage.fb6.desc": "Where East meets West — city breaks, Bosphorus cruises and e-Visa support.",
+    "destpage.fb7.name": "London & Europe",
+    "destpage.fb7.desc": "UK and Schengen city breaks with visa guidance from our Riyadh team.",
+    "destpage.fb8.name": "Maldives & Asia",
+    "destpage.fb8.desc": "Overwater villas and Asian city breaks with honeymoon and family add-ons.",
+    "destpage.cta.title": "Not sure where to go next?",
+    "destpage.cta.sub": "Tell us your dates and travel style and our designers will suggest the right destination.",
+    "destpage.cta.btn": "Request a custom trip",
+
+    "proj.hero.tag": "Case Studies",
+    "proj.hero.title": "Corporate, MICE & institutional travel",
+    "proj.hero.sub": "From board-level delegations to 300-delegate congresses, Danah coordinates flights, visas, hotels, venues and ground transport as one accountable team.",
+    "proj.metric1.value": "180+",
+    "proj.metric1.label": "Delegates per event",
+    "proj.metric2.value": "40+",
+    "proj.metric2.label": "Group departures yearly",
+    "proj.metric3.value": "12",
+    "proj.metric3.label": "Cities coordinated",
+    "proj.metric4.value": "99%",
+    "proj.metric4.label": "On-time group check-ins",
+    "proj.cases.title": "Selected case studies",
+    "proj.cases.sub": "A snapshot of recent group and corporate travel projects delivered by our operations desk.",
+    "proj.label.challenge": "Challenge",
+    "proj.label.solution": "Solution",
+    "proj.label.outcome": "Outcome",
+    "proj.case1.sector": "Energy · MICE",
+    "proj.case1.title": "180-delegate leadership summit in Riyadh",
+    "proj.case1.challenge": "Delegates arriving from 14 countries within a 24-hour window, with tight visa and venue deadlines.",
+    "proj.case1.solution": "Parallel visa files, multi-carrier ticketing, airport meet-and-assist and a dedicated on-site trip director.",
+    "proj.case1.outcome": "180 delegates · 14 flights · zero missed transfers",
+    "proj.case2.sector": "Public sector · Delegation",
+    "proj.case2.title": "Government delegation across three European capitals",
+    "proj.case2.challenge": "A 22-person delegation needing coordinated Schengen visas, business-class seats and secure transfers.",
+    "proj.case2.solution": "One consolidated dossier, embassy appointments in Riyadh, flexible multi-city tickets and executive ground transport.",
+    "proj.case2.outcome": "100% visas approved · 22 travellers · 9 flights",
+    "proj.case3.sector": "Industrial · Incentive",
+    "proj.case3.title": "Top-performer incentive trip to Türkiye",
+    "proj.case3.challenge": "Reward 65 staff and partners with a five-day Istanbul experience on a fixed per-head budget.",
+    "proj.case3.solution": "Group air block, boutique hotel, Bosphorus dinner cruise, private tours and shuttle logistics.",
+    "proj.case3.outcome": "65 travellers · 5 days · delivered under budget",
+    "proj.case4.sector": "Healthcare · Congress",
+    "proj.case4.title": "Medical congress for 320 delegates in Dubai",
+    "proj.case4.challenge": "Peak-weekend travel, three hotel tiers and strict GDPR-compliant delegate manifest handling.",
+    "proj.case4.solution": "Split hotel blocks, group check-in desk at RUH, badge-ready manifests and 24/7 on-ground coordinator.",
+    "proj.case4.outcome": "320 delegates · 6 hotels · single consolidated invoice",
+    "proj.case5.sector": "Corporate · Group Umrah",
+    "proj.case5.title": "Corporate Umrah group for 90 employees",
+    "proj.case5.challenge": "Arrange Nusuk permits, Haram-area rooms and transport for a company reward trip during peak season.",
+    "proj.case5.solution": "Permit submissions per pilgrim, two hotel blocks in Makkah and Madinah, coaches and group guides.",
+    "proj.case5.outcome": "90 pilgrims · all Nusuk permits issued · 100% on-time",
+    "proj.case6.sector": "Sports · Federation",
+    "proj.case6.title": "Multi-city Asia tour for a national federation",
+    "proj.case6.challenge": "Multi-leg schedule across four countries with equipment allowances and last-minute roster changes.",
+    "proj.case6.solution": "Flexible multi-city fares, excess-baggage approvals, visa support and a dedicated operations line.",
+    "proj.case6.outcome": "48 athletes & staff · 4 countries · zero itinerary gaps",
+    "proj.mice.tag": "MICE capabilities",
+    "proj.mice.title": "What we coordinate",
+    "proj.mice.i1": "Conference & exhibition travel",
+    "proj.mice.i2": "Incentive trips",
+    "proj.mice.i3": "Delegation visas",
+    "proj.mice.i4": "Group air ticketing & charters",
+    "proj.mice.i5": "Hotel blocks & venue sourcing",
+    "proj.mice.i6": "Ground transport & meet-and-assist",
+    "proj.mice.i7": "On-site trip directors",
+    "proj.mice.i8": "ZATCA-compliant consolidated invoicing",
+    "proj.cta.title": "Planning a corporate or institutional trip?",
+    "proj.cta.sub": "Share your brief and our group operations desk will prepare a detailed proposal.",
+    "proj.cta.primary": "Become a B2B partner",
+    "proj.cta.secondary": "Talk to our team",
+
+    "blog.hero.tag": "Travel Journal",
+    "blog.hero.title": "Guides, tips & travel inspiration",
+    "blog.hero.sub": "Practical guides from our Riyadh team — visa checklists, Umrah advice, seasonal escapes and destination ideas.",
+    "blog.searchLabel": "Search guides",
+    "blog.searchPlaceholder": "Search guides, destinations or topics…",
+    "blog.loading": "Loading guides…",
+    "blog.found": "guides found",
+    "blog.read": "Read the guide",
+    "blog.guide": "Travel guide",
+    "blog.empty": "No guides match your search. Try another keyword.",
+    "blog.cta.title": "Ready to turn inspiration into a trip?",
+    "blog.cta.sub": "Browse our packages or ask a Danah advisor to plan something bespoke.",
+    "blog.cta.btn": "Browse packages",
+    "blog.cta.custom": "Plan a custom trip",
+    "blog.fb1.tag": "Umrah",
+    "blog.fb1.title": "Travelling from Riyadh to Makkah by road",
+    "blog.fb1.desc": "A practical guide to the route, miqat and convoy timings.",
+    "blog.fb2.tag": "Visas",
+    "blog.fb2.title": "Schengen visa checklist for Saudi residents",
+    "blog.fb2.desc": "Documents, timelines and appointment tips from our visa desk.",
+    "blog.fb3.tag": "Saudi Arabia",
+    "blog.fb3.title": "48 hours in AlUla: what not to miss",
+    "blog.fb3.desc": "Heritage sites, stargazing and the best time to visit.",
+    "blog.fb4.tag": "GCC Getaways",
+    "blog.fb4.title": "Best weekend escapes from Riyadh",
+    "blog.fb4.desc": "Short flights and road trips for families and couples.",
+
+    "faqpg.hero.tag": "Help Center",
+    "faqpg.hero.title": "Frequently asked questions",
+    "faqpg.hero.sub": "Quick answers on bookings, payments, Umrah permits and refunds. Can't find what you need? Our Riyadh team is one message away.",
+    "faqpg.searchLabel": "Search questions",
+    "faqpg.searchPlaceholder": "Search questions…",
+    "faqpg.cat.all": "All",
+    "faqpg.cat.flights": "Flights",
+    "faqpg.cat.hotels": "Hotels",
+    "faqpg.cat.umrah": "Umrah & Nusuk",
+    "faqpg.cat.payments": "Payments",
+    "faqpg.cat.refunds": "Refunds",
+    "faqpg.loading": "Loading questions…",
+    "faqpg.empty": "No questions match your search. Try another keyword or contact our team.",
+    "faqpg.cta.title": "Still have a question?",
+    "faqpg.cta.sub": "Our team is available around the clock for anything travel-related.",
+    "faqpg.cta.contact": "Contact support",
+    "faqpg.cta.refund": "Read refund policy",
+    "faqpg.fb.flights1.q": "How quickly will I receive my flight e-ticket?",
+    "faqpg.fb.flights1.a": "For most standard international and domestic routes, your e-ticket is issued instantly once payment is confirmed. Group bookings and charter flights may take up to 2 hours. We send the ticket by email and WhatsApp as soon as it is issued.",
+    "faqpg.fb.flights2.q": "Can I change or cancel my flight after booking?",
+    "faqpg.fb.flights2.a": "Yes — changes and cancellations follow the airline's fare rules. Contact our team as early as possible and we will explain the available options, penalties and any fare difference before you decide.",
+    "faqpg.fb.hotels1.q": "How do I know my hotel booking is confirmed?",
+    "faqpg.fb.hotels1.a": "You receive a booking confirmation with the hotel name, room type, check-in and check-out dates, and a payment receipt. Your confirmed stays also appear under My Bookings in your Danah account.",
+    "faqpg.fb.umrah1.q": "Do I need a Nusuk permit for Umrah?",
+    "faqpg.fb.umrah1.a": "Yes. Every pilgrim needs a valid Nusuk permit before entering the Mataf. Danah submits permit applications for every seat in the group and shares the approved permit with you before departure.",
+    "faqpg.fb.umrah2.q": "Are Nusuk permits refundable if I cancel?",
+    "faqpg.fb.umrah2.a": "No. Issued Nusuk permits, visa fees and government charges already paid are non-refundable in all cases. Umrah packages also follow a stricter cancellation schedule of 25% / 50% / 75% / 100% depending on how many days remain before departure.",
+    "faqpg.fb.pay1.q": "Which payment methods and gateways do you support?",
+    "faqpg.fb.pay1.a": "We accept mada, Visa and Mastercard through our single active gateway: SNB ePay (Saudi National Bank) Hosted Checkout, or Moyasar as the SNB-approved PSP. Payments are completed on the gateway's secure hosted page — Danah never sees or stores your full card details.",
+    "faqpg.fb.pay2.q": "Is online payment secure, and will I receive a VAT invoice?",
+    "faqpg.fb.pay2.a": "Yes. Payments use PCI-DSS SAQ-A compliant hosted checkout with 3-D Secure 2 (3DS2) verification, and all amounts are validated server-side against our Firestore catalogue in SAR. After payment you receive a ZATCA-compliant electronic invoice with a QR code showing the 15% VAT.",
+    "faqpg.fb.refund1.q": "What is the cancellation and refund schedule?",
+    "faqpg.fb.refund1.a": "For flights, hotels and packages: 30+ days before departure 10% penalty, 14–29 days 25%, 7–13 days 50%, and under 7 days 100%. Umrah packages follow 25% / 50% / 75% / 100% and Nusuk permits are non-refundable. VAT at 15% is charged on the penalty, not on the refund.",
+    "faqpg.fb.refund2.q": "How long do refunds take to reach my account?",
+    "faqpg.fb.refund2.a": "Approved refunds are processed exclusively through the payment gateway back to the original payment card (SNB ePay or Moyasar as the SNB-approved PSP) and usually appear within 7–14 business days depending on your bank. Where eligible, you can instead request a Danah credit note valid for 12 months.",
+
+    "refundpg.hero.tag": "Cancellation & Refunds",
+    "refundpg.hero.title": "Cancellation & refund policy",
+    "refundpg.hero.sub": "Clear, transparent cancellation tiers for every Danah booking — aligned with Saudi consumer protection rules and ZATCA invoicing.",
+    "refundpg.hero.updated": "Last updated: December 2026",
+    "refundpg.intro.title": "Our commitment",
+    "refundpg.intro.p": "We aim to settle every cancellation fairly and promptly. The penalty tiers below match the cancellation calculator used by our operations team, and every confirmed refund is documented with a ZATCA-compliant credit note. Nothing in this policy limits your rights under the laws of the Kingdom of Saudi Arabia.",
+    "refundpg.tiers.title": "Standard cancellation schedule",
+    "refundpg.tiers.sub": "Applies to flights, hotels and packages. The penalty is calculated on the booking amount.",
+    "refundpg.tiers.badge": "ZATCA-aligned tiers",
+    "refundpg.table.window": "Days before departure",
+    "refundpg.table.penalty": "Cancellation penalty",
+    "refundpg.table.refund": "Refundable to client",
+    "refundpg.tier1.days": "30 days or more",
+    "refundpg.tier1.rate": "10%",
+    "refundpg.tier1.refund": "Booking amount minus penalty and 15% VAT on the penalty",
+    "refundpg.tier2.days": "14–29 days",
+    "refundpg.tier2.rate": "25%",
+    "refundpg.tier2.refund": "Booking amount minus penalty and 15% VAT on the penalty",
+    "refundpg.tier3.days": "7–13 days",
+    "refundpg.tier3.rate": "50%",
+    "refundpg.tier3.refund": "Booking amount minus penalty and 15% VAT on the penalty",
+    "refundpg.tier4.days": "Less than 7 days",
+    "refundpg.tier4.rate": "100%",
+    "refundpg.tier4.refund": "No refund — 100% penalty",
+    "refundpg.formula": "Refundable amount = booking amount − penalty − (penalty × 15% VAT).",
+    "refundpg.umrah.tag": "Umrah & Ziyarah",
+    "refundpg.umrah.title": "Umrah package schedule (Nusuk permits)",
+    "refundpg.umrah.sub": "Umrah packages follow a stricter schedule because issued Nusuk permits and visa fees are non-refundable.",
+    "refundpg.umrah.t1.days": "30 days or more",
+    "refundpg.umrah.t1.rate": "25%",
+    "refundpg.umrah.t1.refund": "Booking amount minus penalty and 15% VAT on the penalty",
+    "refundpg.umrah.t2.days": "14–29 days",
+    "refundpg.umrah.t2.rate": "50%",
+    "refundpg.umrah.t2.refund": "Booking amount minus penalty and 15% VAT on the penalty",
+    "refundpg.umrah.t3.days": "7–13 days",
+    "refundpg.umrah.t3.rate": "75%",
+    "refundpg.umrah.t3.refund": "Booking amount minus penalty and 15% VAT on the penalty",
+    "refundpg.umrah.t4.days": "Less than 7 days",
+    "refundpg.umrah.t4.rate": "100%",
+    "refundpg.umrah.t4.refund": "No refund — 100% penalty",
+    "refundpg.umrah.note": "Nusuk Umrah permits, issued visas and any government fees already paid are non-refundable in all cases, even if the rest of the package is refundable.",
+    "refundpg.vat.title": "VAT treatment",
+    "refundpg.vat.p": "A 15% VAT is charged on the cancellation penalty, not on the refunded amount, matching ZATCA e-invoicing rules. A credit note is issued for the refund so your records stay complete.",
+    "refundpg.timing.title": "Refund processing time",
+    "refundpg.timing.p": "Approved refunds are returned exclusively through the payment gateway to the original payment card used at checkout (SNB ePay or Moyasar as the SNB-approved PSP). Funds typically appear within 7–14 business days depending on your bank, in line with SAMA guidelines.",
+    "refundpg.credit.title": "Travel credit option",
+    "refundpg.credit.p": "Where eligible, you may choose a Danah credit note valid for 12 months against future bookings instead of a cash refund. Our team will confirm eligibility before issuing it.",
+    "refundpg.nonref.title": "Non-refundable items",
+    "refundpg.nonref.i1": "Issued Nusuk Umrah permits and government visa fees",
+    "refundpg.nonref.i2": "Airline tickets after ticketing, subject to the airline's fare rules",
+    "refundpg.nonref.i3": "Confirmed hotel nights inside the supplier's cancellation window",
+    "refundpg.nonref.i4": "Service fees for completed visa applications",
+    "refundpg.how.title": "How to request a cancellation or refund",
+    "refundpg.how.i1": "Open My Bookings in your Danah account and choose “Request cancellation” on the booking.",
+    "refundpg.how.i2": "Your request enters our refund queue and is reviewed by a consultant who confirms the applicable penalty tier.",
+    "refundpg.how.i3": "Once approved, the refund is processed through the payment gateway to the original card and confirmed by email with a ZATCA-compliant credit note.",
+    "refundpg.dispute.title": "Billing disputes",
+    "refundpg.dispute.p": "If you notice an unauthorised charge or billing discrepancy, contact our support team immediately. We acknowledge payment inquiries within 7 business days. As required by SAMA consumer protection rules, we investigate and provide you with a decision within ten (10) calendar days.",
+    "refundpg.governing": "This policy is governed by the laws of the Kingdom of Saudi Arabia and the consumer protection principles of the Saudi Central Bank (SAMA).",
+    "refundpg.cta.title": "Need to cancel a booking?",
+    "refundpg.cta.sub": "Submit a request from your account or speak with our team and we will walk you through the options.",
+    "refundpg.cta.primary": "Go to My Bookings",
+    "refundpg.cta.secondary": "Contact support",
+    "refundpg.link.payment": "Read our Payment Policy",
+    "refundpg.link.terms": "Terms of Service",
+
+    /* ---- Traveler dashboard refactor (2026-12) ---- */
+    "dash2.welcome": "Welcome back",
+    "dash2.avatarAlt": "Traveler avatar",
+    "dash2.changePhoto": "Change profile photo",
+    "dash2.verified": "Verified",
+    "dash2.unverified": "Not verified",
+    "dash2.travelerFallback": "Traveler",
+    "dash2.loading": "Loading…",
+    "dash2.unavailable": "Unavailable",
+    "dash2.actionsAria": "Quick actions",
+    "dash2.action.packages": "Explore Packages",
+    "dash2.action.flights": "Flight Search",
+    "dash2.action.customTrip": "New Custom Trip",
+    "dash2.avatarUploaded": "Profile photo updated.",
+    "dash2.avatarFailed": "Failed to upload your photo. Please try a smaller image.",
+    "dash2.kpiAria": "Traveler summary",
+    "dash2.kpi.activeTrips": "Active Itineraries",
+    "dash2.kpi.activeTripsSub": "Confirmed and processing",
+    "dash2.kpi.rewards": "Danah Rewards Balance",
+    "dash2.kpi.paidBookings": "Total Paid Bookings",
+    "dash2.kpi.paidBookingsSub": "Captured payments",
+    "dash2.kpi.visa": "Visa & Document Status",
+    "dash2.visa.none": "No documents on file",
+    "dash2.visa.allApproved": "All documents approved",
+    "dash2.visa.pendingCount": "{count} pending review",
+    "dash2.visa.rejectedCount": "{count} rejected",
+    "dash2.tabsAria": "Dashboard sections",
+    "dash2.tab.trips": "Upcoming Trips",
+    "dash2.tab.payments": "Payments & Invoices",
+    "dash2.tab.shortcuts": "Portal Shortcuts",
+    "dash2.trips.loading": "Loading your trips…",
+    "dash2.trips.emptyTitle": "No upcoming trips yet",
+    "dash2.trips.emptyDesc": "When you book a package or request a trip, it will appear here.",
+    "dash2.trips.requestBadge": "Reservation Request",
+    "dash2.trips.reference": "Reference",
+    "dash2.trips.departure": "Departure",
+    "dash2.trips.arrival": "Arrival",
+    "dash2.trips.viewTicket": "View E-Ticket",
+    "dash2.trips.routeFallback": "Trip details",
+    "dash2.trips.error": "We could not load your trips right now.",
+    "dash2.status.confirmed": "Confirmed",
+    "dash2.status.processing": "Processing",
+    "dash2.status.pending": "Pending",
+    "dash2.status.cancelled": "Cancelled",
+    "dash2.status.completed": "Completed",
+    "dash2.status.new": "New request",
+    "dash2.status.review": "Under review",
+    "dash2.status.approved": "Approved",
+    "dash2.status.rejected": "Rejected",
+    "dash2.status.paid": "Paid",
+    "dash2.status.authorised": "Authorised",
+    "dash2.status.failed": "Payment failed",
+    "dash2.status.refunded": "Refunded",
+    "dash2.payments.loading": "Loading your payments…",
+    "dash2.payments.emptyTitle": "No payments yet",
+    "dash2.payments.emptyDesc": "Your payment receipts will appear here after your first booking.",
+    "dash2.payments.error": "We could not load your payments right now.",
+    "dash2.pay.ref": "Reference",
+    "dash2.pay.gateway": "Gateway",
+    "dash2.pay.date": "Date",
+    "dash2.pay.amount": "Amount",
+    "dash2.pay.status": "Status",
+    "dash2.pay.card": "Card payment",
+    "dash2.shortcut.bookings.title": "My Bookings",
+    "dash2.shortcut.bookings.desc": "Manage upcoming trips, download e-tickets and request changes.",
+    "dash2.shortcut.vault.title": "Document Vault",
+    "dash2.shortcut.vault.desc": "Store your passport, Iqama and visa documents securely.",
+    "dash2.shortcut.rewards.title": "Danah Rewards",
+    "dash2.shortcut.rewards.desc": "Track points, tier progress and redeem travel rewards.",
+    "dash2.shortcut.profile.title": "Profile & Settings",
+    "dash2.shortcut.profile.desc": "Update your traveler details, co-travelers and security.",
+    "dash2.shortcut.open": "Open",
+
+    /* ---- Live homepage catalog & distance calculator (2026-12) ---- */
+    "home.live.featured.tag": "Live Catalog",
+    "home.live.featured.title": "Featured Travel Packages",
+    "home.live.featured.desc": "Hand-picked journeys from our live catalog — updated the moment our team publishes them.",
+    "home.live.featured.loading": "Loading featured packages…",
+    "home.live.featured.viewAll": "Explore the Product Room",
+    "home.live.featured.empty": "No featured packages are published yet. Explore the full catalog.",
+    "home.live.airlines.aria": "Partner airlines",
+    "home.live.airlines.tag": "Official Carriers",
+    "home.live.airlines.title": "Partner Airlines",
+    "home.live.airlines.desc": "Official carrier logos from our live airline registry.",
+    "home.live.airlines.loading": "Loading partner airlines…",
+    "home.live.airlines.empty": "No partner airlines are published yet.",
+    "home.live.flights.tag": "Live Flight Tickets",
+    "home.live.flights.title": "Flight Tickets Ready to Book",
+    "home.live.flights.desc": "Real routes from our inventory with official airline logos and 15% VAT-inclusive fares.",
+    "home.live.flights.loading": "Loading flight tickets…",
+    "home.live.flights.empty": "No flight tickets are published yet. Explore the Product Room.",
+    "home.live.offers.tag": "Seasonal Offers",
+    "home.live.offers.title": "Seasonal Offers & Deals",
+    "home.live.offers.desc": "Limited-time getaways and city breaks curated for Saudi travellers.",
+    "home.live.offers.loading": "Loading seasonal offers…",
+    "home.live.offers.empty": "Seasonal offers will appear here as soon as they are published.",
+    "home.live.offers.viewAll": "See all offers",
+    "farecalc.aria": "Trip Distance and Fare Calculator",
+    "farecalc.tag": "Trip Distance & Fare Calculator",
+    "farecalc.title": "Calculate Distance & Fare Instantly",
+    "farecalc.desc": "Pick your airports to see the real Haversine distance, estimated flight time, cabin-adjusted fare, and 15% VAT breakdown.",
+    "farecalc.from": "From airport",
+    "farecalc.to": "To airport",
+    "farecalc.passengers": "Passengers",
+    "farecalc.cabin": "Cabin class",
+    "farecalc.cabin.economy": "Economy",
+    "farecalc.cabin.premium": "Premium Economy",
+    "farecalc.cabin.business": "Business",
+    "farecalc.cabin.first": "First",
+    "farecalc.swap": "Swap airports",
+    "farecalc.distance": "Flight distance",
+    "farecalc.duration": "Estimated flight time",
+    "farecalc.subtotal": "Fare subtotal",
+    "farecalc.vat": "VAT (15%)",
+    "farecalc.total": "Total incl. VAT",
+    "farecalc.note": "*Estimate only — final fares are validated server-side at checkout.",
+    "farecalc.ctaFlights": "Search Live Flights",
+    "farecalc.ctaCheckout": "Book This Route",
+    "farecalc.sameAirport": "Choose two different airports",
+    "farecalc.hours": "h",
+    "farecalc.minutes": "m",
+    "farecalc.airport.ruh": "Riyadh (RUH)",
+    "farecalc.airport.jed": "Jeddah (JED)",
+    "farecalc.airport.dmm": "Dammam (DMM)",
+    "farecalc.airport.med": "Madinah (MED)",
+    "farecalc.airport.dxb": "Dubai (DXB)",
+    "farecalc.airport.doh": "Doha (DOH)",
+    "farecalc.airport.ist": "Istanbul (IST)",
+    "farecalc.airport.cai": "Cairo (CAI)",
+    "farecalc.airport.lhr": "London (LHR)",
+    "farecalc.airport.kul": "Kuala Lumpur (KUL)",
+    "room.tag": "Live Catalog",
+    "room.title": "Product Room & Package Explorer",
+    "room.sub": "Browse live packages, flights, hotels, Umrah journeys, and seasonal offers — all priced with 15% VAT included.",
+    "room.filterLabel": "Filter by category",
+    "room.cat.all": "All",
+    "room.cat.package": "Packages",
+    "room.cat.flight": "Flights",
+    "room.cat.hotel": "Hotels",
+    "room.cat.umrah": "Umrah",
+    "room.cat.offer": "Offers",
+    "room.searchLabel": "Search destinations",
+    "room.searchPlaceholder": "Search destination, title, or airline…",
+    "room.budgetLabel": "Max budget (SAR)",
+    "room.budgetPlaceholder": "Any budget",
+    "room.sortLabel": "Sort results",
+    "room.sort.featured": "Featured first",
+    "room.sort.priceAsc": "Price: low to high",
+    "room.sort.priceDesc": "Price: high to low",
+    "room.sort.duration": "Shortest duration",
+    "room.compareLink": "Compare pricing plans",
+    "room.loading": "Loading live catalog…",
+    "room.empty.title": "No matching trips found",
+    "room.empty.desc": "Try a different destination, category, or budget.",
+    "room.empty.reset": "Reset filters",
+    "room.modal.title": "Quick Specifications",
+    "room.modal.close": "Close",
+    "room.modal.destination": "Destination",
+    "room.modal.duration": "Duration",
+    "room.modal.category": "Category",
+    "room.modal.airline": "Airline",
+    "room.modal.flightNumber": "Flight number",
+    "room.modal.route": "Route",
+    "room.modal.distance": "Distance",
+    "room.modal.pricing": "Price breakdown",
+    "room.modal.baseFare": "Base fare",
+    "room.modal.tax": "VAT (15%)",
+    "room.modal.total": "Total",
+    "room.modal.highlights": "Trip highlights",
+    "room.modal.noHighlights": "Highlights are confirmed by our concierge.",
+    "room.modal.viewDetails": "Full Details",
+    "room.modal.bookNow": "Book Now",
+    "room.results": "{count} trips available",
+    "room.km": "km",
+    "room.airlineFallback": "Danah Partner Airline",
+    "room.card.featured": "Featured",
+    "room.card.vatIncluded": "Incl. 15% VAT",
+    "room.card.details": "View Details",
+    "room.card.book": "Book Now",
+    "room.card.quickSpec": "Quick Spec",
+    "room.error.title": "Unable to load the catalog",
+    "room.error.desc": "Please refresh the page or try again shortly.",
+    "checkout.badge.mada": "mada",
+    "checkout.badge.visa": "Visa",
+    "checkout.badge.mastercard": "Mastercard",
+    "footer.trust.zatca": "ZATCA VAT Licensed",
+    "footer.trust.vision": "Saudi Vision 2030",
+    "footer.trust.iata": "IATA Accredited",
+    "footer.trust.amadeus": "Amadeus Partner",
+    "a11y.skip": "Skip to main content",
+    "nav.language": "Language",
+    "nav.drawerAria": "Navigation menu",
+    "nav.menuClose": "Close menu",
+    "nav.careers": "Careers & HR",
+    "nav.reserveNow": "Book Now",
+    "nav.dashboard": "My Dashboard",
+    "nav.myBookings": "My Bookings",
+    "nav.documentVault": "Document Vault",
+    "nav.rewards": "Danah Rewards",
+    "nav.profileSettings": "Profile & Settings",
+    "nav.paymentHistory": "View payment history",
+    "dash2.sidebar.aria": "Dashboard navigation",
+    "dash2.sidebar.overview": "Overview",
+    "dash2.sidebar.travel": "My Travel",
+    "dash2.sidebar.open": "Open dashboard menu",
+    "dash2.sidebar.close": "Close dashboard menu",
+    "checkout.ack.label": "I have read and agree to the <a href=\"/payment_policy/\" target=\"_blank\" rel=\"noopener\">Payment Policy</a> and <a href=\"/refund-policy/\" target=\"_blank\" rel=\"noopener\">Cancellation &amp; Refund Policy</a>. I understand that my e-ticket/voucher is issued instantly to within 24 hours after payment confirmation, and that refunds are processed only to the original payment card through the payment gateway.",
+    "checkout.ack.required": "Please confirm that you have read and agree to the Payment Policy and Refund Policy before paying.",
+    "checkout.gateway.activeMoyasar": "Moyasar — SNB ePay PSP",
+    "checkout.gateway.activeMoyasarDesc": "mada · Visa · Mastercard · 3-D Secure 2 · SAR",
+    "checkout.gateway.snb": "SNB ePay — Saudi National Bank",
+    "checkout.gateway.snbDesc": "mada · Visa · Mastercard · 3-D Secure 2 · SAR",
+    "checkout.gateway.singleNote": "One payment gateway is active at a time. Payments are processed in SAR on the gateway's hosted page — Danah never sees or stores your card number or CVV.",
+    "checkout.badge.snb": "SNB ePay — Saudi National Bank",
+    "checkout.badgesAria": "Supported payment methods",
+    "checkout.fulfillmentNote": "E-ticket / hotel voucher delivery: issued instantly to within 24 hours after payment confirmation. All prices and settlements are in Saudi Riyals (SAR) with no extra gateway surcharge.",
+    "checkout.snbDisclaimer": "Saudi National Bank (SNB) acts solely as the electronic payment gateway provider and does not endorse or guarantee travel products or services.",
+    "checkout.err.mpgsScript": "The SNB ePay hosted checkout could not be loaded. Please try again.",
+    "footer.sla": "Inquiries answered within 7 business days",
+    "footer.securePayments": "Secure Payments",
+    "footer.badge.snb": "SNB ePay — Saudi National Bank",
+    "footer.snbDisclaimer": "Saudi National Bank (SNB) acts solely as the electronic payment gateway provider and does not endorse or guarantee travel products or services.",
+    "paypolicy.hero.tag": "SAMA & ZATCA Compliant",
+    "paypolicy.hero.title": "Payment & Billing Policy",
+    "paypolicy.hero.sub": "Clear payment, currency, invoicing and refund rules for every Danah booking — aligned with Saudi Central Bank (SAMA) consumer protection principles and ZATCA e-invoicing.",
+    "paypolicy.hero.updated": "Last updated: December 2026",
+    "paypolicy.entity.title": "Licensed merchant entity",
+    "paypolicy.entity.name": "Danah Abdullah Al-Dera Trading Est. (مؤسسة دانه عبدالله الدرع للتجارة)",
+    "paypolicy.entity.cr": "Commercial Register: 7053951054",
+    "paypolicy.entity.address": "Al-Jouf – Dumat Al-Jandal, Saudi Arabia",
+    "paypolicy.entity.support": "Customer support: info@danahtravel.sa · +966 56 153 0997",
+    "paypolicy.entity.sla": "Inquiry response SLA: we respond to payment inquiries within 7 business days (SNB ePay Clause 6-1).",
+    "paypolicy.gateway.title": "1. Payment gateway & SNB ePay",
+    "paypolicy.gateway.p": "All electronic payments on https://danahtravel.com/ are processed through a single active payment gateway: Saudi National Bank's SNB ePay (MPGS Hosted Checkout), or Moyasar as the SNB-approved payment service provider while direct SNB MPGS credentials are not yet activated. Only one gateway is ever active at a time.",
+    "paypolicy.gateway.p2": "Saudi National Bank (SNB) acts solely as the electronic payment gateway provider and does not endorse or guarantee Danah Travel products or services.",
+    "paypolicy.gateway.pci": "We comply with PCI DSS SAQ-A. Card numbers (PAN) and CVV are entered only on the gateway's hosted payment page and are never collected, logged, transmitted or stored on our website, Firebase, or Cloud Run servers.",
+    "paypolicy.methods.title": "2. Accepted payment methods",
+    "paypolicy.methods.mada": "mada debit and credit cards — no minimum order amount is applied to mada transactions.",
+    "paypolicy.methods.cards": "Visa and Mastercard credit and debit cards.",
+    "paypolicy.methods.secure": "3-D Secure 2 (3DS2) authentication is enforced for every transaction.",
+    "paypolicy.badges.title": "Accepted payment methods",
+    "paypolicy.currency.title": "3. Currency, pricing & surcharges",
+    "paypolicy.currency.p": "All prices, invoices and settlements are in Saudi Riyals (SAR). The amount displayed at checkout is the exact amount charged — no minimum order amount is applied and no extra payment gateway surcharges are added.",
+    "paypolicy.currency.vat": "A 15% Value Added Tax (VAT) is included and explicitly disclosed before checkout in line with ZATCA e-invoicing requirements. A compliant electronic invoice (Fatoorah) is issued for every successful payment.",
+    "paypolicy.fulfillment.title": "4. E-ticket & voucher delivery",
+    "paypolicy.fulfillment.p": "E-tickets and hotel/travel vouchers are issued immediately after payment confirmation, and in all cases within 24 hours. Payment is captured only in connection with the issuance of your e-ticket or voucher and is never captured after 30 days.",
+    "paypolicy.refund.title": "5. Refunds & cancellations",
+    "paypolicy.refund.p": "Refunds are processed exclusively through the payment gateway back to the original payment card used at checkout. Cash refunds or manual card refunds are not permitted. Refunds typically appear within 7–14 business days depending on your bank, in line with SAMA guidelines.",
+    "paypolicy.cta.refund": "Read the Cancellation & Refund Policy",
+    "paypolicy.records.title": "6. Payment records & chargebacks",
+    "paypolicy.records.p": "We retain complete payment, customer, authorization and e-ticket delivery records in Firestore for a minimum of 2 years in an immutable audit trail so that chargeback or copy requests are answered within 3 business days.",
+    "paypolicy.disputes.title": "7. Financial disputes & support",
+    "paypolicy.disputes.p": "For unauthorized charges or billing discrepancies, contact our support team at info@danahtravel.sa or +966 56 153 0997. We acknowledge payment inquiries within 7 business days and provide a decision on financial complaints within 10 calendar days in accordance with SAMA consumer protection rules.",
+    "refundpg.gateway.title": "Gateway refunds to the original card",
+    "refundpg.gateway.p": "Approved refunds are submitted exclusively through our active payment gateway (SNB ePay or Moyasar as the SNB-approved PSP) back to the original payment card used at checkout. Cash refunds and manual card refunds are not permitted. Refund requests and payment inquiries are acknowledged within 7 business days.",
+    "refundpg.entity.title": "Merchant entity & support SLA",
+    "refundpg.entity.name": "Danah Abdullah Al-Dera Trading Est. (مؤسسة دانه عبدالله الدرع للتجارة)",
+    "refundpg.entity.cr": "Commercial Register: 7053951054",
+    "refundpg.entity.address": "Al-Jouf – Dumat Al-Jandal, Saudi Arabia",
+    "refundpg.entity.support": "Customer support: info@danahtravel.sa · +966 56 153 0997",
+    "refundpg.entity.sla": "Inquiry response SLA: we respond to cancellation, refund and payment inquiries within 7 business days."
   },
   ar: {
     "logo_sub": "للسفر والسياحة",
@@ -1051,6 +2776,17 @@ const danahI18n = {
 	"hero.card3.countries": "دولة",
 	"hero.card3.experience": "خبرة",
 	"hero.card3.rating": "التقييم ★",
+	"hero.searchPlaceholder": "ابحث عن الباقات ...",
+	"hero.pointsPromoSub": "استبدل النقاط برحلات وترقيات ودخول الصالات.",
+	"hero.dashboardBtn": "لوحة التحكم",
+	"portfolio.exploreBtn": "استعرض جميع الباقات",
+	"testimonials.shareBtn": "شارك تجربتك",
+	"testimonials.formTitle": "اترك تقييماً",
+	"testimonials.nameLabel": "اسمك",
+	"testimonials.reviewLabel": "تقييمك",
+	"testimonials.submitReview": "إرسال التقييم",
+	"appPromo.title": "احصل على تطبيق دانة",
+	"appPromo.sub": "كن أول من يعرف عند إطلاق تطبيقنا للجوال.",
 	"scroll": "انزل",
 	"stats.clients": "عميل سعيد",
 	"stats.destinations": "وجهة",
@@ -1296,6 +3032,8 @@ const danahI18n = {
 	"reservation.notes": "طلبات أو ملاحظات خاصة",
 	"reservation.notes_placeholder": "أي متطلبات خاصة، احتياجات غذائية، شركات طيران مفضلة، تفضيلات فندقية…",
 	"reservation.submit": "إرسال طلب الحجز",
+	"reservation.form.passport_label": "نسخة من جواز السفر / الهوية",
+	"reservation.form.passport_note": "يرجى رفع نسخة واضحة للتحقق من الهوية.",
 	"contact.aria": "اتصل بدانة للسفر",
 	"contact.tag": "اتصل بنا",
 	"contact.title": "تواصل معنا",
@@ -1328,7 +3066,7 @@ const danahI18n = {
 	"contact.message": "الرسالة",
 	"contact.message_placeholder": "أخبرنا عن خطط سفرك أو اسألنا أي شيء…",
 	"contact.send": "إرسال الرسالة",
-	"footer.desc": "شريك سفرك الموثوق في وسط الرياض منذ 2016 — نصل المملكة العربية السعودية بالعالم من خلال خدمة استثنائية وقيمة لا تُضاهى.",
+	"footer.desc": "شريك سفرك الموثوق في المملكة العربية السعودية منذ 2016 — نصل المسافرين بالعالم من خلال خدمة استثنائية وقيمة لا تُضاهى.",
 	"footer.services": "الخدمات",
 	"footer.booking": "حجز رحلة",
 	"footer.visa": "خدمات التأشيرة",
@@ -1345,10 +3083,13 @@ const danahI18n = {
 	"footer.sta": "مرخصة من STA",
 	"footer.iata": "معتمدة من IATA",
 	"footer.ssl": "مؤمنة بـ SSL",
-	"footer.copy": "© 2026 دانة للسفر والسياحة. جميع الحقوق محفوظة. | رخصة STA #STA-RUH-2016-0442",
+	"footer.copy": "© 2026 مؤسسة دانه عبدالله الدرع للتجارة. جميع الحقوق محفوظة. | بسجل تجاري: 7053951054",
 	"footer.privacy": "سياسة الخصوصية",
 	"footer.terms": "شروط الخدمة",
 	"footer.cookies": "سياسة الكوكيز",
+	"footer.hq": "مؤسسة دانه عبدالله الدرع للتجارة — الجوف، دومة الجندل",
+	"footer.cr": "السجل التجاري: 7053951054",
+	"footer.cs": "خدمة العملاء: +966 56 153 0997 · info@danahtravel.sa",
 	"login.brandSub": "للسفر والسياحة",
 	"login.welcomeTitle": "مرحباً بعودتك",
 	"login.welcomeSub": "تسجيل الدخول لإدارة رحلاتك وعروضك الحصرية",
@@ -1662,7 +3403,1561 @@ const danahI18n = {
 	"packages.cta.title": "مستعد لحجز مغامرتك القادمة؟",
 	"packages.cta.desc": "استخدم الكود <strong>DANAH15</strong> قبل ٣١ أغسطس ٢٠٢٦ ووفر ١٥٪ على أي باقة دولية.",
 	"packages.cta.btn1": "احجز الآن ووفر ١٥٪",
-	"packages.cta.btn2": "تحدث مع خبير"
+	"packages.cta.btn2": "تحدث مع خبير",
+	"signup.brandSub": "للسفر والسياحة",
+    "signup.welcomeTitle": "إنشاء حساب جديد",
+    "signup.welcomeSub": "انضم إلينا لإدارة رحلاتك والحصول على عروض حصرية",
+    "signup.nameLabel": "الاسم الكامل",
+    "signup.namePlaceholder": "مثال: سارة الراشد",
+    "signup.emailLabel": "البريد الإلكتروني",
+    "signup.emailPlaceholder": "client@danahtravel.sa",
+    "signup.passwordLabel": "كلمة المرور",
+    "signup.passwordPlaceholder": "أنشئ كلمة مرور قوية",
+    "signup.confirmLabel": "تأكيد كلمة المرور",
+    "signup.confirmPlaceholder": "أعد كتابة كلمة المرور",
+    "signup.submitBtn": "إنشاء الحساب",
+    "signup.dividerText": "أو التسجيل عبر",
+    "signup.google": "جوجل",
+    "signup.apple": "أبل",
+    "signup.loginTextPrefix": "لديك حساب بالفعل؟",
+    "signup.loginLink": "سجل دخولك هنا",
+    "signup.secureNote": "تسجيل آمن • محمي بواسطة نظام تشفير مِلفات SSL",
+	"product.back": "العودة إلى الباقات",
+    "product.secure_session": "جلسة آمنة",
+    "product.highlights": "أبرز معالم الرحلة",
+    "product.inc_flight": "تشمل حجز طيران مميز",
+    "product.inc_hotel": "إقامة فندقية 5 نجوم",
+    "product.inc_transfer": "تنقلات كبار الشخصيات من المطار",
+    "product.inc_support": "دعم دانة على مدار الساعة",
+    "product.summary": "ملخص الحجز",
+    "product.base_fare": "السعر الأساسي",
+    "product.taxes": "الضرائب والرسوم (15% ضريبة)",
+    "product.included": "مشمول",
+    "product.total": "الإجمالي المستحق",
+    "product.guarantee": "تتم المعالجة بأمان عبر ميسر",
+    "product.btn_proceed": "المتابعة للدفع",
+	"calculator.aria": "مقدر ميزانية السفر",
+	"calculator.tag": "مقدر الميزانية",
+	"calculator.title": "خطط لمصاريف رحلتك",
+	"calculator.desc": "احصل على تقدير فوري لرحلتك القادمة. عدّل المعطيات لترى كيف تؤثر المدة وفئة السفر على ميزانيتك الإجمالية.",
+	"calculator.region_label": "المنطقة",
+	"calculator.region1": "الخليج والشرق الأوسط",
+	"calculator.region2": "أوروبا والمملكة المتحدة",
+	"calculator.region3": "آسيا والمحيط الهادئ",
+	"calculator.region4": "الأمريكتين",
+	"calculator.days_label": "المدة (بالأيام)",
+	"calculator.style_label": "نمط السفر",
+	"calculator.style1": "اقتصادي (3 نجوم، رحلات عادية)",
+	"calculator.style2": "مريح (4 نجوم، رحلات مباشرة)",
+	"calculator.style3": "فاخر (5 نجوم، درجة رجال الأعمال)",
+	"calculator.result_label": "التكلفة التقديرية الإجمالية",
+	"calculator.note": "*تشمل الرحلات، الإقامة، ومتوسط المصاريف اليومية.",
+	"flight": "الطيران:",
+	"total": "إجمالي الباقة",
+	"viewBtn": "عرض التفاصيل",
+	"empty": "لا توجد باقات متاحة لهذه المنطقة حالياً.",
+	"success": "تم التفعيل!",
+	"checkout.tag": "دفع آمن",
+	"checkout.title": "أكمل حجزك",
+	"checkout.confirmed": "مقعد مؤكد",
+	"checkout.departs": "المغادرة: ٠٩:٠٠ صباحاً (RUH)",
+	"checkout.arrives": "الوصول: ١١:٤٥ صباحاً (DXB)",
+	"checkout.summary": "ملخص الطلب",
+	"checkout.base_fare": "السعر الأساسي",
+	"checkout.taxes": "الضرائب والرسوم",
+	"checkout.total": "الإجمالي المستحق",
+	"checkout.btn_proceed": "المتابعة للدفع الآمن",
+	"checkout.secure_note": "تتم معالجة المدفوعات بأمان عبر ميسر",
+	"checkout.premium": "باقة مميزة شاملة كلياً",
+    "checkout.flight": "باقة سياحية: الرياض إلى سريلانكا",
+    "checkout.date": "15 أغسطس 2026 • حجز كبار الشخصيات",
+    "checkout.airline": "الخطوط السعودية (SV 782)",
+    "checkout.hotel": "منتجع فاخر 5 نجوم (10 ليالٍ)",
+    "checkout.dining": "وجبات فاخرة وشاملة كلياً",
+    "checkout.tourism": "جولات سياحية إرشادية ورحلات سفاري",
+    "checkout.baggage": "وزن أمتعة إضافي لكبار الشخصيات",
+    "checkout.disclaimer": "شركة دانة للسفر والسياحة غير مسؤولة عن أي فقدان للممتلكات الخاصة أو المقتنيات الثمينة، أو سوء التعامل مع الأمتعة أثناء السفر أو الإقامة في الفندق. يخضع هذا الحجز لسياسة الخصوصية الصارمة لدينا وشروط الخدمة العامة.",
+	"checkout.flow_title": "ماذا يحدث بعد الدفع؟",
+    "checkout.step1_title": "1. تفويض آمن",
+    "checkout.step1_desc": "يتم الاحتفاظ بأموالك بأمان بواسطة ميسر باستخدام تشفير 256-bit. نحن لا نرى أو نخزن تفاصيل بطاقتك الائتمانية أبداً.",
+    "checkout.step2_title": "2. التحقق من السجل",
+    "checkout.step2_desc": "يتحقق نظامنا الخلفي من حالة المعاملة. فقط عندما تؤكد بوابة الدفع استلام الأموال، تقوم قاعدة البيانات بإنشاء خط سير رحلتك.",
+    "checkout.step3_title": "3. تذكرة إلكترونية فورية",
+    "checkout.step3_desc": "يتم إرسال تذكرتك الإلكترونية المؤكدة والفاتورة فوراً إلى بريدك الإلكتروني، ويتم تخزينها بأمان في ملفك الشخصي لسهولة الوصول إليها.",
+	"dash.nav.travel": "السفر",
+    "dash.nav.identityFinance": "الهوية والمالية",
+    "dash.nav.account": "الحساب",
+    "dash.nav.overview": "نظرة عامة",
+    "dash.nav.bookings": "حجوزاتي",
+    "dash.nav.saved": "الباقات المحفوظة",
+    "dash.nav.vault": "خزنة الهوية",
+    "dash.nav.companions": "المرافقون",
+    "dash.nav.invoices": "سجل المدفوعات",
+    "dash.nav.rewards": "مكافآت دانة",
+    "dash.nav.support": "خدمة الكونسيرج",
+    "dash.nav.settings": "الإعدادات",
+    "dash.nav.logout": "تسجيل الخروج",
+    "dash.main.Itineraries": "الرحلات القادمة",
+    "dash.comp.title": "العائلة والمرافقون في السفر",
+    "dash.comp.add": "إضافة مسافر",
+    "dash.saved.emptyTitle": "لا توجد باقات محفوظة",
+	"dash.saved.emptyDesc": "أضف باقة إلى المفضلة من صفحة الباقات لحفظها هنا.",
+	"dash.saved.remove": "إزالة",
+	"dash.saved.compare": "قارن الآن",
+    "dash.inv.title": "سجل المعاملات",
+    "dash.inv.ref": "رقم المرجع",
+    "dash.inv.date": "التاريخ",
+    "dash.inv.amount": "المبلغ",
+    "dash.inv.status": "الحالة",
+    "dash.inv.receipt": "الإيصال",
+	"dash.bookings.searchPlaceholder": "ابحث عن وجهة، شركة طيران، أو حالة...",
+	"dash.bookings.filterAll": "جميع الحالات",
+	"dash.bookings.filterConfirmed": "مؤكد",
+	"dash.bookings.filterPending": "قيد المعالجة",
+	"dash.bookings.filterCancelled": "ملغي",
+	"dash.bookings.filterDateAll": "جميع التواريخ",
+	"dash.bookings.filterFuture": "القادمة",
+	"dash.bookings.filterPast": "الماضية",
+    "dash.sub.overview": "إليك ملخص سفرك ومسارات الرحلات القادمة.",
+    "dash.sub.bookings": "راجع سجل سفرك السابق والقادم.",
+    "dash.sub.saved": "الباقات والعروض التي فضلتها للرجوع إليها لاحقاً.",
+    "dash.sub.vault": "إدارة وثائق سفرك الحساسة بشكل آمن.",
+    "dash.sub.companions": "إدارة تفاصيل عائلتك والمرافقين في السفر.",
+    "dash.sub.invoices": "راجع سجل مدفوعاتك الآمن عبر ميسر وقم بتنزيل الإيصالات.",
+    "dash.sub.rewards": "استبدل نقاط دانة الخاصة بك بترقيات حصرية.",
+    "dash.sub.support": "تواصل مباشرة مع كونسيرج السفر المخصص لك.",
+    "dash.sub.settings": "إدارة ملفك الشخصي وتفضيلات الأمان الخاصة بك.",
+	"dash.vault.empty": "لا توجد مستندات محملة بعد.",
+	"dash.vault.verified": "تم التحقق",
+	"dash.vault.pending": "قيد الانتظار",
+	"dash.vault.rejected": "مرفوض",
+	"dash.rewards.balance": "رصيدك",
+	"dash.rewards.points": "نقاط دانة",
+	"dash.rewards.tierProgress": "تقدم المستوى",
+	"dash.rewards.pointsToNext": "تحتاج <strong id=\"points-to-next\">3,000</strong> نقطة إضافية للوصول إلى <strong id=\"next-tier-name\">بلاتينيوم</strong>.",
+	"dash.rewards.history": "سجل النقاط",
+	"dash.rewards.noHistory": "لا يوجد نشاط نقاط بعد.",
+	"dash.rewards.catalogue": "استبدل نقاطك",
+	"dash.rewards.item1Title": "خصم 10% على الرحلات",
+	"dash.rewards.item1Desc": "وفر في حجزك القادم",
+	"dash.rewards.item1Cost": "2,500 نقطة",
+	"dash.rewards.item2Title": "دخول صالة المطار",
+	"dash.rewards.item2Desc": "استرخِ قبل رحلتك",
+	"dash.rewards.item2Cost": "4,000 نقطة",
+	"dash.rewards.item3Title": "ترقية فندقية مجانية",
+	"dash.rewards.item3Desc": "ترقية إلى جناح",
+	"dash.rewards.item3Cost": "7,500 نقطة",
+	"dash.rewards.redeem": "استبدال",
+	"dash.support.agentName": "أحمد الشمراني",
+	"dash.support.agentRole": "كونسيرج السفر المخصص",
+	"dash.support.call": "اتصل الآن",
+	"dash.support.whatsapp": "واتساب",
+	"dash.support.email": "بريد إلكتروني",
+	"dash.support.ticketTitle": "تقديم تذكرة دعم",
+	"dash.support.subject": "الموضوع",
+	"dash.support.selectSubject": "اختر موضوعاً",
+	"dash.support.topicBooking": "مشكلة في الحجز",
+	"dash.support.topicVisa": "استفسار عن التأشيرة",
+	"dash.support.topicPayment": "الدفع / استرداد",
+	"dash.support.topicTechnical": "دعم فني",
+	"dash.support.topicOther": "أخرى",
+	"dash.support.priority": "الأولوية",
+	"dash.support.normal": "عادي",
+	"dash.support.urgent": "عاجل",
+	"dash.support.message": "الرسالة",
+	"dash.support.submit": "إرسال التذكرة",
+	"dash.settings.profile": "ملف الحساب",
+	"dash.settings.saveProfile": "حفظ التغييرات",
+	"dash.settings.password": "تغيير كلمة المرور",
+	"dash.settings.currentPassword": "كلمة المرور الحالية",
+	"dash.settings.newPassword": "كلمة المرور الجديدة",
+	"dash.settings.confirmNewPassword": "تأكيد كلمة المرور الجديدة",
+	"dash.settings.updatePassword": "تحديث كلمة المرور",
+	"dash.settings.notifications": "تفضيلات الإشعارات",
+	"dash.settings.emailNotif": "إشعارات البريد الإلكتروني",
+	"dash.settings.whatsappNotif": "تنبيهات واتساب",
+	"dash.settings.promoNotif": "العروض الترويجية",
+	"dash.settings.saveNotifications": "حفظ التفضيلات",
+	"dash.tier.explorer": "عضو مستكشف",
+	"dash.tier.gold": "عضو ذهبي",
+	"dash.tier.platinum": "عضو بلاتيني",
+	"dash.tier.elite": "عضو نخبة",
+	"dash.quick.bookFlight": "احجز رحلة",
+	"dash.quick.visa": "تقديم طلب تأشيرة",
+	"dash.quick.checkin": "تسجيل الوصول",
+	"dash.quick.deals": "تصفح العروض",
+	"inv.pdf.title": "فاتورة ضريبية",
+    "inv.pdf.agency": "وكالة سفر وسياحة",
+    "inv.pdf.location": "عمان، الأردن",
+    "inv.pdf.vat_no": "الرقم الضريبي:",
+    "inv.pdf.ref": "المرجع:",
+    "inv.pdf.date": "التاريخ:",
+    "inv.pdf.billed_to": "فاتورة إلى:",
+    "inv.pdf.desc": "الوصف",
+    "inv.pdf.amount": "المبلغ",
+    "inv.pdf.booking_conf": "تأكيد حجز السفر",
+    "inv.pdf.cart_id": "رقم السلة:",
+    "inv.pdf.gateway": "بوابة الدفع: ميسر",
+    "inv.pdf.subtotal": "المجموع الفرعي",
+    "inv.pdf.tax": "ضريبة القيمة المضافة (15%)",
+    "inv.pdf.total": "الإجمالي",
+    "inv.pdf.currency": "ر.س",
+    "inv.pdf.status_verified": "موثقة وآمنة",
+    "inv.pdf.footer": "هذا المستند تم إنشاؤه آلياً ولا يتطلب توقيعاً فعلياً.",
+    "inv.pdf.status_label": "حالة المعاملة:",
+	"credentials.tag": "ثقة وشفافية",
+	"credentials.title": "أوراق اعتمادنا الرسمية",
+	"credentials.sub": "نحن مرخصون بالكامل، ومعتمدون من اياتا، ومتوافقون مع جميع الهيئات التنظيمية. شاهد مستنداتنا الرسمية أدناه.",
+
+    /* ---- Visitor auth, checkout & payment status (2026-12) ---- */
+
+    "auth.err.required": "يرجى إدخال البريد الإلكتروني وكلمة المرور.",
+    "auth.err.requiredAll": "يرجى إكمال جميع الحقول المطلوبة.",
+    "auth.err.invalidEmail": "يرجى إدخال بريد إلكتروني صحيح.",
+    "auth.err.userDisabled": "تم تعطيل هذا الحساب. يرجى التواصل مع الدعم.",
+    "auth.err.userNotFound": "لا يوجد حساب دانة مرتبط بهذا البريد الإلكتروني.",
+    "auth.err.invalidCredentials": "البريد الإلكتروني أو كلمة المرور غير صحيحة. حاول مرة أخرى.",
+    "auth.err.tooMany": "عدد المحاولات كبير. يرجى الانتظار بضع دقائق ثم المحاولة مجدداً.",
+    "auth.err.network": "خطأ في الشبكة. تأكد من اتصالك بالإنترنت.",
+    "auth.err.emailInUse": "هذا البريد مسجل مسبقاً. يرجى تسجيل الدخول.",
+    "auth.err.weakPassword": "كلمة المرور ضعيفة. استخدم 6 أحرف على الأقل.",
+    "auth.err.operationNotAllowed": "تسجيل الدخول بالبريد الإلكتروني غير مفعّل حالياً. يرجى التواصل مع الدعم.",
+    "auth.err.unauthorizedDomain": "هذا النطاق غير مصرح له بتسجيل الدخول. يرجى التواصل مع الدعم.",
+    "auth.err.popupClosed": "تم إغلاق نافذة تسجيل الدخول قبل إكمال العملية.",
+    "auth.err.popupBlocked": "منع المتصفح نافذة تسجيل الدخول. اسمح بالنوافذ المنبثقة ثم حاول مرة أخرى.",
+    "auth.err.differentCredential": "هذا البريد مرتبط بطريقة دخول أخرى.",
+    "auth.err.invalidPhone": "يرجى إدخال رقم جوال صحيح.",
+    "auth.err.nameRequired": "يرجى إدخال الاسم الكامل.",
+    "auth.err.passwordMismatch": "كلمتا المرور غير متطابقتين.",
+    "auth.err.passwordShort": "يجب أن تكون كلمة المرور 6 أحرف على الأقل.",
+    "auth.err.generic": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
+    "auth.err.services": "خدمة الدخول غير متاحة حالياً. يرجى تحديث الصفحة والمحاولة مجدداً.",
+
+    "auth.msg.signingIn": "جارٍ تسجيل الدخول…",
+    "auth.msg.googleConnecting": "جارٍ الاتصال بجوجل…",
+    "auth.msg.creating": "جارٍ إنشاء حسابك…",
+    "auth.msg.sending": "جارٍ إرسال رابط الاستعادة…",
+
+    "signup.phoneLabel": "رقم الجوال",
+    "signup.phonePlaceholder": "+966 5X XXX XXXX",
+    "signup.langLabel": "اللغة المفضلة",
+    "signup.langEn": "الإنجليزية",
+    "signup.langAr": "العربية",
+
+    "reset.brandSub": "للسفر والسياحة",
+    "reset.title": "استعادة كلمة المرور",
+    "reset.sub": "أدخل البريد الإلكتروني المرتبط بحسابك في دانة وسنرسل لك رابطاً آمناً لاختيار كلمة مرور جديدة.",
+    "reset.emailLabel": "البريد الإلكتروني",
+    "reset.emailPlaceholder": "client@danahtravel.sa",
+    "reset.submitBtn": "إرسال رابط الاستعادة",
+    "reset.successTitle": "تحقق من بريدك",
+    "reset.successDesc": "أرسلنا رابط استعادة كلمة المرور إلى العنوان أدناه. تنتهي صلاحيته بعد ساعة — تحقق من مجلد الرسائل غير المرغوبة إذا لم يصل خلال دقائق.",
+    "reset.backToLogin": "العودة لتسجيل الدخول",
+    "reset.secureNote": "استعادة آمنة • محمية بتشفير SSL",
+
+    "checkout.page.tag": "دفع آمن",
+    "checkout.page.title": "أكمل حجزك",
+    "checkout.page.sub": "راجع باقتك وحدّد عدد المسافرين، ثم أكمل الدفع بأمان بالريال السعودي عبر بوابة SNB ePay (البنك الأهلي السعودي) على صفحة دفع مستضافة.",
+    "checkout.missing.title": "لم يتم اختيار باقة",
+    "checkout.missing.desc": "رابط الدفع هذا لا يحتوي على مرجع الباقة. يرجى اختيار باقة أولاً والمحاولة مرة أخرى.",
+    "checkout.missing.cta": "تصفح الباقات",
+    "checkout.packageDetails": "تفاصيل الباقة",
+    "checkout.loading": "جارٍ تحميل تفاصيل الباقة…",
+    "checkout.itemFallback": "باقة السفر المختارة",
+    "checkout.notFound": "هذه الباقة لم تعد متاحة. يرجى اختيار باقة أخرى.",
+    "checkout.unavailable": "لم نتمكن من تحميل تفاصيل الباقة في هذا المتصفح. يمكنك المتابعة — يتم احتساب المبلغ النهائي والتحقق منه على أنظمتنا قبل إنشاء الفاتورة.",
+    "checkout.backToPackages": "العودة إلى الباقات",
+    "checkout.summaryTitle": "ملخص الطلب",
+    "checkout.packageLabel": "الباقة",
+    "checkout.unitPrice": "السعر لكل مسافر",
+    "checkout.passengers": "المسافرون",
+    "checkout.pax.1": "مسافر واحد",
+    "checkout.pax.2": "مسافران",
+    "checkout.pax.3": "3 مسافرين",
+    "checkout.pax.4": "4 مسافرين",
+    "checkout.pax.5": "5 مسافرين",
+    "checkout.pax.6": "6 مسافرين",
+    "checkout.pax.7": "7 مسافرين",
+    "checkout.pax.8": "8 مسافرين",
+    "checkout.pax.9": "9 مسافرين",
+    "checkout.pax.10": "10 مسافرين",
+    "checkout.gateway.title": "طريقة الدفع",
+    "checkout.gateway.moyasar": "ميسر",
+    "checkout.gateway.moyasarDesc": "مدى · آبل باي · فيزا · ماستركارد",
+    "checkout.gateway.ngenius": "نيجينيوس العربية",
+    "checkout.gateway.ngeniusDesc": "نيتورك إنترناشونال · فيزا · ماستركارد",
+    "checkout.gateway.note": "بوابة واحدة نشطة فقط (SNB ePay / ميسر بصفتها مزود خدمة معتمداً)، متوافقة مع PCI-DSS SAQ-A. تدفع على صفحة البوابة المستضافة ولا ترى دانة بيانات بطاقتك أبداً.",
+    "checkout.estimatedTotal": "الإجمالي التقديري",
+    "checkout.amountNote": "يُعاد احتساب المبلغ النهائي والتحقق منه على أنظمتنا بالريال السعودي قبل أن تنشئ البوابة الفاتورة. لا يوجد حد أدنى لطلبات مدى ولا تُضاف أي رسوم إضافية على بوابة الدفع.",
+    "checkout.payBtn": "المتابعة إلى الدفع الآمن",
+    "checkout.processing": "جارٍ فتح صفحة الدفع الآمنة…",
+    "checkout.secureByMoyasar": "تتم معالجة المدفوعات بأمان عبر SNB ePay (البنك الأهلي السعودي) من خلال صفحة الدفع المستضافة",
+    "checkout.currency": "ر.س",
+    "checkout.bullet.price": "يتم التحقق من المبلغ على الخادم وفق كتالوج Firestore الخاص بنا",
+    "checkout.bullet.gateway": "بوابة واحدة نشطة: SNB ePay (البنك الأهلي السعودي) عبر الدفع المستضاف مع مدى وفيزا وماستركارد",
+    "checkout.bullet.receipt": "تُرسل الفاتورة وتأكيد الحجز إلى بريدك الإلكتروني المسجل",
+    "checkout.bullet.support": "دعم كونسيرج دانة على مدار الساعة",
+    "checkout.trust.title": "ماذا يحدث بعد الدفع؟",
+    "checkout.trust.gateway.title": "1. دفع مستضاف",
+    "checkout.trust.gateway.desc": "تُكمل الدفع على صفحة SNB ePay المستضافة مع مصادقة 3-D Secure 2. دانة لا ترى ولا تحفظ بيانات بطاقتك (PCI DSS SAQ-A).",
+    "checkout.trust.verify.title": "2. التحقق من السجل",
+    "checkout.trust.verify.desc": "يؤكد نظامنا الخلفي المعاملة مباشرة مع البوابة قبل اعتبار أي حجز مدفوعاً.",
+    "checkout.trust.ticket.title": "3. التأكيد",
+    "checkout.trust.ticket.desc": "تظهر فاتورتك وتأكيد حجزك في حسابك وتصل عبر البريد الإلكتروني.",
+    "checkout.err.gateway": "تعذر تهيئة بوابة الدفع. يرجى المحاولة مرة أخرى.",
+    "checkout.err.noUrl": "لم تُرجع البوابة رابط دفع. يرجى المحاولة مرة أخرى.",
+    "checkout.err.network": "خطأ في الشبكة. تحقق من اتصالك وحاول مرة أخرى.",
+    "checkout.err.generic": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
+
+    "status.page.tag": "حالة الدفع",
+    "status.page.title": "تحديث حالة دفعتك",
+    "status.checking": "جارٍ التحقق من دفعتك…",
+    "status.refLabel": "مرجع الدفع",
+    "status.amountLabel": "المبلغ",
+    "status.dateLabel": "التاريخ",
+    "status.statusLabel": "حالة البوابة",
+    "status.paid.title": "تم استلام الدفع",
+    "status.paid.desc": "تم تحصيل دفعتك بنجاح. فاتورتك وتأكيد حجزك في طريقهما إلى بريدك الإلكتروني.",
+    "status.pending.title": "بانتظار التحقق",
+    "status.pending.desc": "لدينا مرجع دفعتك وننتظر تأكيد البوابة. يستغرق ذلك عادةً دقائق قليلة — لا حاجة للدفع مرة أخرى.",
+    "status.cancelled.title": "تم إلغاء الدفع",
+    "status.cancelled.desc": "لم يتم خصم أي مبلغ. يمكنك العودة إلى الدفع متى أردت إكمال الحجز.",
+    "status.failed.title": "فشل الدفع",
+    "status.failed.desc": "لم تُكمل البوابة هذه الدفعة. لم يتم إنشاء أي حجز — يمكنك المحاولة مجدداً بنفس البطاقة أو ببطاقة أخرى.",
+    "status.unknown.title": "لا يوجد ما نعرضه بعد",
+    "status.unknown.desc": "لم نجد مرجع دفع في هذا الرابط. إذا أكملت عملية دفع، تحقق من حجوزاتي أو تواصل مع فريقنا مع إيصالك.",
+    "status.notSignedIn": "سجّل الدخول لعرض تفاصيل الإيصال الكاملة لهذه الدفعة.",
+    "status.signIn": "تسجيل الدخول",
+    "status.loadError": "لم نتمكن من قراءة سجل دفعتك الآن. ما زالت حالة البوابة معروضة أدناه.",
+    "status.btn.bookings": "حجوزاتي",
+    "status.btn.explore": "استكشف الباقات",
+    "status.btn.support": "تواصل مع الدعم",
+    "status.btn.retry": "المحاولة مجدداً",
+    "status.btn.packages": "تصفح الباقات",
+    "status.btn.home": "العودة للرئيسية",
+    "status.secureNote": "تتم معالجة المدفوعات عبر SNB ePay (البنك الأهلي السعودي). دانة لا تحفظ بيانات بطاقتك أبداً.",
+
+    "mybookings.redirect": "نأخذك إلى حجوزاتك…",
+    "mybookings.link": "افتح حجوزاتي",
+
+    /* ---- بوابة المسافر: الحجوزات، الخزنة، المكافآت، الملف، البحث (2026-12) ---- */
+    "portal.tag": "بوابة المسافر",
+    "portal.nav.bookings": "الحجوزات",
+    "portal.nav.vault": "المستندات",
+    "portal.nav.rewards": "المكافآت",
+    "portal.nav.profile": "الملف الشخصي",
+
+    "mybookings.title": "حجوزاتي",
+    "mybookings.sub": "كل رحلاتك مع دانة في مكان واحد.",
+    "mybookings.newBooking": "حجز جديد",
+    "mybookings.tab.upcoming": "القادمة",
+    "mybookings.tab.completed": "المكتملة",
+    "mybookings.tab.cancelled": "الملغاة",
+    "mybookings.loading": "جارٍ تحميل حجوزاتك…",
+    "mybookings.empty.title": "لا يوجد شيء هنا بعد",
+    "mybookings.empty.desc": "عند وصول أي حجز إلى هذا التبويب سيظهر هنا.",
+    "mybookings.browse": "تصفح الباقات",
+    "mybookings.bookingRef": "رقم الحجز",
+    "mybookings.trip": "الرحلة",
+    "mybookings.status.confirmed": "مؤكد",
+    "mybookings.status.cancelled": "ملغى",
+    "mybookings.status.completed": "مكتمل",
+    "mybookings.item.trip": "رحلة دانة",
+    "mybookings.item.payment": "دفعة الحجز",
+    "mybookings.item.request": "طلب حجز",
+    "mybookings.pay.captured": "مدفوع",
+    "mybookings.pay.paid": "مدفوع",
+    "mybookings.pay.sale": "مدفوع",
+    "mybookings.pay.pending": "بانتظار الدفع",
+    "mybookings.pay.authorized": "مصرح",
+    "mybookings.pay.initiated": "بانتظار الدفع",
+    "mybookings.pay.failed": "فشل الدفع",
+    "mybookings.pay.cancelled": "تم إلغاء الدفع",
+    "mybookings.pay.canceled": "تم إلغاء الدفع",
+    "mybookings.pay.none": "لا توجد دفعة",
+    "mybookings.cancelBtn": "طلب إلغاء",
+    "mybookings.cancel.title": "طلب إلغاء الحجز",
+    "mybookings.cancel.desc": "أرسل طلب إلغاء إلى فريقنا. لا يتم الإلغاء تلقائياً — سيؤكد لك المستشار شروط التذكرة وأي استرداد.",
+    "mybookings.cancel.reasonLabel": "السبب (اختياري)",
+    "mybookings.cancel.reasonPlaceholder": "أخبرنا بسبب الإلغاء…",
+    "mybookings.cancel.keep": "الإبقاء على الحجز",
+    "mybookings.cancel.submit": "إرسال الطلب",
+    "mybookings.cancel.noReason": "تم طلب الإلغاء من بوابة المسافر.",
+    "mybookings.cancel.success": "تم إرسال طلب الإلغاء. سيتواصل معك أحد مستشارينا قريباً.",
+    "mybookings.cancel.error": "تعذر إرسال الطلب. يرجى التواصل مع الدعم مباشرة.",
+    "mybookings.err.load": "تعذر تحميل حجوزاتك. حاول بعد لحظات.",
+    "mybookings.err.services": "الحجوزات غير متاحة مؤقتاً. يرجى تحديث الصفحة.",
+
+    "vault.title": "خزنة المستندات",
+    "vault.sub": "احفظ جواز سفرك وهوبتك أو هويتك والمستندات التأشيرية لمعالجة أسرع للتأشيرة.",
+    "vault.uploadTitle": "رفع مستند",
+    "vault.typeLabel": "نوع المستند",
+    "vault.typeChoose": "اختر نوع المستند…",
+    "vault.typePassport": "جواز السفر",
+    "vault.typeNationalId": "الهوية الوطنية / الإقامة",
+    "vault.typeVisa": "مستند تأشيرة",
+    "vault.typeOther": "مستند",
+    "vault.nameLabel": "اسم المسافر",
+    "vault.namePlaceholder": "كما هو مكتوب في المستند",
+    "vault.numberLabel": "رقم المستند",
+    "vault.numberPlaceholder": "مثال: A12345678",
+    "vault.nationalityLabel": "الجنسية",
+    "vault.nationalityPlaceholder": "مثال: سعودي",
+    "vault.expiryLabel": "تاريخ الانتهاء",
+    "vault.expiryHint": "ننبهك قبل هذا التاريخ حتى لا يؤخر تجديد المستند أي رحلة.",
+    "vault.fileLabel": "الملف",
+    "vault.fileHint": "PDF أو JPG أو PNG · حتى ١٠ ميجابايت · مخزن مشفراً",
+    "vault.submit": "رفع آمن",
+    "vault.privacy": "لا يفتح هذه الملفات إلا أنت وفريق التحقق في دانة.",
+    "vault.listTitle": "مستنداتك",
+    "vault.refresh": "تحديث",
+    "vault.loading": "جارٍ تحميل مستنداتك…",
+    "vault.open": "فتح",
+    "vault.empty.title": "لا توجد مستندات محفوظة",
+    "vault.empty.desc": "ارفع جواز سفرك أو إقامتك لتسريع معالجة التأشيرة.",
+    "vault.status.approved": "معتمد",
+    "vault.status.pending": "بانتظار المراجعة",
+    "vault.status.rejected": "مرفوض",
+    "vault.expiry.none": "لا يوجد تاريخ انتهاء",
+    "vault.expiry.expired": "منتهي الصلاحية",
+    "vault.expiry.today": "ينتهي اليوم",
+    "vault.expiry.remaining": "متبقٍ",
+    "vault.daysShort": "يوم",
+    "vault.alert.expired": "لديك مستندات منتهية الصلاحية. يرجى رفع نسخة مجددة.",
+    "vault.alert.expiring": "بعض المستندات تنتهي خلال ٣٠ يوماً. جددها قبل رحلتك القادمة.",
+    "vault.success": "تم رفع المستند. سيراجعه فريق التأشيرات قريباً.",
+    "vault.err.load": "تعذر تحميل مستنداتك حالياً. حاول بعد قليل.",
+    "vault.err.services": "الخزنة غير متاحة مؤقتاً. يرجى تحديث الصفحة.",
+    "vault.err.required": "يرجى إكمال جميع الحقول واختيار ملف.",
+    "vault.err.size": "الملف أكبر من ١٠ ميجابايت. اختر نسخة أصغر.",
+    "vault.err.type": "نقبل ملفات PDF أو JPG أو PNG فقط.",
+    "vault.err.denied": "لا يملك حسابك صلاحية حفظ هذا المستند حالياً. يرجى التواصل مع الدعم.",
+    "vault.err.upload": "لم يكتمل الرفع. تحقق من اتصالك وحاول مرة أخرى.",
+
+    "loyalty.title": "مكافآت دانة",
+    "loyalty.sub": "اجمع النقاط مع كل حجز وحوّلها إلى مزايا سفر حقيقية.",
+    "loyalty.balanceLabel": "رصيدك",
+    "loyalty.points": "نقاط دانة",
+    "loyalty.tierProgress": "تقدم المستوى",
+    "loyalty.stat.earned": "المكتسبة",
+    "loyalty.stat.redeemed": "المستبدلة",
+    "loyalty.stat.tx": "النشاط",
+    "loyalty.catalogue": "استبدل نقاطك",
+    "loyalty.v1.title": "خصم ١٠٪ على الرحلات",
+    "loyalty.v1.desc": "وفّر في حجزك القادم",
+    "loyalty.v1.cost": "٢٥٠٠ نقطة",
+    "loyalty.v2.title": "دخول صالة المطار",
+    "loyalty.v2.desc": "استرخِ قبل رحلتك",
+    "loyalty.v2.cost": "٤٠٠٠ نقطة",
+    "loyalty.v3.title": "ترقية فندقية مجانية",
+    "loyalty.v3.desc": "ترقية إلى جناح",
+    "loyalty.v3.cost": "٧٥٠٠ نقطة",
+    "loyalty.redeem": "استبدال",
+    "loyalty.history": "حركة النقاط",
+    "loyalty.refresh": "تحديث",
+    "loyalty.loading": "جارٍ تحميل نشاطك…",
+    "loyalty.tier.explorer": "مستكشف",
+    "loyalty.tier.gold": "ذهبي",
+    "loyalty.tier.platinum": "بلاتيني",
+    "loyalty.tier.max": "أعلى مستوى",
+    "loyalty.needMore": "تحتاج",
+    "loyalty.toReach": "للوصول إلى",
+    "loyalty.maxTier": "وصلت إلى أعلى مستوى لدينا. شكراً لسفرك مع دانة.",
+    "loyalty.insufficient": "لا توجد نقاط كافية بعد",
+    "loyalty.noHistory": "لا توجد حركة نقاط بعد. أول حجز يبدأ سجلك.",
+    "loyalty.tx.redeem": "استبدال قسيمة",
+    "loyalty.tx.earn": "نقاط مكتسبة",
+    "loyalty.tx.requested": "بانتظار الإصدار",
+    "loyalty.confirm": "استبدال هذه القسيمة مقابل {points} نقطة؟ سيصدرها فريقنا ويخصم النقاط من رصيدك.",
+    "loyalty.success": "تم طلب الاستبدال. سيصدر فريقنا القسيمة ويحدّث رصيدك قريباً.",
+    "loyalty.err.load": "تعذر تحميل حركة نقاطك. حاول بعد قليل.",
+    "loyalty.err.redeem": "تعذر تسجيل الاستبدال. يرجى التواصل مع الدعم.",
+    "loyalty.err.services": "المكافآت غير متاحة مؤقتاً. يرجى تحديث الصفحة.",
+
+    "profile.title": "الملف الشخصي والإعدادات",
+    "profile.sub": "حافظ على تحديث بياناتك حتى تكتمل كل حجوزاتك بسلاسة.",
+    "profile.detailsTitle": "بيانات المسافر",
+    "profile.fullName": "الاسم الكامل",
+    "profile.email": "البريد الإلكتروني",
+    "profile.emailLocked": "لا يمكن تغيير بريد تسجيل الدخول من هنا.",
+    "profile.phone": "رقم الجوال",
+    "profile.phonePlaceholder": "+966 5X XXX XXXX",
+    "profile.passport": "جواز السفر / الهوية الوطنية",
+    "profile.passportPlaceholder": "رقم المستند",
+    "profile.language": "اللغة المفضلة",
+    "profile.languageHint": "نستخدمها في الفواتير والتأكيدات وردود الدعم.",
+    "profile.save": "حفظ التغييرات",
+    "profile.saved": "تم تحديث ملفك الشخصي.",
+    "profile.err.save": "تعذر حفظ تغييراتك. حاول مرة أخرى.",
+    "profile.err.denied": "هذا التغيير غير مسموح لحسابك. يرجى التواصل مع الدعم.",
+    "profile.err.services": "الإعدادات غير متاحة مؤقتاً. يرجى تحديث الصفحة.",
+    "profile.securityTitle": "أمان الحساب",
+    "profile.securityDesc": "سنرسل لك رابطاً آمناً لاختيار كلمة مرور جديدة. كلمة مرورك الحالية لا تظهر لنا أبداً.",
+    "profile.resetPassword": "إرسال رابط استعادة كلمة المرور",
+    "profile.resetSent": "تم إرسال رابط الاستعادة. تحقق من بريدك — تنتهي صلاحيته بعد ساعة.",
+    "profile.resetError": "تعذر إرسال رابط الاستعادة. حاول لاحقاً.",
+    "profile.companionsTitle": "المرافقون",
+    "profile.companionAdd": "إضافة",
+    "profile.companionsDesc": "احفظ بيانات أفراد عائلتك مرة واحدة واستخدمها في كل حجز.",
+    "profile.companionName": "الاسم الكامل",
+    "profile.companionRelation": "صلة القرابة",
+    "profile.companionDob": "تاريخ الميلاد",
+    "profile.companionPassport": "رقم الجواز / الهوية",
+    "profile.companionSave": "حفظ",
+    "profile.cancel": "إلغاء",
+    "profile.companionsLoading": "جارٍ تحميل المرافقين…",
+    "profile.companionsEmpty": "لا يوجد مرافقون محفوظون بعد.",
+    "profile.companionSaved": "تم حفظ المرافق.",
+    "profile.companionRemoved": "تم إزالة المرافق.",
+    "profile.companionConfirmRemove": "إزالة هذا المرافق؟",
+    "profile.err.companions": "تعذر تحميل المرافقين حالياً.",
+    "profile.err.companionSave": "تعذر حفظ هذا المرافق. حاول مرة أخرى.",
+    "profile.err.companionDelete": "تعذر إزالة هذا المرافق.",
+    "profile.relation.spouse": "الزوج / الزوجة",
+    "profile.relation.child": "ابن / ابنة",
+    "profile.relation.parent": "والد / والدة",
+    "profile.relation.sibling": "أخ / أخت",
+    "profile.relation.friend": "صديق",
+    "profile.relation.other": "أخرى",
+
+    "lookup.tag": "خدمة ذاتية",
+    "lookup.title": "إدارة حجزي",
+    "lookup.sub": "بدون حساب. أدخل رقم الحجز مع البريد الإلكتروني أو رقم الجوال المستخدم في الحجز.",
+    "lookup.refLabel": "رقم الحجز / PNR",
+    "lookup.refPlaceholder": "مثال: ORD-1712345678901-AbCdE",
+    "lookup.refHint": "يظهر في رسالة التأكيد والفاتورة.",
+    "lookup.contactLabel": "البريد الإلكتروني أو رقم الجوال",
+    "lookup.contactPlaceholder": "you@example.com أو +966 5X XXX XXXX",
+    "lookup.submit": "ابحث عن حجزي",
+    "lookup.searching": "جارٍ البحث…",
+    "lookup.privacy": "لأمانك، لا نعرض الحجز إلا إذا تطابق رقم الحجز وبيانات التواصل.",
+    "lookup.resultRef": "رقم الحجز",
+    "lookup.field.traveler": "المسافر",
+    "lookup.field.route": "المسار / الوجهة",
+    "lookup.field.date": "تاريخ السفر",
+    "lookup.field.amount": "المبلغ",
+    "lookup.openPortal": "فتح في بوابة المسافر",
+    "lookup.notProvided": "مسجل لدينا",
+    "lookup.status.confirmed": "مؤكد",
+    "lookup.status.cancelled": "ملغى",
+    "lookup.status.completed": "مكتمل",
+    "lookup.status.pending": "قيد المعالجة",
+    "lookup.err.ref": "يرجى إدخال رقم الحجز من رسالة التأكيد.",
+    "lookup.err.contact": "يرجى إدخال البريد الإلكتروني أو رقم الجوال المستخدم في الحجز.",
+    "lookup.err.tooMany": "محاولات كثيرة. يرجى الانتظار بضع دقائق ثم المحاولة.",
+    "lookup.err.notFound": "لا يوجد حجز مطابق لهذا الرقم وبيانات التواصل. تحقق وحاول مرة أخرى.",
+    "lookup.err.network": "تعذر الوصول إلى خدمة الحجوزات. تحقق من اتصالك وحاول مجدداً.",
+
+    /* ---- قطاعات السفر: الطيران، الفنادق، الباقات، العمرة، التذكرة (2026-12) ---- */
+    "flights.tag": "أسعار لحظية",
+    "flights.title": "ابحث عن رحلتك",
+    "flights.sub": "توفر حقيقي من مئات شركات الطيران. أدخل مسارك وتواريخك — نبحث في نظام الحجز مباشرة.",
+    "flights.origin": "من (رمز المطار)",
+    "flights.originPlaceholder": "RUH",
+    "flights.destination": "إلى (رمز المطار)",
+    "flights.destinationPlaceholder": "DXB",
+    "flights.depart": "المغادرة",
+    "flights.return": "العودة (اختياري)",
+    "flights.cabin": "درجة السفر",
+    "flights.cabin.economy": "اقتصادية",
+    "flights.cabin.premium": "اقتصادية ممتازة",
+    "flights.cabin.business": "رجال الأعمال",
+    "flights.cabin.first": "الدرجة الأولى",
+    "flights.passengers": "المسافرون",
+    "flights.search": "ابحث عن رحلات",
+    "flights.searching": "جارٍ البحث…",
+    "flights.results": "الرحلات المتاحة",
+    "flights.found": "خيار متاح",
+    "flights.disclaimer": "الأسعار تُسعّر لحظياً من نظام حجز شركة الطيران وقد تتغير حتى إصدار التذكرة. تؤكد دانة السعر النهائي معك قبل أي دفع.",
+    "flights.empty.title": "لا توجد أسعار متاحة",
+    "flights.empty.desc": "جرّب تواريخ أخرى أو مطاراً قريباً. يمكن لمستشارينا أيضاً توفير أسعار غير معروضة إلكترونياً.",
+    "flights.unit.d": "ي",
+    "flights.unit.h": "س",
+    "flights.unit.m": "د",
+    "flights.nonstop": "مباشرة",
+    "flights.stop": "توقف",
+    "flights.stops": "توقفات",
+    "flights.outbound": "الذهاب",
+    "flights.inbound": "العودة",
+    "flights.totalPrice": "إجمالي السعر",
+    "flights.perPax": "لكل المسافرين",
+    "flights.bookBtn": "احجز الرحلة",
+    "flights.err.iata": "أدخل المطارين برمز مكوّن من ثلاثة أحرف (مثل RUH، DXB).",
+    "flights.err.sameCity": "يجب أن يكون مطار المغادرة مختلفاً عن الوصول.",
+    "flights.err.date": "يرجى اختيار تاريخ المغادرة.",
+    "flights.err.returnBefore": "لا يمكن أن يكون تاريخ العودة قبل تاريخ المغادرة.",
+    "flights.err.api": "تعذر إكمال البحث في خدمة الأسعار: ",
+    "flights.err.apiGeneric": "لم تستجب خدمة الأسعار كما هو متوقع. حاول مرة أخرى.",
+    "flights.err.network": "تعذر الوصول إلى خدمة الأسعار. تحقق من اتصالك وحاول مجدداً.",
+    "flights.err.generic": "حدث خطأ أثناء البحث. حاول مرة أخرى.",
+    "flights.modal.title": "طلب هذه الرحلة",
+    "flights.modal.name": "الاسم الكامل",
+    "flights.modal.phone": "رقم الجوال",
+    "flights.modal.email": "البريد الإلكتروني",
+    "flights.modal.notes": "ملاحظات (اختياري)",
+    "flights.modal.notesPlaceholder": "تفضيل المقعد، الأمتعة، مساعدة خاصة…",
+    "flights.modal.submit": "إرسال الطلب",
+    "flights.modal.success": "تم استلام طلبك. سيتواصل معك أحد مستشاري دانة لتأكيد السعر وإصدار التذكرة.",
+    "flights.modal.denied": "لا يمكن لحسابك إرسال هذا الطلب. يرجى التواصل مع الدعم.",
+    "flights.modal.error": "تعذر إرسال الطلب. حاول مرة أخرى أو اتصل بمكتبنا.",
+
+    "hotels.tag": "الإقامة تهمنا",
+    "hotels.title": "الفنادق والإقامات",
+    "hotels.sub": "فنادق مختارة في مكة والمدينة والرياض وجدة وغيرها — من إقامة عملية في المدينة إلى أجنحة خمس نجوم.",
+    "hotels.filter.city": "المدينة",
+    "hotels.filter.allCities": "جميع المدن",
+    "hotels.filter.stars": "أدنى تصنيف",
+    "hotels.filter.anyStars": "أي تصنيف",
+    "hotels.filter.budget": "أقصى سعر لليلة",
+    "hotels.filter.anyPrice": "أي ميزانية",
+    "hotels.filter.reset": "إعادة تعيين",
+    "hotels.results": "الإقامات المتاحة",
+    "hotels.found": "إقامة متاحة",
+    "hotels.loading": "جارٍ تحميل دليل الفنادق…",
+    "hotels.empty.title": "لا توجد إقامات مطابقة",
+    "hotels.empty.desc": "وسّع ميزانيتك أو اختر مدينة أخرى — أو دع فريقنا يبحث لك عن فندق مناسب.",
+    "hotels.unnamed": "فندق",
+    "hotels.instant": "حجز فوري",
+    "hotels.request": "حسب الطلب",
+    "hotels.bookNow": "احجز الآن",
+    "hotels.enquire": "اطلب الإقامة",
+    "hotels.cityUnknown": "المملكة العربية السعودية",
+    "hotels.perNight": "لليلة",
+    "hotels.unrated": "بدون تصنيف",
+    "hotels.err.services": "دليل الفنادق غير متاح مؤقتاً. يرجى تحديث الصفحة.",
+    "hotels.err.denied": "تعذر قراءة دليل الفنادق. يرجى التواصل مع مكتبنا.",
+    "hotels.err.load": "تعذر تحميل دليل الفنادق. حاول بعد قليل.",
+
+    "pkgd.loading": "جارٍ تحميل تفاصيل الباقة…",
+    "pkgd.missing.title": "الباقة غير موجودة",
+    "pkgd.missing.desc": "قد تكون هذه الباقة أُزيلت أو أن الرابط غير مكتمل.",
+    "pkgd.itinerary": "البرنامج اليومي",
+    "pkgd.inclusions": "ما تشمله الباقة",
+    "pkgd.exclusions": "غير مشمول",
+    "pkgd.calculator": "حاسبة السعر",
+    "pkgd.unitPrice": "السعر لكل مسافر",
+    "pkgd.subtotal": "المجموع الفرعي",
+    "pkgd.taxNote": "تُحتسب الضريبة عند الدفع",
+    "pkgd.proceed": "المتابعة إلى الدفع",
+    "pkgd.days": "أيام",
+    "pkgd.day": "يوم",
+    "pkgd.rated": "مُقيّم",
+    "pkgd.noItinerary": "يتوفر برنامج يومي مفصّل من فريقنا عند الطلب.",
+    "pkgd.noInclusions": "يؤكد فريقنا تفاصيل ما تشمله الباقة.",
+    "pkgd.noExclusions": "أي بند غير مذكور ضمن المشمول.",
+    "pkgd.noSummary": "باقة سفر مختارة من دانة.",
+    "pkgd.error.title": "تعذر تحميل هذه الباقة",
+    "pkgd.error.desc": "يرجى تحديث الصفحة أو التواصل مع مكتبنا.",
+
+    "umrah.tag": "مكة المكرمة والمدينة المنورة",
+    "umrah.title": "رحلات العمرة والزيارة",
+    "umrah.sub": "مجموعات بمواعيد محددة مع ترتيب تصاريح نسك، وفنادق قريبة من الحرم، ونقل خاص بين مكة والمدينة.",
+    "umrah.trust.nusuk": "تصاريح نسك مرتبة",
+    "umrah.trust.hotels": "فنادق قريبة من الحرم",
+    "umrah.trust.transport": "نقل مكة ⇄ المدينة",
+    "umrah.trust.guide": "مرشد للمجموعة والزيارة",
+    "umrah.groups.title": "أقرب مواعيد المجموعات",
+    "umrah.packages.title": "باقات العمرة",
+    "umrah.loading": "جارٍ تحميل باقات العمرة…",
+    "umrah.empty.title": "لا توجد باقات منشورة حالياً",
+    "umrah.empty.desc": "ينظم مكتب العمرة لدينا مجموعات خاصة طوال العام. أرسل لنا تواريخك وعدد المعتمرين.",
+    "umrah.empty.cta": "اطلب مجموعة",
+    "umrah.talkToDesk": "تواصل مع مكتب العمرة",
+    "umrah.packageFallback": "باقة عمرة",
+    "umrah.packageSummary": "رحلة عمرة مع فنادق ونقل.",
+    "umrah.badge.nusuk": "تصاريح نسك",
+    "umrah.badge.transport": "نقل",
+    "umrah.badge.permits": "تصاريح نسك",
+    "umrah.startingFrom": "يبدأ من",
+    "umrah.bookNow": "احجز الآن",
+    "umrah.enquire": "استفسر",
+    "umrah.groupFallback": "مجموعة عمرة",
+    "umrah.pilgrims": "معتمر",
+    "umrah.joinGroup": "اطلب مقعداً",
+    "umrah.found": "باقة",
+    "umrah.departures": "مواعيد",
+    "umrah.err.services": "الباقات غير متاحة مؤقتاً. يرجى تحديث الصفحة.",
+    "umrah.err.load": "تعذر تحميل باقات العمرة. حاول بعد قليل.",
+
+    "eticket.loading": "جارٍ تجهيز تذكرتك الإلكترونية…",
+    "eticket.missing.title": "الحجز غير موجود",
+    "eticket.missing.desc": "لم نتمكن من مطابقة هذا المرجع بحجز في حسابك. تحقق من الرابط أو افتح الحجز من لوحة التحكم.",
+    "eticket.print": "طباعة / حفظ PDF",
+    "eticket.docType": "تذكرة إلكترونية وقسيمة برنامج الرحلة",
+    "eticket.trip": "تفاصيل الرحلة",
+    "eticket.route": "المسار",
+    "eticket.airline": "شركة الطيران",
+    "eticket.flightNo": "رقم الرحلة",
+    "eticket.cabin": "درجة السفر",
+    "eticket.date": "تاريخ المغادرة",
+    "eticket.destination": "الوجهة",
+    "eticket.manifest": "كشف المسافرين",
+    "eticket.passenger": "المسافر",
+    "eticket.type": "النوع",
+    "eticket.document": "المستند",
+    "eticket.payment": "الدفع",
+    "eticket.issued": "تاريخ الإصدار",
+    "eticket.legal": "قدّم هذه القسيمة وجواز سفر ساري عند تسجيل الوصول. تخضع الأسعار لشروط النقل لدى شركة الطيران.",
+    "eticket.status.confirmed": "مؤكد",
+    "eticket.status.pending": "قيد الانتظار",
+    "eticket.status.cancelled": "ملغى",
+    "eticket.status.unknown": "مسجل لدينا",
+
+    /* ---- نصوص مستخدمة في الصفحات، أظهرها تدقيق الترجمة الشامل (2026-12) ---- */
+    "hero.pointsPromoMain": "اكسب نقاط دانة مع كل حجز.",
+    "downloadApp.bannerTitle": "حمّل تطبيق دانة",
+    "downloadApp.bannerSub": "كن أول من يعرف عند إطلاق تطبيقنا للجوال.",
+    "downloadApp.bannerButton": "أبلغني",
+    "contact.openStatus": "حالة المكتب",
+    "contact.followUs": "تابعنا",
+    "reservation.hero.tag": "أمّن رحلتك",
+    "reservation.hero.title": "اطلب حجزاً",
+    "reservation.hero.desc": "اختر وجهتك داخل المملكة، واستعرض غرف الفنادق المتاحة، وسيتواصل معك مستشار دانة لإتمام الحجز.",
+    "dash.support.chatTitle": "الدردشة المباشرة",
+    "dash.support.chatDesc": "تحدّث معنا مباشرة خلال ساعات العمل.",
+    "dash.support.startChat": "ابدأ الدردشة",
+    "packages.dynamic.tag": "الوجهات",
+    "packages.dynamic.title": "استكشف باقات مختارة بعناية",
+    "packages.dynamic.sub": "صفِّ حسب المنطقة لتجد الرحلة المثالية. الأسعار تشمل الرحلات والإقامة الفاخرة والجولات القياسية.",
+    "packages.filter.all": "كل الوجهات",
+    "packages.filter.gulf": "دول الخليج والشرق الأوسط",
+    "packages.filter.europe": "أوروبا وبريطانيا",
+    "packages.filter.asia": "آسيا والمحيط الهادئ",
+    "checkout.terms_label": "الشروط والمسؤولية:",
+    "checkout.adult_1": "شخص بالغ واحد",
+    "checkout.adult_2": "شخصان بالغان",
+    "checkout.adult_3": "3 أشخاص بالغين",
+    "checkout.adult_4": "4 أشخاص بالغين",
+
+    /* ---- صفحات تجارية وتوليد العملاء (2026-12) ---- */
+    "nav.flights": "رحلات الطيران",
+    "nav.hotels": "الفنادق",
+    "nav.umrah": "العمرة",
+    "nav.visa": "خدمات التأشيرات",
+    "nav.more": "المزيد",
+    "nav.customTrip": "الرحلات المخصصة",
+    "nav.offers": "العروض والتخفيضات",
+    "nav.b2b": "شركاء الأعمال",
+    "nav.lookup": "إدارة الحجز",
+    "nav.reservation": "الحجز",
+
+    "visasvc.hero.tag": "خدمات التأشيرات",
+    "visasvc.hero.title": "خدمات التأشيرات من البداية إلى النهاية",
+    "visasvc.hero.sub": "تحقق من متطلبات تأشيرات الخليج وشنغن والوجهات الدولية، ثم احجز استشارة مع فريق التأشيرات في الرياض.",
+    "visasvc.hero.badge1": "نسبة قبول 98.4%",
+    "visasvc.hero.badge2": "أكثر من 60 دولة",
+    "visasvc.hero.badge3": "مراجعة المستندات خلال 24 ساعة",
+    "visasvc.hero.badge4": "دعم باللغتين",
+    "visasvc.checker.title": "التحقق من متطلبات التأشيرة",
+    "visasvc.checker.sub": "اختر الوجهة والغرض من السفر لعرض نوع التأشيرة ومدة الإقامة ومدة المعالجة وقائمة المستندات.",
+    "visasvc.checker.countryLabel": "الوجهة",
+    "visasvc.checker.countryPlaceholder": "اختر وجهة",
+    "visasvc.checker.purposeLabel": "الغرض من السفر",
+    "visasvc.checker.region.gcc": "دول مجلس التعاون الخليجي",
+    "visasvc.checker.region.schengen": "منطقة شنغن",
+    "visasvc.checker.region.international": "دولي",
+    "visasvc.checker.btn": "تحقق من المتطلبات",
+    "visasvc.purpose.tourism": "سياحة",
+    "visasvc.purpose.business": "عمل",
+    "visasvc.purpose.transit": "عبور",
+    "visasvc.purpose.study": "دراسة",
+    "visasvc.purposeNote.business": "على المتقدمين لغرض العمل إضافة خطاب دعوة من الشركة المستضيفة.",
+    "visasvc.purposeNote.study": "تتطلب طلبات الدراسة خطاب قبول وإثبات تمويل الرسوم الدراسية.",
+    "visasvc.purposeNote.transit": "تتطلب تأشيرة العبور تذكرة متابعة مؤكدة وتأشيرة الوجهة النهائية.",
+    "visasvc.result.empty": "اختر وجهة والغرض لعرض المتطلبات.",
+    "visasvc.result.visaType": "نوع التأشيرة",
+    "visasvc.result.stay": "أقصى مدة إقامة",
+    "visasvc.result.processing": "مدة المعالجة",
+    "visasvc.result.fee": "الرسوم الحكومية",
+    "visasvc.result.docs": "المستندات المطلوبة",
+    "visasvc.result.notes": "ملاحظات دانة",
+    "visasvc.result.purpose": "الغرض",
+    "visasvc.result.apply": "قدّم بهذه التأشيرة",
+    "visasvc.result.disclaimer": "تتغير المتطلبات باستمرار، ويؤكد فريق التأشيرات لدينا أحدث قائمة قبل التقديم.",
+    "visasvc.form.tag": "استشارة تأشيرة",
+    "visasvc.form.title": "ابدأ استشارة تأشيرتك",
+    "visasvc.form.sub": "أرسل لنا تفاصيل سفرك وسيراجع مختص التأشيرات في دانة حالتك ويتواصل معك خلال 24 ساعة.",
+    "visasvc.form.fullName": "الاسم الكامل",
+    "visasvc.form.fullNamePh": "مثال: محمد القحطاني",
+    "visasvc.form.phone": "رقم الهاتف",
+    "visasvc.form.phonePh": "+966 5X XXX XXXX",
+    "visasvc.form.email": "البريد الإلكتروني",
+    "visasvc.form.emailPh": "you@example.com",
+    "visasvc.form.nationality": "الجنسية",
+    "visasvc.form.nationalityPh": "مثال: سعودي",
+    "visasvc.form.destination": "دولة الوجهة",
+    "visasvc.form.destinationPh": "مثال: المملكة المتحدة",
+    "visasvc.form.visaType": "نوع التأشيرة",
+    "visasvc.form.visaTypePh": "مثال: تأشيرة سياحية",
+    "visasvc.form.travelDate": "تاريخ السفر المتوقع",
+    "visasvc.form.travellers": "المسافرون",
+    "visasvc.form.notes": "ملاحظات (اختياري)",
+    "visasvc.form.notesPh": "تأشيرات سابقة، تاريخ السفر، ظروف خاصة…",
+    "visasvc.form.submit": "طلب استشارة تأشيرة",
+    "visasvc.form.processing": "جارٍ إرسال طلبك…",
+    "visasvc.form.success": "تم استلام طلب استشارة التأشيرة. سيتواصل معك مختص التأشيرات في دانة خلال 24 ساعة.",
+    "visasvc.form.err.required": "يرجى إكمال الاسم والهاتف والبريد الإلكتروني والوجهة.",
+    "visasvc.form.err.email": "يرجى إدخال بريد إلكتروني صحيح.",
+    "visasvc.form.err.services": "مكتب التأشيرات غير متاح مؤقتاً. يرجى المحاولة بعد قليل.",
+    "visasvc.form.err.denied": "تعذر إرسال طلبك. يرجى التواصل مع الدعم.",
+    "visasvc.form.err.generic": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
+    "visasvc.form.privacy": "تُستخدم بياناتك فقط لإعداد استشارة التأشيرة وتُحفظ بشكل آمن.",
+    "visasvc.process.title": "كيف نعالج تأشيرتك",
+    "visasvc.process.s1.title": "التحقق من الأهلية",
+    "visasvc.process.s1.desc": "نحدد الفئة الصحيحة للتأشيرة حسب جنسيتك والغرض وتواريخ سفرك.",
+    "visasvc.process.s2.title": "جمع المستندات",
+    "visasvc.process.s2.desc": "يراجع فريقنا كل ورقة وترجمة وصورة وفق أحدث قائمة السفارة.",
+    "visasvc.process.s3.title": "التقديم والمتابعة",
+    "visasvc.process.s3.desc": "نقدّم الطلب ونبقيك على اطلاع في كل مرحلة حتى صدور القرار.",
+    "visasvc.process.s4.title": "تسليم الجواز",
+    "visasvc.process.s4.desc": "استلم جوازك المختوم من مكتبنا في الرياض أو نرتب توصيلاً آمناً.",
+
+    "customtrip.hero.tag": "الرحلات المخصصة",
+    "customtrip.hero.title": "صمّم رحلتك الخاصة",
+    "customtrip.hero.sub": "رحلات VIP وشهر عسل ومسارات متعددة المحطات يصممها لك مستشار دانة حسب تواريخك وإيقاعك وميزانيتك.",
+    "customtrip.hero.b1": "متخصصون في VIP وشهر العسل",
+    "customtrip.hero.b2": "مسارات متعددة المحطات",
+    "customtrip.hero.b3": "رد خلال 24 ساعة",
+    "customtrip.hero.b4": "مستشار حقيقي لا روبوت محادثة",
+    "customtrip.styles.title": "اختر نمط سفرك",
+    "customtrip.style.vip": "VIP وفاخر",
+    "customtrip.style.vipDesc": "درجة أولى وأجنحة خمس نجوم وخدمة كونسيرج خاصة.",
+    "customtrip.style.honeymoon": "شهر العسل",
+    "customtrip.style.honeymoonDesc": "منتجعات رومانسية وعشاء خاص ولمسات احتفالية.",
+    "customtrip.style.family": "إجازة عائلية",
+    "customtrip.style.familyDesc": "برنامج مرن وغرف متصلة وأنشطة لكل الأعمار.",
+    "customtrip.style.multileg": "متعدد المدن / المحطات",
+    "customtrip.style.multilegDesc": "عدة محطات في برنامج واحد وتذكرة واحدة متكاملة.",
+    "customtrip.style.corporate": "الشركات والحوافز",
+    "customtrip.style.corporateDesc": "رحلات الفرق وبرامج الحوافز وتنقلات الوفود.",
+    "customtrip.style.bespoke": "مخصص بالكامل",
+    "customtrip.style.bespokeDesc": "شيء مختلف — أخبرنا بفكرتك ونحن نجدولها.",
+    "customtrip.form.title": "أخبرنا عن رحلتك",
+    "customtrip.form.sub": "اختر النمط وأضف مسارك وبيانات التواصل، وسنعود إليك ببرنامج وعرض سعر مخصص.",
+    "customtrip.form.fullName": "الاسم الكامل",
+    "customtrip.form.fullNamePh": "مثال: سارة المطيري",
+    "customtrip.form.email": "البريد الإلكتروني",
+    "customtrip.form.emailPh": "you@example.com",
+    "customtrip.form.phone": "رقم الهاتف",
+    "customtrip.form.phonePh": "+966 5X XXX XXXX",
+    "customtrip.form.pax": "المسافرون",
+    "customtrip.form.cabin": "درجة السفر",
+    "customtrip.cabin.economy": "اقتصادية",
+    "customtrip.cabin.premium": "اقتصادية ممتازة",
+    "customtrip.cabin.business": "رجال الأعمال",
+    "customtrip.cabin.first": "الدرجة الأولى",
+    "customtrip.form.startDate": "تاريخ البدء المفضل",
+    "customtrip.form.nights": "عدد الليالي",
+    "customtrip.form.nightsPh": "7",
+    "customtrip.form.budget": "الميزانية للشخص (ريال)",
+    "customtrip.form.budgetPh": "اختياري",
+    "customtrip.form.legsTitle": "محطات الرحلة",
+    "customtrip.form.legsSub": "أضف كل رحلة أو محطة في مسارك. اترك السعر فارغاً إن أردت أن نسعّره.",
+    "customtrip.leg.add": "إضافة محطة أخرى",
+    "customtrip.leg.remove": "حذف المحطة",
+    "customtrip.leg.from": "من",
+    "customtrip.leg.fromPh": "RUH",
+    "customtrip.leg.to": "إلى",
+    "customtrip.leg.toPh": "DXB",
+    "customtrip.leg.date": "التاريخ",
+    "customtrip.leg.carrier": "الناقل",
+    "customtrip.leg.carrierPh": "SV 553",
+    "customtrip.leg.fare": "السعر (ريال)",
+    "customtrip.leg.farePh": "اختياري",
+    "customtrip.form.servicesTitle": "التجارب والإضافات",
+    "customtrip.svc.transfers": "انتقالات خاصة من المطار",
+    "customtrip.svc.hotel": "فندق فاخر / ترقية جناح",
+    "customtrip.svc.tours": "جولات خاصة مع مرشد",
+    "customtrip.svc.visa": "معالجة التأشيرة",
+    "customtrip.svc.photography": "جلسة تصوير",
+    "customtrip.svc.celebration": "تجهيزات شهر العسل والاحتفالات",
+    "customtrip.svc.lounge": "دخول صالة المطار",
+    "customtrip.form.notes": "أي شيء آخر يجب أن نعرفه؟",
+    "customtrip.form.notesPh": "تواريخ خاصة، فنادق مفضلة، احتياجات غذائية، أماكن يجب زيارتها…",
+    "customtrip.form.submit": "اطلب عرض سعري المخصص",
+    "customtrip.form.processing": "جارٍ إرسال طلبك…",
+    "customtrip.form.success": "تم استلام طلب رحلتك المخصصة. سيتواصل معك مستشار دانة خلال 24 ساعة.",
+    "customtrip.form.err.required": "يرجى إدخال اسمك وبريدك وهاتفك ومحطة واحدة على الأقل.",
+    "customtrip.form.err.email": "يرجى إدخال بريد إلكتروني صحيح.",
+    "customtrip.form.err.services": "مكتب الرحلات المخصصة غير متاح مؤقتاً. يرجى المحاولة بعد قليل.",
+    "customtrip.form.err.denied": "تعذر إرسال طلبك. يرجى التواصل مع الدعم.",
+    "customtrip.form.err.generic": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
+    "customtrip.form.privacy": "تُستخدم بياناتك فقط لإعداد عرض السعر وتُحفظ بشكل آمن.",
+    "customtrip.steps.title": "من الفكرة إلى البرنامج",
+    "customtrip.steps.s1.title": "شاركنا تصورك",
+    "customtrip.steps.s1.desc": "أخبرنا بالتواريخ والنمط والمسار — حتى لو كانت مجرد فكرة أولية.",
+    "customtrip.steps.s2.title": "تعيين مستشار السفر",
+    "customtrip.steps.s2.desc": "يراجع مختص مخصص التوفر لدى شركات الطيران والفنادق.",
+    "customtrip.steps.s3.title": "عرض مخصص",
+    "customtrip.steps.s3.desc": "تستلم برنامجاً واضحاً يوماً بيوم بأسعار شفافة.",
+    "customtrip.steps.s4.title": "أكّد واسترخِ",
+    "customtrip.steps.s4.desc": "وافق على العرض وادفع بأمان ونحن نتولى الباقي من البداية للنهاية.",
+    "customtrip.side.visa": "هل تحتاج تأشيرة أيضاً؟",
+
+    "offers.hero.tag": "عروض الموسم",
+    "offers.hero.title": "عروض وتخفيضات لمسافري السعودية والخليج",
+    "offers.hero.sub": "عروض موسمية وباقات مميزة ومقاعد محدودة من الرياض إلى الخليج وخارجه — بأسعار شفافة.",
+    "offers.banners.title": "العروض الحالية",
+    "offers.banners.cta": "استعرض الباقات",
+    "offers.banners.loading": "جارٍ تحميل العروض الحالية…",
+    "offers.banners.empty": "لا توجد عروض منشورة حالياً. عد قريباً أو تصفح باقاتنا.",
+    "offers.banners.badge": "عرض",
+    "offers.banners.view": "شاهد العرض",
+    "offers.featured.title": "الباقات المميزة",
+    "offers.featured.loading": "جارٍ تحميل الباقات المميزة…",
+    "offers.featured.empty": "لا توجد باقات مميزة حالياً. تصفح الكتالوج الكامل لتجد رحلتك القادمة.",
+    "offers.featured.badge": "مميز",
+    "offers.featured.off": "خصم",
+    "offers.featured.from": "تبدأ من",
+    "offers.featured.details": "عرض التفاصيل",
+    "offers.featured.book": "احجز الآن",
+    "offers.highlights.tag": "مختارات الموسم",
+    "offers.highlights.title": "أبرز عروض الموسم",
+    "offers.highlights.sub": "أفكار مختارة للعائلات السعودية ورحلات الخليج القصيرة ومسافري العمرة.",
+    "offers.highlight.ksa.title": "اكتشف السعودية",
+    "offers.highlight.ksa.desc": "رحلات قصيرة إلى العلا وأبها والبحر الأحمر مع الطيران والفنادق والتنقلات.",
+    "offers.highlight.ksa.cta": "شاهد رحلات السعودية",
+    "offers.highlight.gcc.title": "إجازة الخليج",
+    "offers.highlight.gcc.desc": "وجهات دبي والدوحة والكويت والبحرين مع إجراءات سريعة وخيارات عائلية.",
+    "offers.highlight.gcc.cta": "ابحث عن رحلات",
+    "offers.highlight.umrah.title": "العمرة والزيارة",
+    "offers.highlight.umrah.desc": "رحلات جماعية مع تصاريح نسك وفنادق قريبة من الحرم ومواصلات بين مكة والمدينة.",
+    "offers.highlight.umrah.cta": "شاهد باقات العمرة",
+    "offers.highlight.vip.title": "VIP وشهر العسل",
+    "offers.highlight.vip.desc": "رحلات مخصصة بأجنحة وانتقالات خاصة ولمسات احتفالية.",
+    "offers.highlight.vip.cta": "صمّم رحلة مخصصة",
+    "offers.terms": "تخضع العروض للتوفر وقد تنتهي دون إشعار. تُؤكد الأسعار النهائية عند الدفع.",
+    "offers.err.load": "تعذر تحميل العروض الآن. يرجى المحاولة بعد قليل.",
+    "offers.cta.title": "تريد عرضاً يناسب تواريخك؟",
+    "offers.cta.sub": "أخبرنا بموعد سفرك وما يهمك أكثر — وسنجد لك أفضل قيمة متاحة.",
+    "offers.cta.primary": "اطلب رحلة مخصصة",
+    "offers.cta.secondary": "تحدث مع فريقنا",
+
+    "b2b.hero.tag": "شركاء الأعمال",
+    "b2b.hero.title": "سفر الشركات والشراكة مع الوكلاء الفرعيين",
+    "b2b.hero.sub": "تعاون مع دانة للسفر في الرياض لحجوزات الطيران والفنادق والتأشيرات والسفر الجماعي — بشرائح عمولة واضحة ودعم مخصص لحسابك.",
+    "b2b.hero.cta": "قدّم طلب الشراكة",
+    "b2b.hero.secondary": "دخول الشركاء الحاليين",
+    "b2b.benefits.title": "لماذا الشراكة مع دانة",
+    "b2b.benefit1.title": "عمولة تصل إلى 7%",
+    "b2b.benefit1.desc": "عمولات متدرجة على الرحلات والفنادق والباقات تُسوّى شهرياً مقابل السفر المؤكد.",
+    "b2b.benefit2.title": "خط ائتمان ومحفظة",
+    "b2b.benefit2.desc": "تحصل الحسابات المعتمدة على حد ائتماني ومحفظة مدفوعة مسبقاً لحجوزات سريعة.",
+    "b2b.benefit3.title": "مكتب المجموعات والفعاليات",
+    "b2b.benefit3.desc": "دعم مخصص للمؤتمرات ورحلات الحوافز والوفود ومجموعات العمرة.",
+    "b2b.benefit4.title": "مدير حساب مخصص",
+    "b2b.benefit4.desc": "نقطة تواصل باسمها لحجوزاتك وتعديلاتك وفواتيرك والمساعدة خارج ساعات العمل.",
+    "b2b.tiers.title": "شرائح العمولة",
+    "b2b.tiers.sub": "تُحدد الشريحة بعد التحقق من مستندات الانضمام.",
+    "b2b.tier.silverName": "فضية",
+    "b2b.tier.silverPct": "عمولة 3%",
+    "b2b.tier.silverDesc": "للوكلاء الفرعيين الجدد الذين يبنون حجم أعمال، مع تسوية عبر المحفظة.",
+    "b2b.tier.goldName": "ذهبية",
+    "b2b.tier.goldPct": "عمولة 5%",
+    "b2b.tier.goldDesc": "للوكلاء الفرعيين المفضلين وحسابات الشركات الصغيرة ذات الحجم المنتظم.",
+    "b2b.tier.platinumName": "بلاتينية",
+    "b2b.tier.platinumPct": "عمولة 7%",
+    "b2b.tier.platinumDesc": "للوكالات ذات الحجم الكبير ومكاتب سفر الشركات بشروط تفاوضية.",
+    "b2b.tier.note": "تُسوّى العمولة شهرياً مقابل السفر المؤكد، وتخضع حدود الائتمان للموافقة.",
+    "b2b.how.title": "خطوات الانضمام",
+    "b2b.how.s1.title": "إرسال الطلب",
+    "b2b.how.s1.desc": "أكمل النموذج أدناه ببيانات وكالتك أو شركتك.",
+    "b2b.how.s2.title": "التحقق",
+    "b2b.how.s2.desc": "نراجع سجلك التجاري وبيانات التواصل خلال يومي عمل.",
+    "b2b.how.s3.title": "الاتفاقية والمحفظة",
+    "b2b.how.s3.desc": "وقّع اتفاقية الشراكة وفعّل محفظتك أو خط الائتمان المعتمد.",
+    "b2b.how.s4.title": "احجز واربح",
+    "b2b.how.s4.desc": "ابدأ الحجز لعملائك واحصل على عمولة عن كل رحلة مؤكدة.",
+    "b2b.form.tag": "بوابة الشركاء",
+    "b2b.form.title": "طلب انضمام وكالة",
+    "b2b.form.sub": "أخبرنا عن وكالتك. يراجع فريق الشراكات الطلبات خلال يومي عمل.",
+    "b2b.form.authTitle": "سجّل الدخول لتقديم الطلب",
+    "b2b.form.authDesc": "لأغراض الأمان، ترتبط طلبات الشراكة بحسابك في دانة. سجّل الدخول أو أنشئ حساباً مجانياً ثم أكمل النموذج.",
+    "b2b.form.authBtn": "تسجيل الدخول للمتابعة",
+    "b2b.form.registerBtn": "إنشاء حساب",
+    "b2b.form.signedInAs": "تقدّم الطلب باسم",
+    "b2b.form.agencyName": "اسم الوكالة / الشركة",
+    "b2b.form.agencyNamePh": "مثال: الخليج لشركاء السفر",
+    "b2b.form.partnerType": "نوع الشراكة",
+    "b2b.form.typeSubAgent": "وكيل فرعي / وكالة سفر",
+    "b2b.form.typeCorporate": "حساب سفر للشركات",
+    "b2b.form.contactName": "الشخص المسؤول",
+    "b2b.form.contactNamePh": "الاسم الكامل",
+    "b2b.form.email": "البريد الإلكتروني للعمل",
+    "b2b.form.emailPh": "ops@partner.sa",
+    "b2b.form.phone": "رقم الهاتف",
+    "b2b.form.phonePh": "+966 5X XXX XXXX",
+    "b2b.form.city": "المدينة",
+    "b2b.form.cityPh": "مثال: الرياض",
+    "b2b.form.crNumber": "رقم السجل التجاري (اختياري)",
+    "b2b.form.crNumberPh": "مثال: 1010123456",
+    "b2b.form.volume": "حجم السفر الشهري المتوقع (ريال)",
+    "b2b.form.volumePh": "مثال: 100000",
+    "b2b.form.message": "أخبرنا عن نشاطك",
+    "b2b.form.messagePh": "من هم عملاؤك، وما المسارات أو الخدمات التي تحتاجها، وما الحجم المتوقع؟",
+    "b2b.form.submit": "إرسال طلب الشراكة",
+    "b2b.form.processing": "جارٍ إرسال طلبك…",
+    "b2b.form.success": "تم استلام طلب الشراكة. سيراجعه فريقنا ويتواصل معك خلال يومي عمل.",
+    "b2b.form.err.required": "يرجى إكمال جميع الحقول المطلوبة.",
+    "b2b.form.err.email": "يرجى إدخال بريد إلكتروني صحيح للعمل.",
+    "b2b.form.err.auth": "يرجى تسجيل الدخول لتقديم طلبك.",
+    "b2b.form.err.denied": "لا يمكن لحسابك تقديم هذا الطلب الآن. يرجى التواصل مع الدعم.",
+    "b2b.form.err.services": "بوابة الشركاء غير متاحة مؤقتاً. يرجى المحاولة بعد قليل.",
+    "b2b.form.err.generic": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
+    "b2b.form.privacy": "يُحفظ طلبك بشكل آمن ولا يراجعه إلا فريق الشراكات في دانة.",
+    "b2b.contact.title": "تفضل التحدث معنا أولاً؟",
+    "b2b.contact.desc": "يمكن لفريق الشراكات شرح شرائح العمولة وتسوية المحفظة ومتطلبات السفر الجماعي.",
+    "b2b.contact.cta": "تواصل مع فريق الشراكات",
+    "b2b.contact.lookup": "إدارة حجز حالي",
+
+    "aboutpage.hero.tag": "عن دانة",
+    "aboutpage.hero.title": "من الرياض إلى العالم",
+    "aboutpage.hero.sub": "مؤسسة دانة عبدالله الدرع للتجارة شركة سفر وسياحة مرخصة في قلب الرياض، تربط المسافرين السعوديين بالعالم منذ 2016.",
+    "aboutpage.metric1.value": "12,000+",
+    "aboutpage.metric1.label": "مسافر سعيد",
+    "aboutpage.metric2.value": "85+",
+    "aboutpage.metric2.label": "وجهة",
+    "aboutpage.metric3.value": "98.4%",
+    "aboutpage.metric3.label": "نسبة قبول التأشيرات",
+    "aboutpage.metric4.value": "24/7",
+    "aboutpage.metric4.label": "دعم الكونسيرج",
+    "aboutpage.metric5.value": "2016",
+    "aboutpage.metric5.label": "نخدم المسافرين منذ",
+    "aboutpage.metric6.value": "60+",
+    "aboutpage.metric6.label": "وجهة تأشيرة",
+    "aboutpage.story.tag": "من نحن",
+    "aboutpage.story.title": "مؤسسة دانة عبدالله الدرع للتجارة",
+    "aboutpage.story.p1": "من مكتبنا في شارع العليا وسط الرياض، تجمع دانة رحلات الطيران والفنادق والتأشيرات وخدمات العمرة والسفر المخصص تحت سقف واحد. يجمع مستشارونا بين خبرة واسعة بالطيران والسفارات وأدوات حجز حديثة لتكون كل رحلة واضحة وسريعة وعادلة.",
+    "aboutpage.story.p2": "نحن شركة سعودية مملوكة وتدار داخل المملكة، مرخصة من هيئة السياحة السعودية، ومعتمدة من الاتحاد الدولي للنقل الجوي (IATA) لإصدار التذاكر الدولية، ومسجلة لدى هيئة الزكاة والضريبة والجمارك للفوترة الإلكترونية. وسواء كانت رحلة عائلية أو وفداً مؤسسياً أو رحلة عمرة، فعهدنا واحد: نصيحة صادقة وأسعار شفافة وفريق مسؤول معك حتى النهاية.",
+    "aboutpage.legal.title": "مرخصون ومنظمون",
+    "aboutpage.legal.crLabel": "السجل التجاري",
+    "aboutpage.legal.crValue": "7053951054",
+    "aboutpage.legal.vatLabel": "ضريبة القيمة المضافة / هيئة الزكاة",
+    "aboutpage.legal.vatValue": "مسجلون ومتوافقون مع الفوترة الإلكترونية",
+    "aboutpage.legal.staLabel": "هيئة السياحة السعودية",
+    "aboutpage.legal.staValue": "منصة سفر مرخصة",
+    "aboutpage.legal.iataLabel": "الاتحاد الدولي للنقل الجوي (IATA)",
+    "aboutpage.legal.iataValue": "وكيل إصدار تذاكر معتمد",
+    "aboutpage.legal.addressLabel": "المقر الرئيسي",
+    "aboutpage.legal.addressValue": "شارع العليا، حي المربع، الرياض 12244، المملكة العربية السعودية",
+    "aboutpage.services.tag": "ماذا نقدم",
+    "aboutpage.services.title": "مكتب سفر واحد لكل رحلة",
+    "aboutpage.service1.title": "حجز رحلات الطيران",
+    "aboutpage.service1.desc": "أسعار محلية ودولية على شركات الطيران الكبرى، مع تذاكر إلكترونية فورية ودعم على مدار الساعة.",
+    "aboutpage.service2.title": "الفنادق والإقامة",
+    "aboutpage.service2.desc": "فنادق مختارة في مكة المكرمة والمدينة المنورة والرياض وجدة والمدن العالمية.",
+    "aboutpage.service3.title": "خدمات التأشيرات",
+    "aboutpage.service3.desc": "معالجة تأشيرات الخليج وشنغن والتأشيرات الدولية مع مراجعة المستندات ودعم المواعيد.",
+    "aboutpage.service4.title": "العمرة والزيارة",
+    "aboutpage.service4.desc": "رحلات جماعية مع تصاريح نسك وفنادق قريبة من الحرم ومواصلات بين مكة والمدينة.",
+    "aboutpage.service5.title": "الرحلات المخصصة",
+    "aboutpage.service5.desc": "برامج VIP وشهر عسل ورحلات متعددة المحطات مصممة حسب تواريخك وتفضيلاتك.",
+    "aboutpage.service6.title": "الشركات وشركاء الأعمال",
+    "aboutpage.service6.desc": "حسابات سفر للشركات وشراكات مع الوكلاء الفرعيين مع خيارات المحفظة والائتمان.",
+    "aboutpage.values.title": "لماذا يختار المسافرون دانة",
+    "aboutpage.value1.title": "أسعار شفافة",
+    "aboutpage.value1.desc": "يُتحقق من كل مبلغ على الخادم ويُعرض شاملاً ضريبة القيمة المضافة 15% قبل الدفع.",
+    "aboutpage.value2.title": "دعم بشري على مدار الساعة",
+    "aboutpage.value2.desc": "مستشارون حقيقيون في الرياض يمكن الوصول إليهم هاتفياً وواتساب وبالبريد في أي وقت.",
+    "aboutpage.value3.title": "مدفوعات آمنة",
+    "aboutpage.value3.desc": "دفع مستضاف عبر SNB ePay (البنك الأهلي السعودي) أو ميسر بصفتها مزود خدمة معتمداً — ولا نحفظ بيانات البطاقات أبداً.",
+    "aboutpage.value4.title": "فواتير إلكترونية متوافقة",
+    "aboutpage.value4.desc": "فواتير إلكترونية متوافقة مع هيئة الزكاة والضريبة مع رمز QR لكل حجز مؤكد.",
+    "aboutpage.cta.title": "لنخطط لرحلتك القادمة",
+    "aboutpage.cta.sub": "تصفح باقاتنا أو تحدث مباشرة مع مستشار سفر من دانة في الرياض.",
+    "aboutpage.cta.primary": "تصفح الباقات",
+    "aboutpage.cta.secondary": "تحدث مع مستشار",
+
+    "destpage.hero.tag": "الوجهات",
+    "destpage.hero.title": "وجهات مختارة لكل موسم",
+    "destpage.hero.sub": "من مدن التراث السعودية إلى العواصم الأوروبية وجزر آسيا — استكشف الوجهات التي يقصدها مسافرو دانة.",
+    "destpage.filter.all": "كل الوجهات",
+    "destpage.filter.ksa": "السعودية",
+    "destpage.filter.gulf": "الخليج والشرق الأوسط",
+    "destpage.filter.europe": "أوروبا",
+    "destpage.filter.asia": "آسيا والمحيط الهادئ",
+    "destpage.loading": "جارٍ تحميل الوجهات…",
+    "destpage.err.load": "تحديثات الوجهات المباشرة غير متاحة الآن — نعرض لك مختاراتنا.",
+    "destpage.emptyFilter": "لا توجد وجهات في هذه المنطقة بعد. جرّب تصنيفاً آخر.",
+    "destpage.card.packages": "عرض الباقات",
+    "destpage.card.hotels": "ابحث عن فندق",
+    "destpage.card.fallbackTitle": "وجهة",
+    "destpage.region.ksa": "السعودية",
+    "destpage.region.gulf": "الخليج والشرق الأوسط",
+    "destpage.region.europe": "أوروبا",
+    "destpage.region.asia": "آسيا والمحيط الهادئ",
+    "destpage.region.other": "وجهات أخرى",
+    "destpage.fb1.name": "الرياض",
+    "destpage.fb1.desc": "ثقافة العاصمة ومطاعمها ورحلات الصحراء — مقرنا الرئيسي.",
+    "destpage.fb2.name": "العلا",
+    "destpage.fb2.desc": "المقابر الأثرية ورصد النجوم ومغامرات الصحراء في قلب المملكة.",
+    "destpage.fb3.name": "مكة والمدينة",
+    "destpage.fb3.desc": "رحلات العمرة والزيارة مع تصاريح نسك وفنادق قريبة من الحرم ومواصلات.",
+    "destpage.fb4.name": "جدة والبحر الأحمر",
+    "destpage.fb4.desc": "أمسيات الكورنيش وتراث البلد والغوص وجولات الجزر في البحر الأحمر.",
+    "destpage.fb5.name": "دبي والخليج",
+    "destpage.fb5.desc": "رحلات قصيرة ومعالم عائلية وتسوق — على بعد 90 دقيقة من الرياض.",
+    "destpage.fb6.name": "إسطنبول وتركيا",
+    "destpage.fb6.desc": "حيث يلتقي الشرق بالغرب — رحلات المدينة وجولات البوسفور ودعم التأشيرة الإلكترونية.",
+    "destpage.fb7.name": "لندن وأوروبا",
+    "destpage.fb7.desc": "رحلات إلى بريطانيا وشنغن مع إرشاد التأشيرات من فريقنا في الرياض.",
+    "destpage.fb8.name": "المالديف وآسيا",
+    "destpage.fb8.desc": "فلل على الماء ورحلات إلى مدن آسيا مع إضافات شهر العسل والعائلة.",
+    "destpage.cta.title": "لست متأكداً إلى أين تسافر؟",
+    "destpage.cta.sub": "أخبرنا بتواريخك ونمط سفرك وسيقترح مصممونا الوجهة الأنسب.",
+    "destpage.cta.btn": "اطلب رحلة مخصصة",
+
+    "proj.hero.tag": "دراسات الحالة",
+    "proj.hero.title": "سفر الشركات والفعاليات والوفود المؤسسية",
+    "proj.hero.sub": "من الوفود الرسمية إلى مؤتمرات تضم 300 مشارك، تنسق دانة الطيران والتأشيرات والفنادق والقاعات والنقل البري بفريق واحد مسؤول.",
+    "proj.metric1.value": "+180",
+    "proj.metric1.label": "مشارك في الحدث",
+    "proj.metric2.value": "+40",
+    "proj.metric2.label": "رحلة جماعية سنوياً",
+    "proj.metric3.value": "12",
+    "proj.metric3.label": "مدينة منسقة",
+    "proj.metric4.value": "99%",
+    "proj.metric4.label": "تسجيل وصول جماعي في الموعد",
+    "proj.cases.title": "مختارات من دراسات الحالة",
+    "proj.cases.sub": "لمحة عن مشاريع سفر جماعي ومؤسسي نفذها مكتب العمليات لدينا مؤخراً.",
+    "proj.label.challenge": "التحدي",
+    "proj.label.solution": "الحل",
+    "proj.label.outcome": "النتيجة",
+    "proj.case1.sector": "الطاقة · فعاليات",
+    "proj.case1.title": "قمة قيادية لـ 180 مشاركاً في الرياض",
+    "proj.case1.challenge": "وصول مشاركين من 14 دولة خلال 24 ساعة مع مواعيد تأشيرات وقاعة ضيقة.",
+    "proj.case1.solution": "ملفات تأشيرات متوازية وحجوزات على عدة ناقلة واستقبال في المطار ومدير رحلة مخصص في الموقع.",
+    "proj.case1.outcome": "180 مشاركاً · 14 رحلة · صفر انتقالات فائتة",
+    "proj.case2.sector": "القطاع الحكومي · وفد",
+    "proj.case2.title": "وفد حكومي إلى ثلاث عواصم أوروبية",
+    "proj.case2.challenge": "وفد من 22 شخصاً يحتاج تأشيرات شنغن منسقة ومقاعد رجال أعمال وانتقالات آمنة.",
+    "proj.case2.solution": "ملف موحد ومواعيد سفارات في الرياض وتذاكر مرنة متعددة المدن وانتقالات تنفيذية.",
+    "proj.case2.outcome": "موافقة 100% على التأشيرات · 22 مسافراً · 9 رحلات",
+    "proj.case3.sector": "الصناعة · حوافز",
+    "proj.case3.title": "رحلة حوافز للمتميزين إلى تركيا",
+    "proj.case3.challenge": "مكافأة 65 موظفاً وشريكاً بتجربة خمسة أيام في إسطنبول ضمن ميزانية محددة للفرد.",
+    "proj.case3.solution": "حجز جماعي للطيران وفندق بوتيك وعشاء كروز في البوسفور وجولات خاصة وتنقلات بالحافلات.",
+    "proj.case3.outcome": "65 مسافراً · 5 أيام · تنفيذ أقل من الميزانية",
+    "proj.case4.sector": "الرعاية الصحية · مؤتمر",
+    "proj.case4.title": "مؤتمر طبي لـ 320 مشاركاً في دبي",
+    "proj.case4.challenge": "سفر في ذروة نهاية الأسبوع وثلاث فئات فندقية والالتزام الصارم بأنظمة حماية بيانات المشاركين.",
+    "proj.case4.solution": "تقسيم الحجوزات الفندقية ومكتب تسجيل جماعي في مطار الرياض وقوائم جاهزة لبطاقات الأسماء ومنسق ميداني 24/7.",
+    "proj.case4.outcome": "320 مشاركاً · 6 فنادق · فاتورة موحدة واحدة",
+    "proj.case5.sector": "الشركات · عمرة جماعية",
+    "proj.case5.title": "رحلة عمرة لـ 90 موظفاً",
+    "proj.case5.challenge": "ترتيب تصاريح نسك وغرف قريبة من الحرم ومواصلات لرحلة مكافأة في موسم الذروة.",
+    "proj.case5.solution": "تقديم التصاريح لكل معتمر وحجوزات فندقية في مكة والمدينة وحافلات ومرشدين للمجموعة.",
+    "proj.case5.outcome": "90 معتمراً · إصدار جميع تصاريح نسك · التزام 100% بالمواعيد",
+    "proj.case6.sector": "الرياضة · اتحاد",
+    "proj.case6.title": "جولة متعددة المدن في آسيا لاتحاد وطني",
+    "proj.case6.challenge": "جدول متعدد المحطات في أربع دول مع بدل معدات وتغييرات متأخرة في القائمة.",
+    "proj.case6.solution": "تذاكر مرنة متعددة المدن وموافقات وزن إضافي للعفش ودعم تأشيرات وخط عمليات مخصص.",
+    "proj.case6.outcome": "48 رياضياً وموظفاً · 4 دول · دون أي فراغ في البرنامج",
+    "proj.mice.tag": "قدرات الفعاليات",
+    "proj.mice.title": "ما ننسقه",
+    "proj.mice.i1": "سفر المؤتمرات والمعارض",
+    "proj.mice.i2": "رحلات الحوافز",
+    "proj.mice.i3": "تأشيرات الوفود",
+    "proj.mice.i4": "حجز الطيران الجماعي والرحلات العارضة",
+    "proj.mice.i5": "كتل الحجوزات الفندقية واختيار القاعات",
+    "proj.mice.i6": "النقل البري والاستقبال والمرافقة",
+    "proj.mice.i7": "مديرو رحلات في الموقع",
+    "proj.mice.i8": "فوترة موحدة متوافقة مع هيئة الزكاة والضريبة",
+    "proj.cta.title": "تخطط لرحلة للشركات أو مؤسسة؟",
+    "proj.cta.sub": "شاركنا متطلباتك وسيعد مكتب عمليات المجموعات عرضاً مفصلاً.",
+    "proj.cta.primary": "كن شريك أعمال",
+    "proj.cta.secondary": "تحدث مع فريقنا",
+
+    "blog.hero.tag": "مجلة السفر",
+    "blog.hero.title": "أدلة ونصائح وإلهام للسفر",
+    "blog.hero.sub": "أدلة عملية من فريقنا في الرياض — قوائم التأشيرات ونصائح العمرة والوجهات الموسمية وأفكار الرحلات.",
+    "blog.searchLabel": "ابحث في الأدلة",
+    "blog.searchPlaceholder": "ابحث في الأدلة أو الوجهات أو المواضيع…",
+    "blog.loading": "جارٍ تحميل الأدلة…",
+    "blog.found": "دليل",
+    "blog.read": "اقرأ الدليل",
+    "blog.guide": "دليل سفر",
+    "blog.empty": "لا توجد أدلة تطابق بحثك. جرّب كلمة أخرى.",
+    "blog.cta.title": "جاهز لتحويل الإلهام إلى رحلة؟",
+    "blog.cta.sub": "تصفح باقاتنا أو اطلب من مستشار دانة تخطيط رحلة مخصصة.",
+    "blog.cta.btn": "تصفح الباقات",
+    "blog.cta.custom": "خطط رحلة مخصصة",
+    "blog.fb1.tag": "العمرة",
+    "blog.fb1.title": "السفر من الرياض إلى مكة براً",
+    "blog.fb1.desc": "دليل عملي للطريق والميقات وأوقات القوافل.",
+    "blog.fb2.tag": "التأشيرات",
+    "blog.fb2.title": "قائمة مستندات تأشيرة شنغن للمقيمين في السعودية",
+    "blog.fb2.desc": "المستندات والمدد ونصائح المواعيد من مكتب التأشيرات لدينا.",
+    "blog.fb3.tag": "السعودية",
+    "blog.fb3.title": "48 ساعة في العلا: ما لا يجب تفويته",
+    "blog.fb3.desc": "المواقع التراثية ورصد النجوم وأفضل وقت للزيارة.",
+    "blog.fb4.tag": "رحلات الخليج",
+    "blog.fb4.title": "أفضل رحلات نهاية الأسبوع من الرياض",
+    "blog.fb4.desc": "رحلات جوية قصيرة ورحلات برية للعائلات والأزواج.",
+
+    "faqpg.hero.tag": "مركز المساعدة",
+    "faqpg.hero.title": "الأسئلة الشائعة",
+    "faqpg.hero.sub": "إجابات سريعة عن الحجوزات والمدفوعات وتصاريح العمرة والمبالغ المستردة. لم تجد ما تبحث عنه؟ فريقنا في الرياض على بعد رسالة واحدة.",
+    "faqpg.searchLabel": "ابحث في الأسئلة",
+    "faqpg.searchPlaceholder": "ابحث في الأسئلة…",
+    "faqpg.cat.all": "الكل",
+    "faqpg.cat.flights": "الطيران",
+    "faqpg.cat.hotels": "الفنادق",
+    "faqpg.cat.umrah": "العمرة ونسك",
+    "faqpg.cat.payments": "المدفوعات",
+    "faqpg.cat.refunds": "الاسترداد",
+    "faqpg.loading": "جارٍ تحميل الأسئلة…",
+    "faqpg.empty": "لا توجد أسئلة تطابق بحثك. جرّب كلمة أخرى أو تواصل مع فريقنا.",
+    "faqpg.cta.title": "لا يزال لديك سؤال؟",
+    "faqpg.cta.sub": "فريقنا متاح على مدار الساعة لكل ما يتعلق بالسفر.",
+    "faqpg.cta.contact": "تواصل مع الدعم",
+    "faqpg.cta.refund": "اقرأ سياسة الاسترداد",
+    "faqpg.fb.flights1.q": "متى أستلم تذكرة الطيران الإلكترونية؟",
+    "faqpg.fb.flights1.a": "لمعظم الرحلات الدولية والمحلية القياسية، تُصدر تذكرتك الإلكترونية فوراً بعد تأكيد الدفع. قد تستغرق الحجوزات الجماعية والرحلات العارضة حتى ساعتين. نرسل التذكرة عبر البريد الإلكتروني وواتساب فور إصدارها.",
+    "faqpg.fb.flights2.q": "هل يمكنني تعديل أو إلغاء رحلتي بعد الحجز؟",
+    "faqpg.fb.flights2.a": "نعم — تخضع التعديلات والإلغاءات لقواعد سعر شركة الطيران. تواصل مع فريقنا في أقرب وقت وسنوضح الخيارات المتاحة والغرامات وأي فرق سعر قبل أن تقرر.",
+    "faqpg.fb.hotels1.q": "كيف أعرف أن حجز الفندق مؤكد؟",
+    "faqpg.fb.hotels1.a": "ستستلم تأكيد الحجز مع اسم الفندق ونوع الغرفة وتاريخي الوصول والمغادرة وإيصال الدفع. كما تظهر إقاماتك المؤكدة في «حجوزاتي» داخل حسابك في دانة.",
+    "faqpg.fb.umrah1.q": "هل أحتاج تصريح نسك لأداء العمرة؟",
+    "faqpg.fb.umrah1.a": "نعم. يحتاج كل معتمر إلى تصريح نسك ساري المفعول قبل دخول المطاف. تقدّم دانة طلبات التصريح لكل مقعد في المجموعة وتشاركك التصريح المعتمد قبل المغادرة.",
+    "faqpg.fb.umrah2.q": "هل يمكن استرداد رسوم تصاريح نسك عند الإلغاء؟",
+    "faqpg.fb.umrah2.a": "لا. تصاريح نسك الصادرة ورسوم التأشيرات والرسوم الحكومية المدفوعة غير قابلة للاسترداد في جميع الحالات. كما تخضع باقات العمرة لجدول إلغاء أشد صرامة بنسب 25% / 50% / 75% / 100% حسب عدد الأيام المتبقية قبل المغادرة.",
+    "faqpg.fb.pay1.q": "ما طرق الدفع والبوابات التي تدعمونها؟",
+    "faqpg.fb.pay1.a": "نقبل مدى وفيزا وماستركارد عبر بوابة واحدة نشطة: SNB ePay (البنك الأهلي السعودي) للدفع المستضاف، أو ميسر بصفتها مزود خدمة معتمداً من البنك الأهلي السعودي. تتم عملية الدفع على صفحة البوابة المستضافة والآمنة — ودائماً لا ترى دانة بيانات بطاقتك الكاملة ولا تحفظها.",
+    "faqpg.fb.pay2.q": "هل الدفع الإلكتروني آمن، وهل أحصل على فاتورة ضريبية؟",
+    "faqpg.fb.pay2.a": "نعم. تستخدم المدفوعات صفحة دفع مستضافة متوافقة مع PCI-DSS SAQ-A مع التحقق 3-D Secure 2 (3DS2)، وتُتحقق جميع المبالغ على الخادم وفق كتالوج Firestore بالريال السعودي. بعد الدفع تستلم فاتورة إلكترونية متوافقة مع هيئة الزكاة والضريبة والجمارك مع رمز QR توضح ضريبة القيمة المضافة 15%.",
+    "faqpg.fb.refund1.q": "ما جدول الإلغاء والاسترداد؟",
+    "faqpg.fb.refund1.a": "للرحلات والفنادق والباقات: 30 يوماً أو أكثر قبل المغادرة 10%، 14–29 يوماً 25%، 7–13 يوماً 50%، وأقل من 7 أيام 100%. أما باقات العمرة فتطبق 25% / 50% / 75% / 100% وتصاريح نسك غير قابلة للاسترداد. تُحتسب ضريبة القيمة المضافة 15% على الغرامة لا على المبلغ المسترد.",
+    "faqpg.fb.refund2.q": "كم تستغرق المبالغ المستردة للوصول إلى حسابي؟",
+    "faqpg.fb.refund2.a": "تُعالج المبالغ المستردة المعتمدة حصرياً عبر بوابة الدفع إلى البطاقة الأصلية (SNB ePay أو ميسر بصفتها مزود خدمة معتمداً من البنك الأهلي السعودي) وتظهر عادةً خلال 7–14 يوم عمل حسب البنك. وعند الأهلية يمكنك بدلاً من ذلك طلب إشعار دائن من دانة صالح لمدة 12 شهراً.",
+
+    "refundpg.hero.tag": "الإلغاء والاسترداد",
+    "refundpg.hero.title": "سياسة الإلغاء والاسترداد",
+    "refundpg.hero.sub": "شرائح إلغاء واضحة وشفافة لكل حجز في دانة — متوافقة مع أنظمة حماية المستهلك السعودية والفوترة الإلكترونية.",
+    "refundpg.hero.updated": "آخر تحديث: ديسمبر 2026",
+    "refundpg.intro.title": "التزامنا",
+    "refundpg.intro.p": "نسعى لتسوية كل طلب إلغاء بعدل وسرعة. تطابق شرائح الغرامات أدناه حاسبة الإلغاء المستخدمة في فريق العمليات لدينا، ويُوثق كل استرداد مؤكد بإشعار دائن متوافق مع هيئة الزكاة والضريبة والجمارك. ولا يحد أي شيء في هذه السياسة من حقوقك المقررة بأنظمة المملكة العربية السعودية.",
+    "refundpg.tiers.title": "جدول الإلغاء القياسي",
+    "refundpg.tiers.sub": "يطبق على الرحلات والفنادق والباقات، وتُحتسب الغرامة على مبلغ الحجز.",
+    "refundpg.tiers.badge": "شرائح متوافقة مع هيئة الزكاة والضريبة",
+    "refundpg.table.window": "الأيام قبل المغادرة",
+    "refundpg.table.penalty": "غرامة الإلغاء",
+    "refundpg.table.refund": "المبلغ المسترد للعميل",
+    "refundpg.tier1.days": "30 يوماً أو أكثر",
+    "refundpg.tier1.rate": "10%",
+    "refundpg.tier1.refund": "مبلغ الحجز ناقص الغرامة وضريبة 15% على الغرامة",
+    "refundpg.tier2.days": "14–29 يوماً",
+    "refundpg.tier2.rate": "25%",
+    "refundpg.tier2.refund": "مبلغ الحجز ناقص الغرامة وضريبة 15% على الغرامة",
+    "refundpg.tier3.days": "7–13 يوماً",
+    "refundpg.tier3.rate": "50%",
+    "refundpg.tier3.refund": "مبلغ الحجز ناقص الغرامة وضريبة 15% على الغرامة",
+    "refundpg.tier4.days": "أقل من 7 أيام",
+    "refundpg.tier4.rate": "100%",
+    "refundpg.tier4.refund": "لا يوجد استرداد — غرامة 100%",
+    "refundpg.formula": "المبلغ المسترد = مبلغ الحجز − الغرامة − (الغرامة × 15% ضريبة القيمة المضافة).",
+    "refundpg.umrah.tag": "العمرة والزيارة",
+    "refundpg.umrah.title": "جدول باقات العمرة (تصاريح نسك)",
+    "refundpg.umrah.sub": "تخضع باقات العمرة لجدول أشد صرامة لأن تصاريح نسك الصادرة ورسوم التأشيرات غير قابلة للاسترداد.",
+    "refundpg.umrah.t1.days": "30 يوماً أو أكثر",
+    "refundpg.umrah.t1.rate": "25%",
+    "refundpg.umrah.t1.refund": "مبلغ الحجز ناقص الغرامة وضريبة 15% على الغرامة",
+    "refundpg.umrah.t2.days": "14–29 يوماً",
+    "refundpg.umrah.t2.rate": "50%",
+    "refundpg.umrah.t2.refund": "مبلغ الحجز ناقص الغرامة وضريبة 15% على الغرامة",
+    "refundpg.umrah.t3.days": "7–13 يوماً",
+    "refundpg.umrah.t3.rate": "75%",
+    "refundpg.umrah.t3.refund": "مبلغ الحجز ناقص الغرامة وضريبة 15% على الغرامة",
+    "refundpg.umrah.t4.days": "أقل من 7 أيام",
+    "refundpg.umrah.t4.rate": "100%",
+    "refundpg.umrah.t4.refund": "لا يوجد استرداد — غرامة 100%",
+    "refundpg.umrah.note": "تصاريح العمرة عبر نسك والتأشيرات الصادرة وأي رسوم حكومية مدفوعة غير قابلة للاسترداد في جميع الحالات، حتى إذا كان باقي الباقة قابلاً للاسترداد.",
+    "refundpg.vat.title": "معالجة ضريبة القيمة المضافة",
+    "refundpg.vat.p": "تُحتسب ضريبة القيمة المضافة 15% على غرامة الإلغاء لا على المبلغ المسترد، وفق قواعد الفوترة الإلكترونية لدى هيئة الزكاة والضريبة والجمارك. ويُصدر إشعار دائن للمبلغ المسترد لتبقى سجلاتك مكتملة.",
+    "refundpg.timing.title": "مدة معالجة الاسترداد",
+    "refundpg.timing.p": "تُعاد المبالغ المستردة المعتمدة حصرياً عبر بوابة الدفع إلى البطاقة الأصلية المستخدمة عند الدفع (SNB ePay أو ميسر بصفتها مزود خدمة معتمداً من البنك الأهلي السعودي). وتظهر عادةً خلال 7–14 يوم عمل حسب البنك، وفق توجيهات البنك المركزي السعودي.",
+    "refundpg.credit.title": "خيار الرصيد الائتماني للسفر",
+    "refundpg.credit.p": "عند الأهلية، يمكنك اختيار إشعار دائن من دانة صالح 12 شهراً للحجوزات المستقبلية بدلاً من الاسترداد النقدي. وسيؤكد فريقنا الأهلية قبل إصداره.",
+    "refundpg.nonref.title": "بنود غير قابلة للاسترداد",
+    "refundpg.nonref.i1": "تصاريح العمرة الصادرة عبر نسك ورسوم التأشيرات الحكومية",
+    "refundpg.nonref.i2": "تذاكر الطيران بعد إصدارها وفق قواعد سعر شركة الطيران",
+    "refundpg.nonref.i3": "الليالي الفندقية المؤكدة داخل فترة الإلغاء الخاصة بالمزود",
+    "refundpg.nonref.i4": "رسوم خدمة طلبات التأشيرة المكتملة",
+    "refundpg.how.title": "كيف تطلب الإلغاء أو الاسترداد",
+    "refundpg.how.i1": "افتح «حجوزاتي» في حسابك في دانة واختر «طلب إلغاء» على الحجز.",
+    "refundpg.how.i2": "يدخل طلبك قائمة الاسترداد ويراجعه مستشار يؤكد شريحة الغرامة المطبقة.",
+    "refundpg.how.i3": "بعد الموافقة، يُعالج الاسترداد عبر بوابة الدفع إلى البطاقة الأصلية ويُؤكد بالبريد الإلكتروني مع إشعار دائن متوافق مع هيئة الزكاة والضريبة والجمارك.",
+    "refundpg.dispute.title": "النزاعات على الفواتير",
+    "refundpg.dispute.p": "إذا لاحظت خصماً غير مصرح به أو اختلافاً في الفاتورة، تواصل مع فريق الدعم فوراً. نستلم استفسارات الدفع ونرد خلال 7 أيام عمل. ووفقاً لأنظمة حماية المستهلك الصادرة عن البنك المركزي السعودي، نحقق ونصدر قرارنا خلال عشرة (10) أيام تقويمية.",
+    "refundpg.governing": "تخضع هذه السياسة لأنظمة المملكة العربية السعودية ومبادئ حماية المستهلك لدى البنك المركزي السعودي (ساما).",
+    "refundpg.cta.title": "تحتاج إلى إلغاء حجز؟",
+    "refundpg.cta.sub": "أرسل طلباً من حسابك أو تحدث مع فريقنا وسنوضح لك الخيارات.",
+    "refundpg.cta.primary": "اذهب إلى حجوزاتي",
+    "refundpg.cta.secondary": "تواصل مع الدعم",
+    "refundpg.link.payment": "اقرأ سياسة الدفع",
+    "refundpg.link.terms": "شروط الخدمة",
+
+    /* ---- Traveler dashboard refactor (2026-12) ---- */
+    "dash2.welcome": "مرحباً بعودتك",
+    "dash2.avatarAlt": "صورة المسافر",
+    "dash2.changePhoto": "تغيير صورة الملف الشخصي",
+    "dash2.verified": "موثّق",
+    "dash2.unverified": "غير موثّق",
+    "dash2.travelerFallback": "مسافر",
+    "dash2.loading": "جارٍ التحميل…",
+    "dash2.unavailable": "غير متاح",
+    "dash2.actionsAria": "إجراءات سريعة",
+    "dash2.action.packages": "استكشف الباقات",
+    "dash2.action.flights": "ابحث عن رحلة",
+    "dash2.action.customTrip": "رحلة مخصصة جديدة",
+    "dash2.avatarUploaded": "تم تحديث صورة الملف الشخصي.",
+    "dash2.avatarFailed": "تعذر رفع صورتك. يرجى تجربة صورة أصغر.",
+    "dash2.kpiAria": "ملخص المسافر",
+    "dash2.kpi.activeTrips": "الرحلات النشطة",
+    "dash2.kpi.activeTripsSub": "مؤكدة وقيد المعالجة",
+    "dash2.kpi.rewards": "رصيد نقاط دانة",
+    "dash2.kpi.paidBookings": "إجمالي الحجوزات المدفوعة",
+    "dash2.kpi.paidBookingsSub": "الدفعات المؤكدة",
+    "dash2.kpi.visa": "حالة التأشيرات والمستندات",
+    "dash2.visa.none": "لا توجد مستندات مسجلة",
+    "dash2.visa.allApproved": "جميع المستندات موافق عليها",
+    "dash2.visa.pendingCount": "{count} قيد المراجعة",
+    "dash2.visa.rejectedCount": "{count} مرفوضة",
+    "dash2.tabsAria": "أقسام لوحة التحكم",
+    "dash2.tab.trips": "الرحلات القادمة",
+    "dash2.tab.payments": "المدفوعات والفواتير",
+    "dash2.tab.shortcuts": "اختصارات البوابة",
+    "dash2.trips.loading": "جارٍ تحميل رحلاتك…",
+    "dash2.trips.emptyTitle": "لا توجد رحلات قادمة بعد",
+    "dash2.trips.emptyDesc": "عند حجز باقة أو طلب رحلة، ستظهر هنا.",
+    "dash2.trips.requestBadge": "طلب حجز",
+    "dash2.trips.reference": "المرجع",
+    "dash2.trips.departure": "المغادرة",
+    "dash2.trips.arrival": "الوصول",
+    "dash2.trips.viewTicket": "عرض التذكرة الإلكترونية",
+    "dash2.trips.routeFallback": "تفاصيل الرحلة",
+    "dash2.trips.error": "تعذر تحميل رحلاتك الآن.",
+    "dash2.status.confirmed": "مؤكد",
+    "dash2.status.processing": "قيد المعالجة",
+    "dash2.status.pending": "قيد الانتظار",
+    "dash2.status.cancelled": "ملغي",
+    "dash2.status.completed": "مكتملة",
+    "dash2.status.new": "طلب جديد",
+    "dash2.status.review": "قيد المراجعة",
+    "dash2.status.approved": "موافق عليه",
+    "dash2.status.rejected": "مرفوض",
+    "dash2.status.paid": "مدفوع",
+    "dash2.status.authorised": "مصرّح به",
+    "dash2.status.failed": "فشل الدفع",
+    "dash2.status.refunded": "مسترد",
+    "dash2.payments.loading": "جارٍ تحميل مدفوعاتك…",
+    "dash2.payments.emptyTitle": "لا توجد مدفوعات بعد",
+    "dash2.payments.emptyDesc": "ستظهر إيصالات الدفع هنا بعد أول حجز لك.",
+    "dash2.payments.error": "تعذر تحميل مدفوعاتك الآن.",
+    "dash2.pay.ref": "المرجع",
+    "dash2.pay.gateway": "بوابة الدفع",
+    "dash2.pay.date": "التاريخ",
+    "dash2.pay.amount": "المبلغ",
+    "dash2.pay.status": "الحالة",
+    "dash2.pay.card": "دفع بالبطاقة",
+    "dash2.shortcut.bookings.title": "حجوزاتي",
+    "dash2.shortcut.bookings.desc": "إدارة الرحلات القادمة وتنزيل التذاكر وطلب التعديلات.",
+    "dash2.shortcut.vault.title": "خزنة المستندات",
+    "dash2.shortcut.vault.desc": "احفظ جواز سفرك ومستندات الهوية والتأشيرات بأمان.",
+    "dash2.shortcut.rewards.title": "مكافآت دانة",
+    "dash2.shortcut.rewards.desc": "تابع نقاطك ومستواك واستبدل مكافآت السفر.",
+    "dash2.shortcut.profile.title": "الملف الشخصي والإعدادات",
+    "dash2.shortcut.profile.desc": "حدّث بياناتك ومرافقيك وإعدادات الأمان.",
+    "dash2.shortcut.open": "فتح",
+
+    /* ---- الكتالوج المباشر وحاسبة المسافة (2026-12) ---- */
+    "home.live.featured.tag": "الكتالوج المباشر",
+    "home.live.featured.title": "باقات سفر مميزة",
+    "home.live.featured.desc": "رحلات مختارة بعناية من كتالوجنا المباشر — تتحدث فور نشرها من فريقنا.",
+    "home.live.featured.loading": "جارٍ تحميل الباقات المميزة…",
+    "home.live.featured.viewAll": "استكشف غرفة المنتجات",
+    "home.live.featured.empty": "لا توجد باقات مميزة منشورة حالياً. استكشف الكتالوج الكامل.",
+    "home.live.airlines.aria": "شركات الطيران الشريكة",
+    "home.live.airlines.tag": "ناقلات رسمية",
+    "home.live.airlines.title": "شركات الطيران الشريكة",
+    "home.live.airlines.desc": "شعارات الناقلات الرسمية من سجل شركات الطيران المباشر.",
+    "home.live.airlines.loading": "جارٍ تحميل شركات الطيران الشريكة…",
+    "home.live.airlines.empty": "لا توجد شركات طيران شريكة منشورة حالياً.",
+    "home.live.flights.tag": "تذاكر طيران مباشرة",
+    "home.live.flights.title": "تذاكر طيران جاهزة للحجز",
+    "home.live.flights.desc": "مسارات حقيقية من مخزوننا مع شعارات رسمية لشركات الطيران وأسعار تشمل ضريبة القيمة المضافة 15%.",
+    "home.live.flights.loading": "جارٍ تحميل تذاكر الطيران…",
+    "home.live.flights.empty": "لا توجد تذاكر طيران منشورة حالياً. استكشف غرفة المنتجات.",
+    "home.live.offers.tag": "عروض موسمية",
+    "home.live.offers.title": "العروض والصفقات الموسمية",
+    "home.live.offers.desc": "رحلات وعطلات محدودة المدة مختارة للمسافر السعودي.",
+    "home.live.offers.loading": "جارٍ تحميل العروض الموسمية…",
+    "home.live.offers.empty": "ستظهر العروض الموسمية هنا فور نشرها.",
+    "home.live.offers.viewAll": "عرض جميع العروض",
+    "farecalc.aria": "حاسبة المسافة وأجرة الرحلة",
+    "farecalc.tag": "حاسبة المسافة وأجرة الرحلة",
+    "farecalc.title": "احسب المسافة والأجرة فوراً",
+    "farecalc.desc": "اختر مطاراتك لمعرفة المسافة الفعلية بطريقة هافرساين، ومدة الرحلة التقديرية، والأجرة حسب الدرجة، وتفصيل ضريبة القيمة المضافة 15%.",
+    "farecalc.from": "مطار المغادرة",
+    "farecalc.to": "مطار الوصول",
+    "farecalc.passengers": "عدد المسافرين",
+    "farecalc.cabin": "درجة السفر",
+    "farecalc.cabin.economy": "الاقتصادية",
+    "farecalc.cabin.premium": "الاقتصادية الممتازة",
+    "farecalc.cabin.business": "الأعمال",
+    "farecalc.cabin.first": "الأولى",
+    "farecalc.swap": "تبديل المطارات",
+    "farecalc.distance": "مسافة الرحلة",
+    "farecalc.duration": "مدة الرحلة التقديرية",
+    "farecalc.subtotal": "مجموع الأجرة",
+    "farecalc.vat": "ضريبة القيمة المضافة (15%)",
+    "farecalc.total": "الإجمالي شامل الضريبة",
+    "farecalc.note": "*تقدير فقط — يتم التحقق من الأسعار النهائية من الخادم عند الدفع.",
+    "farecalc.ctaFlights": "ابحث عن رحلات مباشرة",
+    "farecalc.ctaCheckout": "احجز هذا المسار",
+    "farecalc.sameAirport": "اختر مطارين مختلفين",
+    "farecalc.hours": "س",
+    "farecalc.minutes": "د",
+    "farecalc.airport.ruh": "الرياض (RUH)",
+    "farecalc.airport.jed": "جدة (JED)",
+    "farecalc.airport.dmm": "الدمام (DMM)",
+    "farecalc.airport.med": "المدينة المنورة (MED)",
+    "farecalc.airport.dxb": "دبي (DXB)",
+    "farecalc.airport.doh": "الدوحة (DOH)",
+    "farecalc.airport.ist": "إسطنبول (IST)",
+    "farecalc.airport.cai": "القاهرة (CAI)",
+    "farecalc.airport.lhr": "لندن (LHR)",
+    "farecalc.airport.kul": "كوالالمبور (KUL)",
+    "room.tag": "الكتالوج المباشر",
+    "room.title": "غرفة المنتجات ومستكشف الباقات",
+    "room.sub": "تصفح الباقات والرحلات والفنادق ورحلات العمرة والعروض الموسمية — جميعها بأسعار تشمل ضريبة القيمة المضافة 15%.",
+    "room.filterLabel": "تصفية حسب الفئة",
+    "room.cat.all": "الكل",
+    "room.cat.package": "الباقات",
+    "room.cat.flight": "الرحلات",
+    "room.cat.hotel": "الفنادق",
+    "room.cat.umrah": "العمرة",
+    "room.cat.offer": "العروض",
+    "room.searchLabel": "ابحث عن الوجهات",
+    "room.searchPlaceholder": "ابحث عن وجهة أو عنوان أو شركة طيران…",
+    "room.budgetLabel": "الحد الأقصى للميزانية (ريال)",
+    "room.budgetPlaceholder": "أي ميزانية",
+    "room.sortLabel": "ترتيب النتائج",
+    "room.sort.featured": "المميز أولاً",
+    "room.sort.priceAsc": "السعر: من الأقل إلى الأعلى",
+    "room.sort.priceDesc": "السعر: من الأعلى إلى الأقل",
+    "room.sort.duration": "أقصر مدة",
+    "room.compareLink": "قارن خطط الأسعار",
+    "room.loading": "جارٍ تحميل الكتالوج المباشر…",
+    "room.empty.title": "لا توجد رحلات مطابقة",
+    "room.empty.desc": "جرّب وجهة أو فئة أو ميزانية مختلفة.",
+    "room.empty.reset": "إعادة ضبط الفلاتر",
+    "room.modal.title": "المواصفات السريعة",
+    "room.modal.close": "إغلاق",
+    "room.modal.destination": "الوجهة",
+    "room.modal.duration": "المدة",
+    "room.modal.category": "الفئة",
+    "room.modal.airline": "شركة الطيران",
+    "room.modal.flightNumber": "رقم الرحلة",
+    "room.modal.route": "المسار",
+    "room.modal.distance": "المسافة",
+    "room.modal.pricing": "تفصيل السعر",
+    "room.modal.baseFare": "السعر الأساسي",
+    "room.modal.tax": "ضريبة القيمة المضافة (15%)",
+    "room.modal.total": "الإجمالي",
+    "room.modal.highlights": "أبرز مميزات الرحلة",
+    "room.modal.noHighlights": "يتم تأكيد المميزات من قبل فريق دانة.",
+    "room.modal.viewDetails": "التفاصيل الكاملة",
+    "room.modal.bookNow": "احجز الآن",
+    "room.results": "{count} رحلة متاحة",
+    "room.km": "كم",
+    "room.airlineFallback": "شركة طيران شريكة مع دانة",
+    "room.card.featured": "مميز",
+    "room.card.vatIncluded": "شامل ضريبة القيمة المضافة 15%",
+    "room.card.details": "عرض التفاصيل",
+    "room.card.book": "احجز الآن",
+    "room.card.quickSpec": "المواصفات السريعة",
+    "room.error.title": "تعذر تحميل الكتالوج",
+    "room.error.desc": "يرجى تحديث الصفحة أو المحاولة بعد قليل.",
+    "checkout.badge.mada": "مدى",
+    "checkout.badge.visa": "فيزا",
+    "checkout.badge.mastercard": "ماستركارد",
+    "footer.trust.zatca": "مرخص من هيئة الزكاة والضريبة والجمارك",
+    "footer.trust.vision": "رؤية السعودية 2030",
+    "footer.trust.iata": "معتمد من الاتحاد الدولي للنقل الجوي (IATA)",
+    "footer.trust.amadeus": "شريك أماديوس",
+    "a11y.skip": "تخطَّ إلى المحتوى الرئيسي",
+    "nav.language": "اللغة",
+    "nav.drawerAria": "قائمة التنقل",
+    "nav.menuClose": "إغلاق القائمة",
+    "nav.careers": "الوظائف والموارد البشرية",
+    "nav.reserveNow": "احجز الآن",
+    "nav.dashboard": "لوحة التحكم",
+    "nav.myBookings": "حجوزاتي",
+    "nav.documentVault": "خزنة المستندات",
+    "nav.rewards": "مكافآت دانة",
+    "nav.profileSettings": "الملف الشخصي والإعدادات",
+    "nav.paymentHistory": "عرض سجل المدفوعات",
+    "dash2.sidebar.aria": "تنقل لوحة التحكم",
+    "dash2.sidebar.overview": "نظرة عامة",
+    "dash2.sidebar.travel": "رحلاتي",
+    "dash2.sidebar.open": "فتح قائمة لوحة التحكم",
+    "dash2.sidebar.close": "إغلاق قائمة لوحة التحكم",
+    "checkout.ack.label": "أقر بأنني قرأت ووافقت على <a href=\"/payment_policy/\" target=\"_blank\" rel=\"noopener\">سياسة الدفع</a> و<a href=\"/refund-policy/\" target=\"_blank\" rel=\"noopener\">سياسة الإلغاء والاسترداد</a>. وأفهم أن التذكرة الإلكترونية/القسيمة تُصدر فوراً وخلال 24 ساعة كحد أقصى بعد تأكيد الدفع، وأن المبالغ المستردة تُعاد فقط إلى البطاقة الأصلية عبر بوابة الدفع.",
+    "checkout.ack.required": "يرجى تأكيد اطلاعك وموافقتك على سياسة الدفع وسياسة الاسترداد قبل الدفع.",
+    "checkout.gateway.activeMoyasar": "ميسر — مزود خدمة SNB ePay",
+    "checkout.gateway.activeMoyasarDesc": "مدى · فيزا · ماستركارد · 3-D Secure 2 · ريال سعودي",
+    "checkout.gateway.snb": "SNB ePay — البنك الأهلي السعودي",
+    "checkout.gateway.snbDesc": "مدى · فيزا · ماستركارد · 3-D Secure 2 · ريال سعودي",
+    "checkout.gateway.singleNote": "تكون بوابة دفع واحدة نشطة في كل وقت. تُعالج المدفوعات بالريال السعودي على صفحة البوابة المستضافة — دانة لا ترى ولا تحفظ رقم بطاقتك أو رمز CVV.",
+    "checkout.badge.snb": "SNB ePay — البنك الأهلي السعودي",
+    "checkout.badgesAria": "وسائل الدفع المدعومة",
+    "checkout.fulfillmentNote": "إصدار التذكرة الإلكترونية / قسيمة الفندق: فوراً وخلال 24 ساعة كحد أقصى بعد تأكيد الدفع. جميع الأسعار والتسويات بالريال السعودي (SAR) دون أي رسوم إضافية على بوابة الدفع.",
+    "checkout.snbDisclaimer": "يعمل البنك الأهلي السعودي (SNB) بصفته مزود بوابة الدفع الإلكتروني فقط، ولا يؤيد أو يضمن المنتجات أو الخدمات السياحية.",
+    "checkout.err.mpgsScript": "تعذر تحميل صفحة الدفع المستضافة من SNB ePay. يرجى المحاولة مرة أخرى.",
+    "footer.sla": "نرد على الاستفسارات خلال 7 أيام عمل",
+    "footer.securePayments": "مدفوعات آمنة",
+    "footer.badge.snb": "SNB ePay — البنك الأهلي السعودي",
+    "footer.snbDisclaimer": "يعمل البنك الأهلي السعودي (SNB) بصفته مزود بوابة الدفع الإلكتروني فقط، ولا يؤيد أو يضمن المنتجات أو الخدمات السياحية.",
+    "paypolicy.hero.tag": "متوافق مع البنك المركزي السعودي وهيئة الزكاة والضريبة",
+    "paypolicy.hero.title": "سياسة الدفع والفواتير",
+    "paypolicy.hero.sub": "قواعد واضحة للدفع والعملة والفوترة والاسترداد لكل حجز في دانة — متوافقة مع مبادئ حماية المستهلك للبنك المركزي السعودي (ساما) والفوترة الإلكترونية لهيئة الزكاة والضريبة والجمارك.",
+    "paypolicy.hero.updated": "آخر تحديث: ديسمبر 2026",
+    "paypolicy.entity.title": "المنشأة التجارية المرخصة",
+    "paypolicy.entity.name": "مؤسسة دانه عبدالله الدرع للتجارة",
+    "paypolicy.entity.cr": "السجل التجاري: 7053951054",
+    "paypolicy.entity.address": "الجوف – دومة الجندل، المملكة العربية السعودية",
+    "paypolicy.entity.support": "دعم العملاء: info@danahtravel.sa · +966 56 153 0997",
+    "paypolicy.entity.sla": "مدة الاستجابة للاستفسارات: نرد على استفسارات الدفع خلال 7 أيام عمل (البند 6-1 من اتفاقية SNB ePay).",
+    "paypolicy.gateway.title": "1. بوابة الدفع و SNB ePay",
+    "paypolicy.gateway.p": "تُعالج جميع المدفوعات الإلكترونية على https://danahtravel.com/ عبر بوابة دفع واحدة نشطة: SNB ePay التابعة للبنك الأهلي السعودي (الدفع المستضاف MPGS)، أو ميسر بصفتها مزود خدمة دفع معتمداً من البنك الأهلي السعودي إلى حين تفعيل بيانات SNB MPGS المباشرة. لا تكون أكثر من بوابة واحدة نشطة في أي وقت.",
+    "paypolicy.gateway.p2": "يعمل البنك الأهلي السعودي (SNB) بصفته مزود بوابة الدفع الإلكتروني فقط، ولا يؤيد أو يضمن منتجات أو خدمات دانة للسياحة والسفر.",
+    "paypolicy.gateway.pci": "نلتزم بمعيار PCI DSS SAQ-A. يُدخل رقم البطاقة (PAN) ورمز CVV فقط على صفحة الدفع المستضافة للبوابة، ولا تُجمع أو تُسجل أو تُنقل أو تُحفظ على موقعنا أو Firebase أو خوادم Cloud Run.",
+    "paypolicy.methods.title": "2. وسائل الدفع المقبولة",
+    "paypolicy.methods.mada": "بطاقات مدى للمدين والائتمان — لا يُطبق أي حد أدنى لمبلغ الطلب على معاملات مدى.",
+    "paypolicy.methods.cards": "بطاقات فيزا وماستركارد للائتمان والمدين.",
+    "paypolicy.methods.secure": "يُفرض التحقق 3-D Secure 2 (3DS2) على كل معاملة.",
+    "paypolicy.badges.title": "وسائل الدفع المقبولة",
+    "paypolicy.currency.title": "3. العملة والتسعير والرسوم الإضافية",
+    "paypolicy.currency.p": "جميع الأسعار والفواتير والتسويات بالريال السعودي (SAR). المبلغ المعروض عند الدفع هو المبلغ المخصوم بالضبط — لا يوجد حد أدنى للطلب ولا تُضاف أي رسوم إضافية على بوابة الدفع.",
+    "paypolicy.currency.vat": "تُدرج ضريبة القيمة المضافة بنسبة 15% وتُفصح بوضوح قبل الدفع وفق متطلبات الفوترة الإلكترونية لهيئة الزكاة والضريبة والجمارك. ويُصدر إشعار فاتورة إلكترونية متوافق لكل عملية دفع ناجحة.",
+    "paypolicy.fulfillment.title": "4. تسليم التذكرة الإلكترونية والقسيمة",
+    "paypolicy.fulfillment.p": "تُصدر التذاكر الإلكترونية وقسائم الفنادق/السفر فوراً بعد تأكيد الدفع، وفي جميع الأحوال خلال 24 ساعة. لا يتم تحصيل الدفع إلا مرتبطاً بإصدار التذكرة أو القسيمة، ولا يُحصّل بعد 30 يوماً.",
+    "paypolicy.refund.title": "5. الاسترداد والإلغاء",
+    "paypolicy.refund.p": "تُعالج المبالغ المستردة حصرياً عبر بوابة الدفع إلى البطاقة الأصلية المستخدمة عند الدفع. لا يُسمح بالاسترداد النقدي أو الاسترداد اليدوي للبطاقة. وتظهر المبالغ عادةً خلال 7–14 يوم عمل حسب البنك، وفق توجيهات البنك المركزي السعودي.",
+    "paypolicy.cta.refund": "اقرأ سياسة الإلغاء والاسترداد",
+    "paypolicy.records.title": "6. سجلات الدفع والمطالبات",
+    "paypolicy.records.p": "نحفظ سجلات الدفع والعميل والتفويض وتسليم التذكرة في Firestore لمدة سنتين على الأقل في سجل تدقيق غير قابل للتغيير، حتى نتمكن من الرد على طلبات الاسترجاع أو نسخ المستندات خلال 3 أيام عمل.",
+    "paypolicy.disputes.title": "7. المنازعات المالية والدعم",
+    "paypolicy.disputes.p": "في حال وجود خصم غير مصرح به أو اختلاف في الفاتورة، تواصل مع فريق الدعم على info@danahtravel.sa أو +966 56 153 0997. نستلم استفسارات الدفع ونرد خلال 7 أيام عمل، ونصدر قراراً في الشكاوى المالية خلال 10 أيام تقويمية وفق أنظمة حماية المستهلك للبنك المركزي السعودي.",
+    "refundpg.gateway.title": "استرداد عبر البوابة إلى البطاقة الأصلية",
+    "refundpg.gateway.p": "تُرسل المبالغ المستردة المعتمدة حصرياً عبر بوابة الدفع النشطة (SNB ePay أو ميسر بصفتها مزود خدمة معتمداً من البنك الأهلي السعودي) إلى البطاقة الأصلية المستخدمة عند الدفع. لا يُسمح بالاسترداد النقدي أو الاسترداد اليدوي للبطاقة. ويُستلم طلب الاسترداد واستفسارات الدفع ويُرد عليها خلال 7 أيام عمل.",
+    "refundpg.entity.title": "المنشأة التجارية ومدة الاستجابة",
+    "refundpg.entity.name": "مؤسسة دانه عبدالله الدرع للتجارة",
+    "refundpg.entity.cr": "السجل التجاري: 7053951054",
+    "refundpg.entity.address": "الجوف – دومة الجندل، المملكة العربية السعودية",
+    "refundpg.entity.support": "دعم العملاء: info@danahtravel.sa · +966 56 153 0997",
+    "refundpg.entity.sla": "مدة الاستجابة للاستفسارات: نرد على استفسارات الإلغاء والاسترداد والدفع خلال 7 أيام عمل."
   }
 };
 
@@ -1671,7 +4966,7 @@ function applyTranslations(lang) {
   // Get the dictionary for the chosen language (fallback to English if missing)
   const dict = danahI18n[lang] || danahI18n.en;
 
-  // 1. Elements with data-i18n (plain text)
+// 1. Elements with data-i18n (plain text)
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const key = el.getAttribute('data-i18n');
     if (dict[key] !== undefined) {
@@ -1720,11 +5015,163 @@ function applyTranslations(lang) {
   });
 }
 
+/* ---- RUNTIME I18N BRIDGE (for page controllers) ----------
+   Exposes the dictionaries so *-page.js modules can translate
+   runtime-injected strings (status badges, error messages, …).
+   ---------------------------------------------------------- */
+window.danahI18n = danahI18n;
+window.danahT = function (key, fallback) {
+  var lang = document.documentElement.getAttribute('lang') ||
+             localStorage.getItem('danah-lang') || 'en';
+  var dict = danahI18n[lang] || danahI18n.en;
+  var value = dict ? dict[key] : undefined;
+  if (value === undefined || value === null || value === '') {
+    return (fallback !== undefined) ? fallback : key;
+  }
+  return value;
+};
+
 // ---- INITIAL LANGUAGE ----
 (function initI18n() {
   const savedLang = localStorage.getItem('danah-lang') || 'en';
   applyTranslations(savedLang);
 })();
+
+/* ============================================================
+   UI DEVELOPER TOOL: AUTHENTICATION TOGGLE
+   Press "Shift + A" to test Logged In vs Logged Out views
+============================================================ */
+document.addEventListener('keydown', (e) => {
+    // Listen for Shift + A
+    if (e.shiftKey && e.key.toLowerCase() === 'a') {
+        const body = document.body;
+        
+        if (body.classList.contains('is-guest')) {
+            // Simulate Login
+            body.classList.remove('is-guest');
+            body.classList.add('is-authenticated');
+            console.log("UI DEV: Switched to Authenticated View");
+        } else {
+            // Simulate Logout
+            body.classList.remove('is-authenticated');
+            body.classList.add('is-guest');
+            console.log("UI DEV: Switched to Guest View");
+        }
+    }
+});
+
+/* ============================================================
+   GLOBAL ACTIVITY LOGGER
+   ============================================================ */
+async function logActivity(userId, message, icon = 'fa-circle') {
+    try {
+        const { collection, addDoc, serverTimestamp } = await import(
+            "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js"
+        );
+        const db = window.DanahFirebase.db;
+        await addDoc(collection(db, "activity_log"), {
+            uid: userId,
+            message: message,
+            icon: icon,
+            timestamp: serverTimestamp()
+        });
+    } catch (error) {
+        console.error("Activity log error:", error);
+    }
+}
+
+/* ============================================================
+   GLOBAL ADMIN SIDEBAR UNCLOAKER & ROUTE GUARD
+   ============================================================ */
+async function initAdminAccessControl() {
+    // Wait briefly for Firebase initialization on the window object
+    const checkFirebase = setInterval(() => {
+        if (window.DanahFirebase?.auth && window.DanahFirebase?.db) {
+            clearInterval(checkFirebase);
+            executeAdminCheck();
+        }
+    }, 100);
+}
+
+async function executeAdminCheck() {
+    const auth = window.DanahFirebase.auth;
+    const db = window.DanahFirebase.db;
+
+    auth.onAuthStateChanged(async (user) => {
+        const accessControlBtn = document.getElementById('nav-access-control');
+
+        if (!user) {
+            // Not logged in, ensure element stays hidden
+            if (accessControlBtn) accessControlBtn.style.display = 'none';
+            return;
+        }
+
+        try {
+            const { doc, getDoc } = await import(
+                "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js"
+            );
+            
+            const userSnap = await getDoc(doc(db, "users", user.uid));
+            const userData = userSnap.exists() ? userSnap.data() : {};
+            const isAdmin = userData.role === 'admin' || user.email === 'admin@danahtravel.sa';
+
+            if (isAdmin) {
+                // Reveal the Access Control sidebar link globally
+                if (accessControlBtn) {
+                    accessControlBtn.style.display = 'flex'; // Matches flex layout in admin nav
+                }
+            } else {
+                // Hide button for standard users
+                if (accessControlBtn) accessControlBtn.style.display = 'none';
+
+                // Hard-guard route: Kick non-admins trying to access /admin/users/ directly
+                if (window.location.pathname.includes('/admin/users')) {
+                    window.location.href = '/admin/';
+                }
+            }
+        } catch (err) {
+            console.error("Global admin clearance check failed:", err);
+        }
+    });
+}
+
+// Initialize on DOM load
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initAdminAccessControl);
+} else {
+    initAdminAccessControl();
+}
+
+
+// Expose globally so you can call it from any page
+window.logActivity = logActivity;
+
+// TEMPORARY: Seed recent activity for current user
+(function seedActivity() {
+    const user = window.DanahFirebase?.auth?.currentUser;
+    if (!user) return;
+    setTimeout(() => { // wait a tiny bit for auth to settle
+        logActivity(user.uid, "Completed booking to Dubai", "fa-plane");
+        logActivity(user.uid, "Uploaded passport document", "fa-passport");
+        logActivity(user.uid, "Earned 500 Danah Points", "fa-coins");
+    }, 2000);
+})();
+
+async function loadWeather(city = 'Riyadh', country = 'SA') {
+    const apiKey = '598ffa7d9526af543ae42f99a11d2b64'; // Replace with your key
+    const url = `https://api.openweathermap.org/data/2.5/weather?q=${city},${country}&units=metric&appid=${apiKey}`;
+    try {
+        const res = await fetch(url);
+        const data = await res.json();
+        return {
+            temp: Math.round(data.main.temp),
+            desc: data.weather[0].description,
+            icon: `https://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png`
+        };
+    } catch (e) {
+        return null;
+    }
+}
 
 // ---- UPDATE LANGUAGE WHEN SWITCHED ----
 // Modify your existing switchLang function (or add an event listener)

@@ -1,0 +1,199 @@
+---
+layout: base.njk
+title: Destinations | Danah Travel & Tourism
+description: Explore curated destinations in Saudi Arabia and around the world — flights, hotels, packages and visa support from Danah Travel.
+pageScript: /assets/js/destination-page.js
+includeHomepageScript: false
+---
+
+<!-- ============================================================
+     DESTINATIONS — published `cms_content` entries (type: destination)
+     with static fallback cards linking to /packages_pricing/ and /hotels/
+============================================================ -->
+<section class="section-py bg-2" style="min-height: 100vh; padding-top: calc(var(--nav-h) + 40px);">
+  <div class="container-xl">
+
+    <div class="text-center mb-4 reveal">
+      <span class="tag mb-2"><i class="fas fa-map-marked-alt" aria-hidden="true"></i> <span data-i18n="destpage.hero.tag">Destinations</span></span>
+      <h1 class="sec-title mb-2" style="font-size: 2.2rem;" data-i18n="destpage.hero.title">Curated destinations for every season</h1>
+      <p class="mx-auto mb-0" style="max-width: 700px; color: var(--text-muted); font-size: .95rem; line-height: 1.75;" data-i18n="destpage.hero.sub">
+        From Saudi heritage cities to European capitals and Asian islands — explore where Danah travellers are going next.
+      </p>
+    </div>
+
+    <!-- REGION FILTERS -->
+    <div class="d-flex flex-wrap justify-content-center gap-2 mb-4" id="dest-filters">
+      <button type="button" class="btn btn-blue dest-filter active" data-filter="all" data-i18n="destpage.filter.all">All destinations</button>
+      <button type="button" class="btn btn-outline-secondary dest-filter" data-filter="ksa" data-i18n="destpage.filter.ksa">Saudi Arabia</button>
+      <button type="button" class="btn btn-outline-secondary dest-filter" data-filter="gulf" data-i18n="destpage.filter.gulf">Gulf &amp; Middle East</button>
+      <button type="button" class="btn btn-outline-secondary dest-filter" data-filter="europe" data-i18n="destpage.filter.europe">Europe</button>
+      <button type="button" class="btn btn-outline-secondary dest-filter" data-filter="asia" data-i18n="destpage.filter.asia">Asia &amp; Pacific</button>
+    </div>
+
+    <div id="dest-msg" class="form-msg mb-4" style="display: none;" role="alert" aria-live="polite"></div>
+
+    <div id="dest-loading" class="text-center py-3 mb-3">
+      <div class="spinner-border spinner-border-sm me-2" style="color: var(--blue);" role="status" aria-hidden="true"></div>
+      <span style="color: var(--text-muted); font-size: .84rem;" data-i18n="destpage.loading">Loading destinations…</span>
+    </div>
+
+    <!-- Dynamic CMS destinations -->
+    <div id="dest-grid" class="row g-4"></div>
+
+    <!-- Static fallback destinations (shown until CMS entries are available) -->
+    <div id="dest-fallback" class="row g-4">
+      <div class="col-md-6 col-lg-3 dest-col" data-region="ksa">
+        <article class="glass-card dest-card h-100">
+          <div class="dest-media"><i class="fas fa-city" aria-hidden="true"></i></div>
+          <div class="p-4 d-flex flex-column flex-grow-1 text-start">
+            <span class="dest-region" data-i18n="destpage.region.ksa">Saudi Arabia</span>
+            <h3 class="h6 fw-bold mt-2 mb-1" style="color: var(--text-h);" data-i18n="destpage.fb1.name">Riyadh</h3>
+            <p class="mb-3" style="font-size: .83rem; color: var(--text-muted);" data-i18n="destpage.fb1.desc">The capital's culture, dining and desert escapes — our home base.</p>
+            <div class="mt-auto d-flex flex-wrap gap-2">
+              <a href="/packages_pricing/" class="btn-blue" style="padding: 7px 12px; font-size: .78rem;" data-i18n="destpage.card.packages">View packages</a>
+              <a href="/hotels/" class="btn-outline" style="padding: 7px 12px; font-size: .78rem;" data-i18n="destpage.card.hotels">Find hotels</a>
+            </div>
+          </div>
+        </article>
+      </div>
+      <div class="col-md-6 col-lg-3 dest-col" data-region="ksa">
+        <article class="glass-card dest-card h-100">
+          <div class="dest-media"><i class="fas fa-mountain-sun" aria-hidden="true"></i></div>
+          <div class="p-4 d-flex flex-column flex-grow-1 text-start">
+            <span class="dest-region" data-i18n="destpage.region.ksa">Saudi Arabia</span>
+            <h3 class="h6 fw-bold mt-2 mb-1" style="color: var(--text-h);" data-i18n="destpage.fb2.name">AlUla</h3>
+            <p class="mb-3" style="font-size: .83rem; color: var(--text-muted);" data-i18n="destpage.fb2.desc">Ancient tombs, stargazing and desert adventure in the heart of the Kingdom.</p>
+            <div class="mt-auto d-flex flex-wrap gap-2">
+              <a href="/packages_pricing/" class="btn-blue" style="padding: 7px 12px; font-size: .78rem;" data-i18n="destpage.card.packages">View packages</a>
+              <a href="/hotels/" class="btn-outline" style="padding: 7px 12px; font-size: .78rem;" data-i18n="destpage.card.hotels">Find hotels</a>
+            </div>
+          </div>
+        </article>
+      </div>
+      <div class="col-md-6 col-lg-3 dest-col" data-region="ksa">
+        <article class="glass-card dest-card h-100">
+          <div class="dest-media"><i class="fas fa-kaaba" aria-hidden="true"></i></div>
+          <div class="p-4 d-flex flex-column flex-grow-1 text-start">
+            <span class="dest-region" data-i18n="destpage.region.ksa">Saudi Arabia</span>
+            <h3 class="h6 fw-bold mt-2 mb-1" style="color: var(--text-h);" data-i18n="destpage.fb3.name">Makkah &amp; Madinah</h3>
+            <p class="mb-3" style="font-size: .83rem; color: var(--text-muted);" data-i18n="destpage.fb3.desc">Umrah and Ziyarah journeys with Nusuk permits, Haram-area hotels and transport.</p>
+            <div class="mt-auto d-flex flex-wrap gap-2">
+              <a href="/packages_pricing/" class="btn-blue" style="padding: 7px 12px; font-size: .78rem;" data-i18n="destpage.card.packages">View packages</a>
+              <a href="/hotels/" class="btn-outline" style="padding: 7px 12px; font-size: .78rem;" data-i18n="destpage.card.hotels">Find hotels</a>
+            </div>
+          </div>
+        </article>
+      </div>
+      <div class="col-md-6 col-lg-3 dest-col" data-region="ksa">
+        <article class="glass-card dest-card h-100">
+          <div class="dest-media"><i class="fas fa-water" aria-hidden="true"></i></div>
+          <div class="p-4 d-flex flex-column flex-grow-1 text-start">
+            <span class="dest-region" data-i18n="destpage.region.ksa">Saudi Arabia</span>
+            <h3 class="h6 fw-bold mt-2 mb-1" style="color: var(--text-h);" data-i18n="destpage.fb4.name">Jeddah &amp; the Red Sea</h3>
+            <p class="mb-3" style="font-size: .83rem; color: var(--text-muted);" data-i18n="destpage.fb4.desc">Corniche evenings, Al-Balad heritage and Red Sea diving and island escapes.</p>
+            <div class="mt-auto d-flex flex-wrap gap-2">
+              <a href="/packages_pricing/" class="btn-blue" style="padding: 7px 12px; font-size: .78rem;" data-i18n="destpage.card.packages">View packages</a>
+              <a href="/hotels/" class="btn-outline" style="padding: 7px 12px; font-size: .78rem;" data-i18n="destpage.card.hotels">Find hotels</a>
+            </div>
+          </div>
+        </article>
+      </div>
+      <div class="col-md-6 col-lg-3 dest-col" data-region="gulf">
+        <article class="glass-card dest-card h-100">
+          <div class="dest-media"><i class="fas fa-building-columns" aria-hidden="true"></i></div>
+          <div class="p-4 d-flex flex-column flex-grow-1 text-start">
+            <span class="dest-region" data-i18n="destpage.region.gulf">Gulf &amp; Middle East</span>
+            <h3 class="h6 fw-bold mt-2 mb-1" style="color: var(--text-h);" data-i18n="destpage.fb5.name">Dubai &amp; the Gulf</h3>
+            <p class="mb-3" style="font-size: .83rem; color: var(--text-muted);" data-i18n="destpage.fb5.desc">Short-haul city breaks, family attractions and shopping — 90 minutes from Riyadh.</p>
+            <div class="mt-auto d-flex flex-wrap gap-2">
+              <a href="/packages_pricing/" class="btn-blue" style="padding: 7px 12px; font-size: .78rem;" data-i18n="destpage.card.packages">View packages</a>
+              <a href="/hotels/" class="btn-outline" style="padding: 7px 12px; font-size: .78rem;" data-i18n="destpage.card.hotels">Find hotels</a>
+            </div>
+          </div>
+        </article>
+      </div>
+      <div class="col-md-6 col-lg-3 dest-col" data-region="europe">
+        <article class="glass-card dest-card h-100">
+          <div class="dest-media"><i class="fas fa-landmark" aria-hidden="true"></i></div>
+          <div class="p-4 d-flex flex-column flex-grow-1 text-start">
+            <span class="dest-region" data-i18n="destpage.region.europe">Europe</span>
+            <h3 class="h6 fw-bold mt-2 mb-1" style="color: var(--text-h);" data-i18n="destpage.fb6.name">Istanbul &amp; Türkiye</h3>
+            <p class="mb-3" style="font-size: .83rem; color: var(--text-muted);" data-i18n="destpage.fb6.desc">Where East meets West — city breaks, Bosphorus cruises and e-Visa support.</p>
+            <div class="mt-auto d-flex flex-wrap gap-2">
+              <a href="/packages_pricing/" class="btn-blue" style="padding: 7px 12px; font-size: .78rem;" data-i18n="destpage.card.packages">View packages</a>
+              <a href="/hotels/" class="btn-outline" style="padding: 7px 12px; font-size: .78rem;" data-i18n="destpage.card.hotels">Find hotels</a>
+            </div>
+          </div>
+        </article>
+      </div>
+      <div class="col-md-6 col-lg-3 dest-col" data-region="europe">
+        <article class="glass-card dest-card h-100">
+          <div class="dest-media"><i class="fas fa-clock" aria-hidden="true"></i></div>
+          <div class="p-4 d-flex flex-column flex-grow-1 text-start">
+            <span class="dest-region" data-i18n="destpage.region.europe">Europe</span>
+            <h3 class="h6 fw-bold mt-2 mb-1" style="color: var(--text-h);" data-i18n="destpage.fb7.name">London &amp; Europe</h3>
+            <p class="mb-3" style="font-size: .83rem; color: var(--text-muted);" data-i18n="destpage.fb7.desc">UK and Schengen city breaks with visa guidance from our Riyadh team.</p>
+            <div class="mt-auto d-flex flex-wrap gap-2">
+              <a href="/packages_pricing/" class="btn-blue" style="padding: 7px 12px; font-size: .78rem;" data-i18n="destpage.card.packages">View packages</a>
+              <a href="/hotels/" class="btn-outline" style="padding: 7px 12px; font-size: .78rem;" data-i18n="destpage.card.hotels">Find hotels</a>
+            </div>
+          </div>
+        </article>
+      </div>
+      <div class="col-md-6 col-lg-3 dest-col" data-region="asia">
+        <article class="glass-card dest-card h-100">
+          <div class="dest-media"><i class="fas fa-umbrella-beach" aria-hidden="true"></i></div>
+          <div class="p-4 d-flex flex-column flex-grow-1 text-start">
+            <span class="dest-region" data-i18n="destpage.region.asia">Asia &amp; Pacific</span>
+            <h3 class="h6 fw-bold mt-2 mb-1" style="color: var(--text-h);" data-i18n="destpage.fb8.name">Maldives &amp; Asia</h3>
+            <p class="mb-3" style="font-size: .83rem; color: var(--text-muted);" data-i18n="destpage.fb8.desc">Overwater villas and Asian city breaks with honeymoon and family add-ons.</p>
+            <div class="mt-auto d-flex flex-wrap gap-2">
+              <a href="/packages_pricing/" class="btn-blue" style="padding: 7px 12px; font-size: .78rem;" data-i18n="destpage.card.packages">View packages</a>
+              <a href="/hotels/" class="btn-outline" style="padding: 7px 12px; font-size: .78rem;" data-i18n="destpage.card.hotels">Find hotels</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <div id="dest-empty-filter" class="glass-card p-5 text-center mt-4" style="display: none; background: var(--bg-1); border: 1px dashed var(--border); border-radius: 18px;">
+      <i class="fas fa-map-location-dot mb-3" style="font-size: 1.8rem; color: var(--text-muted); opacity: .55;" aria-hidden="true"></i>
+      <p class="mb-0" style="color: var(--text-muted); font-size: .88rem;" data-i18n="destpage.emptyFilter">No destinations in this region yet. Try another filter.</p>
+    </div>
+
+    <!-- CTA -->
+    <div class="glass-card p-4 p-md-5 text-center mt-5 reveal" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 22px;">
+      <h2 class="h4 fw-bold mb-2" style="font-family: var(--ff-head); color: var(--text-h);" data-i18n="destpage.cta.title">Not sure where to go next?</h2>
+      <p class="mb-4 mx-auto" style="max-width: 560px; color: var(--text-muted); font-size: .88rem;" data-i18n="destpage.cta.sub">
+        Tell us your dates and travel style and our designers will suggest the right destination.
+      </p>
+      <a href="/custom_trip/" class="btn-blue px-4 py-2" style="justify-content: center;">
+        <i class="fas fa-route me-2" aria-hidden="true"></i>
+        <span data-i18n="destpage.cta.btn">Request a custom trip</span>
+      </a>
+    </div>
+
+  </div>
+</section>
+
+<style>
+  .dest-filter { padding: 8px 16px; font-size: .82rem; font-weight: 600; border-radius: 99px; }
+  .dest-card {
+    background: var(--bg-1); border: 1px solid var(--border); border-radius: 20px;
+    overflow: hidden; display: flex; flex-direction: column;
+    transition: transform .2s ease, border-color .2s ease;
+  }
+  .dest-card:hover { transform: translateY(-3px); border-color: rgba(59,130,246,.35); }
+  .dest-media {
+    height: 145px; background: linear-gradient(135deg, #0B1426, #1A3A8A);
+    display: flex; align-items: center; justify-content: center;
+    color: rgba(255,255,255,.6); font-size: 1.9rem; overflow: hidden;
+  }
+  .dest-media img { width: 100%; height: 100%; object-fit: cover; }
+  .dest-region {
+    display: inline-flex; align-self: flex-start; align-items: center;
+    font-size: .65rem; font-weight: 800; text-transform: uppercase; letter-spacing: .4px;
+    padding: 3px 10px; border-radius: 99px;
+    background: rgba(59,130,246,.12); color: var(--blue);
+  }
+</style>

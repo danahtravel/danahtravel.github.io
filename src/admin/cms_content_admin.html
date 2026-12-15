@@ -1,0 +1,144 @@
+---
+layout: admin/base.njk
+title: Danah | CMS Content
+description: Bilingual editor for public site banners, destinations, FAQs and travel guides.
+permalink: /admin/cms_content_admin/
+pageScript: /admin/js/cms-content-page.js
+---
+
+<div class="page-head">
+  <div>
+    <div class="breadcrumb">
+      <span data-i18n="admin.breadcrumb.admin">Admin</span><span class="sep">/</span>
+      <span data-i18n="admin.dept.catalog">Catalog &amp; Pricing</span><span class="sep">/</span>
+      <span class="current" data-i18n="admin.sidebar.cmsContent">CMS Content</span>
+    </div>
+    <h1 data-i18n="admin.cms.title">CMS Content</h1>
+    <div style="font-size:.8rem;color:var(--text-muted);" data-i18n="admin.cms.subtitle">Bilingual banners, destinations, FAQs and travel guides for the public site.</div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <button class="btn-outline" id="cms-refresh" style="padding:8px 16px;font-size:.8rem;">
+      <i class="fas fa-rotate"></i> <span data-i18n="admin.cms.refresh">Refresh</span>
+    </button>
+    <button class="btn-blue" id="cms-new" style="padding:8px 16px;font-size:.8rem;">
+      <i class="fas fa-plus"></i> <span data-i18n="admin.cms.newEntry">New entry</span>
+    </button>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-xl-3 col-sm-6">
+    <div class="kpi-card k-blue">
+      <div class="kpi-label" data-i18n="admin.cms.kpiTotal">Total entries</div>
+      <div class="kpi-value" id="cms-kpi-total">0</div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-sm-6">
+    <div class="kpi-card k-green">
+      <div class="kpi-label" data-i18n="admin.cms.kpiPublished">Published</div>
+      <div class="kpi-value" id="cms-kpi-published">0</div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-sm-6">
+    <div class="kpi-card k-amber">
+      <div class="kpi-label" data-i18n="admin.cms.kpiDraft">Draft</div>
+      <div class="kpi-value" id="cms-kpi-draft">0</div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-sm-6">
+    <div class="kpi-card k-red">
+      <div class="kpi-label" data-i18n="admin.cms.kpiMissingAr">Missing Arabic</div>
+      <div class="kpi-value" id="cms-kpi-missing-ar">0</div>
+    </div>
+  </div>
+</div>
+
+<!-- EDITOR -->
+<div class="ops-card" id="cms-editor-card" style="display:none;">
+  <div class="ops-head">
+    <div class="section-head" data-i18n="admin.cms.editor">Content editor</div>
+    <span class="status-badge blue" data-i18n="admin.cms.editorBadge">English + Arabic</span>
+  </div>
+  <form id="cms-form" style="padding:20px 24px;">
+    <input type="hidden" id="cms-edit-id">
+    <div class="row g-3">
+      <div class="col-md-3">
+        <label class="form-label" for="cms-type" data-i18n="admin.cms.type">Content type</label>
+        <select id="cms-type" class="form-select">
+          <option value="banner" data-i18n="admin.cms.banner">Banner</option>
+          <option value="destination" data-i18n="admin.cms.destination">Destination</option>
+          <option value="faq" data-i18n="admin.cms.faq">FAQ</option>
+          <option value="guide" data-i18n="admin.cms.guide">Travel guide</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label" for="cms-slug" data-i18n="admin.cms.slug">Slug / key</label>
+        <input type="text" id="cms-slug" class="form-control" placeholder="ramadan-umrah-2027">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label" for="cms-image" data-i18n="admin.cms.image">Image URL</label>
+        <input type="text" id="cms-image" class="form-control" placeholder="/media/images/banners/umrah.webp">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label" for="cms-status" data-i18n="admin.cms.status">Status</label>
+        <select id="cms-status" class="form-select">
+          <option value="published" data-i18n="admin.cms.published">Published</option>
+          <option value="draft" data-i18n="admin.cms.draft">Draft</option>
+        </select>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label" for="cms-title-en" data-i18n="admin.cms.titleEn">Title (English)</label>
+        <input type="text" id="cms-title-en" class="form-control" placeholder="Ramadan Umrah 2027" required>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="cms-title-ar" data-i18n="admin.cms.titleAr">Title (Arabic)</label>
+        <input type="text" id="cms-title-ar" class="form-control" dir="rtl" placeholder="عمرة رمضان ٢٠٢٧">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="cms-body-en" data-i18n="admin.cms.bodyEn">Body (English)</label>
+        <textarea id="cms-body-en" class="form-control" rows="4" placeholder="Describe the content shown on the public site."></textarea>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="cms-body-ar" data-i18n="admin.cms.bodyAr">Body (Arabic)</label>
+        <textarea id="cms-body-ar" class="form-control" rows="4" dir="rtl" placeholder="وصف المحتوى المعروض على الموقع العام."></textarea>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-top:16px;justify-content:flex-end;">
+      <button type="button" class="btn-outline" id="cms-cancel" data-i18n="admin.cms.cancel">Cancel</button>
+      <button type="submit" class="btn-blue">
+        <i class="fas fa-save"></i> <span data-i18n="admin.cms.save">Save entry</span>
+      </button>
+    </div>
+  </form>
+</div>
+
+<!-- LIST -->
+<div class="ops-card">
+  <div class="ops-head">
+    <div class="tab-strip" id="cms-tabs">
+      <button class="t-tab on" data-filter="all" onclick="cmsSetFilter(this,'all')" data-i18n="admin.cms.all">All</button>
+      <button class="t-tab" data-filter="banner" onclick="cmsSetFilter(this,'banner')" data-i18n="admin.cms.banner">Banner</button>
+      <button class="t-tab" data-filter="destination" onclick="cmsSetFilter(this,'destination')" data-i18n="admin.cms.destination">Destination</button>
+      <button class="t-tab" data-filter="faq" onclick="cmsSetFilter(this,'faq')" data-i18n="admin.cms.faq">FAQ</button>
+      <button class="t-tab" data-filter="guide" onclick="cmsSetFilter(this,'guide')" data-i18n="admin.cms.guide">Travel guide</button>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="table-admin">
+      <thead>
+        <tr>
+          <th data-i18n="admin.cms.type">Content type</th>
+          <th data-i18n="admin.cms.titleEn">Title (English)</th>
+          <th data-i18n="admin.cms.titleAr">Title (Arabic)</th>
+          <th data-i18n="admin.cms.status">Status</th>
+          <th data-i18n="admin.cms.actions">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="cms-tbody">
+        <tr><td colspan="5" class="text-center py-5" data-i18n="admin.cms.loading">Loading content…</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>

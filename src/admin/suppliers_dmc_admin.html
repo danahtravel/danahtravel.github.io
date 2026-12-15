@@ -1,0 +1,97 @@
+---
+layout: admin/base.njk
+title: Danah | Suppliers & DMCs
+description: Track third-party airlines, hotels and destination management companies across the booking pipeline.
+permalink: /admin/suppliers_dmc_admin/
+pageScript: /admin/js/suppliers-dmc-page.js
+---
+
+<div class="page-head">
+  <div>
+    <div class="breadcrumb">
+      <span data-i18n="admin.breadcrumb.admin">Admin</span><span class="sep">/</span>
+      <span data-i18n="admin.dept.bookings">Bookings &amp; Fulfillment</span><span class="sep">/</span>
+      <span class="current" data-i18n="admin.sidebar.suppliers">Suppliers &amp; DMCs</span>
+    </div>
+    <h1 data-i18n="admin.suppliers.title">Suppliers &amp; DMCs</h1>
+    <div style="font-size:.8rem;color:var(--text-muted);" data-i18n="admin.suppliers.subtitle">Airlines, hotels and destination management companies by booking stage.</div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <button class="btn-outline" id="btn-refresh-suppliers" style="padding:8px 16px;font-size:.8rem;">
+      <i class="fas fa-rotate"></i> <span data-i18n="admin.suppliers.refresh">Refresh</span>
+    </button>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-xl col-md-4 col-6">
+    <div class="kpi-card k-blue">
+      <div class="kpi-label" data-i18n="admin.suppliers.requested">Requested</div>
+      <div class="kpi-value" id="sup-count-requested">0</div>
+    </div>
+  </div>
+  <div class="col-xl col-md-4 col-6">
+    <div class="kpi-card k-blue">
+      <div class="kpi-label" data-i18n="admin.suppliers.quoted">Quoted</div>
+      <div class="kpi-value" id="sup-count-quoted">0</div>
+    </div>
+  </div>
+  <div class="col-xl col-md-4 col-6">
+    <div class="kpi-card k-amber">
+      <div class="kpi-label" data-i18n="admin.suppliers.optioned">Optioned</div>
+      <div class="kpi-value" id="sup-count-optioned">0</div>
+    </div>
+  </div>
+  <div class="col-xl col-md-4 col-6">
+    <div class="kpi-card k-green">
+      <div class="kpi-label" data-i18n="admin.suppliers.confirmed">Confirmed</div>
+      <div class="kpi-value" id="sup-count-confirmed">0</div>
+    </div>
+  </div>
+  <div class="col-xl col-md-4 col-6">
+    <div class="kpi-card k-green">
+      <div class="kpi-label" data-i18n="admin.suppliers.paid">Paid</div>
+      <div class="kpi-value" id="sup-count-paid">0</div>
+    </div>
+  </div>
+</div>
+
+<div class="ops-card">
+  <div class="ops-head">
+    <div class="section-head" data-i18n="admin.suppliers.pipeline">Supplier pipeline</div>
+    <div class="filter-bar">
+      <select class="filter-select" id="supplier-type-filter">
+        <option value="all" data-i18n="admin.suppliers.allTypes">All types</option>
+        <option value="airline" data-i18n="admin.suppliers.airline">Airline</option>
+        <option value="hotel" data-i18n="admin.suppliers.hotel">Hotel</option>
+        <option value="dmc" data-i18n="admin.suppliers.dmc">DMC</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table-admin">
+      <thead>
+        <tr>
+          <th data-i18n="admin.suppliers.name">Supplier</th>
+          <th data-i18n="admin.suppliers.type">Type</th>
+          <th data-i18n="admin.suppliers.stage">Stage</th>
+          <th data-i18n="admin.suppliers.contact">Contact</th>
+          <th data-i18n="admin.suppliers.amount">Amount (SAR)</th>
+          <th data-i18n="admin.suppliers.updated">Updated</th>
+        </tr>
+      </thead>
+      <tbody id="suppliers-table-body">
+        <tr><td colspan="6" class="text-center py-5" data-i18n="admin.suppliers.loading">Loading supplier pipeline…</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<datalist id="supplier-stage-options">
+  <option value="requested"></option>
+  <option value="quoted"></option>
+  <option value="optioned"></option>
+  <option value="confirmed"></option>
+  <option value="paid"></option>
+</datalist>

@@ -94,71 +94,56 @@ includeHomepageScript: false   # ← prevents index-page.js from loading
     <!-- 3 package cards -->
     <div class="row g-4 mb-2">
       <!-- Economy -->
-      <div class="col-md-6 col-lg-4">
-        <div class="price-card reveal">
-          <div class="icon-box mb-3"><i class="fas fa-plane"></i></div>
-          <div class="price-name" data-i18n="packages.economy.name">Economy Explorer</div>
-          <div class="price-val"><sup>SAR </sup><span class="pkg-price" data-7="990" data-10="1390" data-14="1790">990</span></div>
-          <div class="price-val" style="font-size:.75rem;font-weight:600;color:var(--text-muted);font-family:var(--ff-body);margin-top:4px;" data-i18n-html="packages.economy.perPersonNights">per person · <span class="pkg-nights">7</span> nights</div>
-          <p class="price-desc" data-i18n="packages.economy.desc">Perfect for solo travellers and couples exploring popular Gulf and regional destinations on a smart budget.</p>
-          <ul class="price-feats">
-            <li><i class="fas fa-check pf-icon yes"></i><span data-i18n="packages.economy.feats.flights">Economy class flights (2 checked bags)</span></li>
-            <li><i class="fas fa-check pf-icon yes"></i><span data-i18n="packages.economy.feats.hotel">3-star hotel accommodation</span></li>
-            <li><i class="fas fa-check pf-icon yes"></i><span data-i18n="packages.economy.feats.transfers">Shared airport transfers</span></li>
-            <li><i class="fas fa-check pf-icon yes"></i><span data-i18n="packages.economy.feats.insurance">Basic travel insurance</span></li>
-            <li><i class="fas fa-check pf-icon yes"></i><span data-i18n="packages.economy.feats.support">24/7 customer support</span></li>
-            <li><i class="fas fa-times pf-icon no"></i><span style="color:var(--text-muted);" data-i18n="packages.economy.feats.visa">Visa processing</span></li>
-            <li><i class="fas fa-times pf-icon no"></i><span style="color:var(--text-muted);" data-i18n="packages.economy.feats.tours">Guided tours</span></li>
-            <li><i class="fas fa-times pf-icon no"></i><span style="color:var(--text-muted);" data-i18n="packages.economy.feats.meals">Meals included</span></li>
-          </ul>
-          <a href="index.html#booking" class="btn-pf btn-pf-outline" data-i18n="packages.economy.btn">Book Economy <i class="fas fa-arrow-right ms-1"></i></a>
-        </div>
-      </div>
+			  <!-- Admin CRUD Controls (Hidden by default, unlocked via Firebase Claims) -->
+		<div id="admin-crud-controls" style="display: none; margin-bottom: 24px;" class="text-end">
+		  <button class="btn-blue" data-bs-toggle="modal" data-bs-target="#crudPackageModal">
+			<i class="fas fa-plus"></i> Create New Package
+		  </button>
+		</div>
 
-      <!-- Business (Featured) -->
-      <div class="col-md-6 col-lg-4">
-        <div class="price-card feat reveal d1">
-          <div class="price-pop" data-i18n="packages.business.popular"><i class="fas fa-star me-1"></i> Most Popular</div>
-          <div class="icon-box mb-3" style="background:var(--blue);color:#fff;"><i class="fas fa-briefcase"></i></div>
-          <div class="price-name" data-i18n="packages.business.name">Business Traveller</div>
-          <div class="price-val"><sup>SAR </sup><span class="pkg-price" data-7="2490" data-10="3290" data-14="4190">2,490</span></div>
-          <div class="price-val" style="font-size:.75rem;font-weight:600;color:var(--text-muted);font-family:var(--ff-body);margin-top:4px;" data-i18n-html="packages.business.perPersonNights">per person · <span class="pkg-nights">7</span> nights</div>
-          <p class="price-desc" data-i18n="packages.business.desc">The ideal balance of comfort and value for families and frequent travellers wanting the full experience.</p>
-          <ul class="price-feats">
-            <li><i class="fas fa-check pf-icon yes"></i><span data-i18n="packages.business.feats.flights">Business class flights (30kg bags)</span></li>
-            <li><i class="fas fa-check pf-icon yes"></i><span data-i18n="packages.business.feats.hotel">5-star hotel accommodation</span></li>
-            <li><i class="fas fa-check pf-icon yes"></i><span data-i18n="packages.business.feats.transfers">Private airport transfers</span></li>
-            <li><i class="fas fa-check pf-icon yes"></i><span data-i18n="packages.business.feats.insurance">Premium travel insurance</span></li>
-            <li><i class="fas fa-check pf-icon yes"></i><span data-i18n="packages.business.feats.visa">Visa processing included</span></li>
-            <li><i class="fas fa-check pf-icon yes"></i><span data-i18n="packages.business.feats.tours">2 guided city tours</span></li>
-            <li><i class="fas fa-star pf-icon star"></i><span data-i18n="packages.business.feats.meals">Breakfast & dinner daily</span></li>
-            <li><i class="fas fa-times pf-icon no"></i><span style="color:var(--text-muted);" data-i18n="packages.business.feats.lounge">Airport lounge access</span></li>
-          </ul>
-          <a href="index.html#booking" class="btn-pf btn-pf-fill" data-i18n="packages.business.btn">Book Business <i class="fas fa-arrow-right ms-1"></i></a>
-        </div>
-      </div>
+		<!-- Dynamic Store Grid (Hydrated by packages-store-client.js) -->
+		<div id="dynamic-packages-grid" class="row g-4 justify-content-center" style="min-height: 400px;">
+		  <div class="col-12 text-center p-5">
+			<i class="fas fa-circle-notch fa-spin fa-2x text-muted mb-3"></i>
+			<p style="color: var(--text-muted);">Synchronizing catalog...</p>
+		  </div>
+		</div>
 
-      <!-- Premium -->
-      <div class="col-md-6 col-lg-4">
-        <div class="price-card reveal d2">
-          <div class="icon-box mb-3"><i class="fas fa-crown"></i></div>
-          <div class="price-name" data-i18n="packages.premium.name">Premium Elite</div>
-          <div class="price-val"><sup>SAR </sup><span class="pkg-price" data-7="5200" data-10="7000" data-14="9200">5,200</span></div>
-          <div class="price-val" style="font-size:.75rem;font-weight:600;color:var(--text-muted);font-family:var(--ff-body);margin-top:4px;" data-i18n-html="packages.premium.perPersonNights">per person · <span class="pkg-nights">7</span> nights</div>
-          <p class="price-desc" data-i18n="packages.premium.desc">Total luxury from door to door. First-class flights, five-star resorts, and a personal concierge dedicated to every detail.</p>
-          <ul class="price-feats">
-            <li><i class="fas fa-check pf-icon yes"></i><span data-i18n="packages.premium.feats.flights">First class flights (40kg bags)</span></li>
-            <li><i class="fas fa-check pf-icon yes"></i><span data-i18n="packages.premium.feats.hotel">Luxury resort suite</span></li>
-            <li><i class="fas fa-check pf-icon yes"></i><span data-i18n="packages.premium.feats.transfers">Limousine transfers</span></li>
-            <li><i class="fas fa-check pf-icon yes"></i><span data-i18n="packages.premium.feats.insurance">VIP comprehensive insurance</span></li>
-            <li><i class="fas fa-check pf-icon yes"></i><span data-i18n="packages.premium.feats.visa">Express visa processing</span></li>
-            <li><i class="fas fa-check pf-icon yes"></i><span data-i18n="packages.premium.feats.tours">Unlimited private tours</span></li>
-            <li><i class="fas fa-star pf-icon star"></i><span data-i18n="packages.premium.feats.meals">All meals, drinks & minibar</span></li>
-            <li><i class="fas fa-star pf-icon star"></i><span data-i18n="packages.premium.feats.lounge">Airport lounge access (worldwide)</span></li>
-          </ul>
-          <a href="index.html#booking" class="btn-pf btn-pf-outline" data-i18n="packages.premium.btn">Book Premium <i class="fas fa-arrow-right ms-1"></i></a>
-        </div>
-      </div>
+		<!-- Admin CRUD Modal (Bootstrap 5) -->
+		<div class="modal fade" id="crudPackageModal" tabindex="-1" aria-hidden="true">
+		  <div class="modal-dialog modal-lg">
+			<div class="modal-content" style="background: var(--bg-card); border: 1px solid var(--border);">
+			  <div class="modal-header">
+				<h5 class="modal-title" style="color: var(--text-h); font-family: var(--ff-head);">Package Configuration</h5>
+				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+			  </div>
+			  <div class="modal-body">
+				<form id="form-crud-package">
+				  <input type="hidden" id="crud-pkg-id">
+				  <div class="row g-3">
+					<div class="col-md-8">
+					  <label class="form-label">Title (EN)</label>
+					  <input type="text" id="crud-title-en" class="form-control" required>
+					</div>
+					<div class="col-md-4">
+					  <label class="form-label">Price (SAR)</label>
+					  <input type="number" id="crud-price" class="form-control" required>
+					</div>
+					<div class="col-12">
+					  <label class="form-label">Description (EN)</label>
+					  <textarea id="crud-desc-en" class="form-control" rows="3"></textarea>
+					</div>
+					<!-- Add additional schema fields (duration, featured, type) as needed -->
+				  </div>
+				</form>
+			  </div>
+			  <div class="modal-footer">
+				<button type="button" class="btn-outline" data-bs-dismiss="modal">Cancel</button>
+				<button type="button" id="btn-save-package" class="btn-blue">Commit to Database</button>
+			  </div>
+			</div>
+		  </div>
+		</div>
     </div>
 
     <!-- Compare toggle -->
@@ -374,9 +359,9 @@ includeHomepageScript: false   # ← prevents index-page.js from loading
 
           <div class="calc-note" data-i18n="packages.calculator.result.note">Estimate based on average seasonal pricing. Actual fares may vary by airline availability, date, and current promotions. Visa fees shown for Saudi passport holders.</div>
 
-          <button class="btn-get-quote" onclick="showToast('success','Quote Request Sent!','A Danah consultant will call you within 2 hours with a confirmed price for this itinerary.')" data-i18n="packages.calculator.get_quote_btn">
-            <i class="fas fa-paper-plane"></i> Get a Confirmed Quote
-          </button>
+          <button class="btn-get-quote" onclick="submitCustomQuoteRequest()" data-i18n="packages.calculator.get_quote_btn">
+			  <i class="fas fa-paper-plane"></i> Get a Confirmed Quote
+			</button>
         </div>
       </div>
     </div>
@@ -384,37 +369,34 @@ includeHomepageScript: false   # ← prevents index-page.js from loading
 </section>
 
 <!-- ============================================================
-     DESTINATION PRICING
+     DYNAMIC DESTINATIONS GRID & FILTERS
 ============================================================ -->
-<section id="destinations" class="section-py bg-2" aria-label="Destination pricing" data-i18n-aria-label="packages.destinations.aria">
+<section id="destinations" class="section-py bg-2" aria-labelledby="dest-h">
   <div class="container-xl">
-    <div class="text-center mb-4">
-      <span class="pg-tag" data-i18n="packages.destinations.tag"><i class="fas fa-globe"></i> Destination Prices</span>
-      <h2 class="pg-title" data-i18n="packages.destinations.title">Flight Prices from Riyadh</h2>
-      <p class="pg-sub" data-i18n="packages.destinations.sub">Economy one-way fares and 7-night package starting prices. All prices depart from King Khalid International Airport (RUH).</p>
+    <div class="sec-header text-center mb-5">
+      <span class="tag"><i class="fas fa-map-marked-alt"></i> <span data-i18n="packages.dynamic.tag">Destinations</span></span>
+      <h2 class="sec-title" id="dest-h" data-i18n="packages.dynamic.title">Explore Curated Packages</h2>
+      <p class="sec-sub mx-auto" data-i18n="packages.dynamic.sub">Filter by region to find the perfect getaway. Prices include flights, luxury accommodation, and standard tours.</p>
     </div>
 
-    <!-- Search -->
-    <div class="dest-search-wrap">
-      <input type="text" class="dest-search" id="dest-search" data-i18n-placeholder="packages.destinations.search_placeholder" placeholder="Search destination…" oninput="filterSearch()">
-      <i class="fas fa-search dest-search-icon"></i>
+    <!-- Active Region Filters -->
+    <div class="d-flex justify-content-center flex-wrap gap-2 mb-5" id="region-filters">
+      <button class="btn filter-btn btn-blue active" data-region="all" data-i18n="packages.filter.all">All Destinations</button>
+      <button class="btn filter-btn btn-outline-secondary" data-region="gulf" data-i18n="packages.filter.gulf">GCC & Middle East</button>
+      <button class="btn filter-btn btn-outline-secondary" data-region="europe" data-i18n="packages.filter.europe">Europe & UK</button>
+      <button class="btn filter-btn btn-outline-secondary" data-region="asia" data-i18n="packages.filter.asia">Asia Pacific</button>
     </div>
 
-    <!-- Region filters -->
-    <div class="dest-filter-bar">
-      <button class="df-btn on" onclick="setFilter('all',this)" data-i18n="packages.destinations.filter_all"><i class="fas fa-earth-americas"></i> All Destinations <span class="df-count" id="count-all">27</span></button>
-      <button class="df-btn" onclick="setFilter('gulf',this)" data-i18n="packages.destinations.filter_gulf"><i class="fas fa-mosque"></i> Gulf <span class="df-count">7</span></button>
-      <button class="df-btn" onclick="setFilter('europe',this)" data-i18n="packages.destinations.filter_europe"><i class="fas fa-landmark"></i> Europe <span class="df-count">8</span></button>
-      <button class="df-btn" onclick="setFilter('asia',this)" data-i18n="packages.destinations.filter_asia"><i class="fas fa-torii-gate"></i> Asia <span class="df-count">7</span></button>
-      <button class="df-btn" onclick="setFilter('americas',this)" data-i18n="packages.destinations.filter_americas"><i class="fas fa-flag-usa"></i> Americas <span class="df-count">3</span></button>
-      <button class="df-btn" onclick="setFilter('africa',this)" data-i18n="packages.destinations.filter_africa"><i class="fas fa-sun"></i> Africa <span class="df-count">2</span></button>
+    <!-- The JavaScript Render Target -->
+    <div class="row g-4" id="packages-grid">
+      <!-- Cards will be dynamically injected here by packages-pricing-page.js -->
     </div>
-
-    <div class="dest-count-label" id="dest-count-label"></div>
-    <div class="dest-grid" id="dest-grid"></div>
   </div>
 </section>
 
+<!-- ============================================================
+     PRICE ALERT SUBSCRIPTION ENGINE (Deleted) / Replaced by MINISTORE Dynamic Grid
+============================================================ -->
 <!-- ============================================================
      ADD-ON SERVICES
 ============================================================ -->
@@ -539,7 +521,7 @@ includeHomepageScript: false   # ← prevents index-page.js from loading
             <li><i class="fas fa-times" style="color:var(--text-muted);margin-top:3px;flex-shrink:0;font-size:.78rem;"></i><span style="color:var(--text-muted);" data-i18n="packages.membership.free.feats.early_access">Early access to deals</span></li>
             <li><i class="fas fa-times" style="color:var(--text-muted);margin-top:3px;flex-shrink:0;font-size:.78rem;"></i><span style="color:var(--text-muted);" data-i18n="packages.membership.free.feats.dedicated">Dedicated consultant</span></li>
           </ul>
-          <a href="auth/signup.html" class="btn-pf btn-pf-outline" data-i18n="packages.membership.free.btn">Create Free Account</a>
+          <a href="/register/" class="btn-pf btn-pf-outline" data-i18n="packages.membership.free.btn">Create Free Account</a>
         </div>
       </div>
 
@@ -590,7 +572,65 @@ includeHomepageScript: false   # ← prevents index-page.js from loading
     <p style="text-align:center;margin-top:24px;font-size:.8rem;color:var(--text-muted);" data-i18n="packages.membership.guarantee">All memberships include a 30-day money-back guarantee. Cancel anytime.</p>
   </div>
 </section>
-
+<!-- ============================================================
+     AMADEUS GDS INQUIRY
+============================================================ -->
+<section id="gds-inquiry" class="section-py" aria-labelledby="gds-h">
+  <div class="container-xl">
+    <div class="row g-5 align-items-center">
+      <div class="col-lg-5 reveal-left">
+        <span class="tag"><i class="fas fa-plane-departure"></i> Live Flight Inquiry</span>
+        <h2 class="sec-title" id="gds-h">Search Real‑Time Fares</h2>
+        <p>Powered by Amadeus GDS — get live pricing and availability from hundreds of airlines.</p>
+        <div class="d-flex align-items-center gap-3 mt-4">
+		  <img src="/media/images/logos/Amadeus_(CRS)_Logo.svg" alt="Amadeus" style="height: 32px;">
+		  <img src="/media/images/logos/IATA_logo.svg" alt="IATA" style="height: 28px;">
+		  <div style="font-size:0.8rem; color: var(--text-muted);">IATA: 73105402<br>Amadeus Office ID: AJFS22125</div>
+		</div>
+      </div>
+      <div class="col-lg-7 reveal-right">
+        <div class="booking-wrap card-base p-4">
+          <form id="gds-form" novalidate>
+            <div class="row g-3">
+              <div class="col-sm-6">
+                <label class="form-label">From</label>
+                <input type="text" class="form-control" id="gds-from" placeholder="Airport code (e.g. RUH)" required>
+              </div>
+              <div class="col-sm-6">
+                <label class="form-label">To</label>
+                <input type="text" class="form-control" id="gds-to" placeholder="Airport code (e.g. DXB)" required>
+              </div>
+              <div class="col-sm-6">
+                <label class="form-label">Departure Date</label>
+                <input type="date" class="form-control" id="gds-depart" required>
+              </div>
+              <div class="col-sm-6">
+                <label class="form-label">Return Date (optional)</label>
+                <input type="date" class="form-control" id="gds-return">
+              </div>
+              <div class="col-sm-6">
+                <label class="form-label">Passengers</label>
+                <select class="form-select" id="gds-pax">
+                  <option>1</option><option>2</option><option>3</option><option>4</option><option>5+</option>
+                </select>
+              </div>
+              <div class="col-sm-6">
+                <label class="form-label">Cabin</label>
+                <select class="form-select" id="gds-cabin">
+                  <option>Economy</option><option>Premium Economy</option><option>Business</option><option>First</option>
+                </select>
+              </div>
+              <div class="col-12">
+                <button type="submit" class="btn-blue w-100"><i class="fas fa-search"></i> Search Live Fares</button>
+              </div>
+            </div>
+          </form>
+          <div id="gds-results" class="mt-4" style="display:none;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
 <!-- ============================================================
      PRICE ALERT / NEWSLETTER
 ============================================================ -->
@@ -647,3 +687,4 @@ includeHomepageScript: false   # ← prevents index-page.js from loading
 <!-- SCRIPTS -->
 <script src="/assets/libs/jquery/dist/jquery.min.js"></script>
 <script src="/assets/libs/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script type="module" src="/assets/js/packages-store-client.js"></script>

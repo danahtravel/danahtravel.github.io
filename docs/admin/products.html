@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  
+  <link rel="stylesheet" href="/assets/css/main.css?v=20260712">
+  <link rel="preload" href="/assets/webfonts/Purista.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="/assets/webfonts/Janna_LT_Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="/assets/css/print.css?v=20260712" media="print">
+  <link rel="canonical" href="/admin/products.html">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#3B82F6">
+
+  <title>Danah | Product Management</title>
+
+  <link rel="icon" type="image/svg+xml" href="/media/images/logos/favicon.svg">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
+  
+  
+  <script>
+    (function() {
+      const html = document.documentElement;
+      const lang = html.getAttribute('lang');
+      html.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+      if (!localStorage.getItem('danah-lang')) {
+        localStorage.setItem('danah-lang', lang || 'en');
+      }
+    })();
+  </script>
+</head>
+<body class="admin-body">
+  
+  <noscript>
+    <div style="background:#FEF3C7;color:#92400E;padding:12px 20px;text-align:center;font-weight:600;">
+      JavaScript is required for the full Danah experience. Please enable it in your browser settings.
+    </div>
+  </noscript>
+
+  <div id="preloader" role="status" aria-live="polite" aria-label="Loading Danah Travel">
+    <div class="pre-logo">Danah</div>
+    <div class="pre-bar"><div class="pre-fill"></div></div>
+    <div class="pre-label" data-i18n="preloader.label">Loading Experience…</div>
+  </div>
+
+  <div id="cursor-dot" aria-hidden="true"></div>
+  <div id="cursor-ring" aria-hidden="true"></div>
+
+  
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- ============================================================  ADMIN COMMAND CENTER ZONE -->
+  
+  <div class="cmdpal-backdrop" id="cmdpal">
+    <div class="cmdpal">
+      <div class="cmdpal-search">
+        <i class="fas fa-search" style="color:var(--text-muted);"></i>
+        <input type="text" id="cmdpal-input" placeholder="Search bookings, clients, PNR, visa ID…" autocomplete="off">
+        <kbd class="kbd">ESC</kbd>
+      </div>
+      <div class="cmdpal-results" id="cmdpal-results">
+        <!-- command palette results filled by JS -->
+      </div>
+      <div class="cmdpal-footer">
+        <span data-i18n="admin.cmd.navigate"><code>↑↓</code> Navigate</span>
+        <span data-i18n="admin.cmd.open"><code>↵</code> Open</span>
+        <span data-i18n="admin.cmd.close"><code>ESC</code> Close</span>
+      </div>
+    </div>
+  </div>
+
+  
+  <aside class="admin-sidebar" id="sidebar">
+    <div class="admin-brand" style="height:70px;padding:0 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);flex-shrink:0;">
+      <div class="brand-icon">D</div>
+      <div class="logo-texts" style="flex:1;min-width:0;">
+        <div class="logo-name" style="color:var(--text-h);">DAN<em style="color:var(--blue);">AH</em></div>
+        <div class="logo-sub" style="color:var(--text-muted);font-size:.55rem;letter-spacing:1.5px;text-transform:uppercase;font-weight:700;">Operations Command</div>
+      </div>
+      <button class="sidebar-toggle" id="sidebar-toggle" title="Collapse sidebar">
+        <i class="fas fa-chevron-left" id="toggle-icon"></i>
+      </button>
+    </div>
+
+    <div style="flex:1;overflow-y:auto;padding:14px 10px;">
+      <div class="sidebar-group" style="padding:0 0 12px;">
+        <div class="sidebar-label" style="padding:6px 8px;font-size:.65rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted);" data-i18n="admin.sidebar.ops">Operations</div>
+        <nav class="dash-nav">
+		  <a href="/admin/" class="dash-link">
+			<i class="fas fa-chart-pie"></i>
+			<span class="link-text" data-i18n="admin.sidebar.dashboard">Dashboard</span>
+		  </a>
+		  <a href="/admin/packages_admin" class="dash-link">
+			<i class="fas fa-box"></i>
+			<span class="link-text" data-i18n="admin.sidebar.inventory">Inventory</span>
+		  </a>
+		  <a href="/admin/product_room_admin" class="dash-link">
+			<i class="fas fa-tags"></i>
+			<span class="link-text" data-i18n="admin.sidebar.products">Products</span>
+		  </a>
+		  <a href="/admin/reservation_admin" class="dash-link">
+			<i class="fas fa-calendar-check"></i>
+			<span class="link-text" data-i18n="admin.sidebar.reservations">Reservations</span>
+		  </a>
+		  <a href="/admin/packages_center" class="dash-link">
+			<i class="fas fa-cubes"></i>
+			<span class="link-text" data-i18n="admin.sidebar.packagesCenter">Packages Center</span>
+		  </a>
+		</nav>
+      </div>
+      <div class="sidebar-group" style="padding:0 0 12px;">
+        <div class="sidebar-label" style="padding:6px 8px;font-size:.65rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted);" data-i18n="admin.sidebar.analytics">Analytics</div>
+        <nav class="dash-nav">
+          <a href="#" class="dash-link">
+            <i class="fas fa-chart-line"></i>
+            <span class="link-text" data-i18n="admin.sidebar.revenueReports">Revenue Reports</span>
+          </a>
+          <a href="#" class="dash-link">
+            <i class="fas fa-star"></i>
+            <span class="link-text" data-i18n="admin.sidebar.performance">Performance</span>
+          </a>
+        </nav>
+      </div>
+      <div class="sidebar-group" style="padding:0 0 12px;">
+        <div class="sidebar-label" style="padding:6px 8px;font-size:.65rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted);" data-i18n="admin.sidebar.system">System</div>
+        <nav class="dash-nav">
+          <a href="#" class="dash-link">
+            <i class="fas fa-file-invoice-dollar"></i>
+            <span class="link-text" data-i18n="admin.sidebar.finance">Finance & Payouts</span>
+          </a>
+          <a href="#" class="dash-link">
+            <i class="fas fa-user-tie"></i>
+            <span class="link-text" data-i18n="admin.sidebar.agentRoles">Agent Roles</span>
+          </a>
+          <a href="#" class="dash-link">
+            <i class="fas fa-sliders-h"></i>
+            <span class="link-text" data-i18n="admin.sidebar.settings">Platform Settings</span>
+          </a>
+          <a href="/" class="dash-link" target="_blank">
+            <i class="fas fa-globe"></i>
+            <span class="link-text" data-i18n="admin.sidebar.publicSite">View Public Site</span>
+          </a>
+        </nav>
+      </div>
+    </div>
+
+    <div style="padding:14px;border-top:1px solid var(--border);flex-shrink:0;">
+      <div style="display:flex;align-items:center;gap:10px;cursor:pointer;" id="sidebar-user-card">
+        <div id="sidebar-user-avatar" class="u-avatar">SA</div>
+        <div class="u-info" style="flex:1;min-width:0;overflow:hidden;">
+          <div id="sidebar-user-name" style="font-size:.845rem;font-weight:700;color:var(--text-h);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Admin</div>
+          <div id="sidebar-user-email" style="font-size:.7rem;color:var(--text-muted);">admin@danahtravel.sa</div>
+        </div>
+        <div style="font-size:.7rem;color:var(--red);font-weight:700;cursor:pointer;flex-shrink:0;white-space:nowrap;" class="u-info" onclick="event.stopPropagation();adminLogout()" data-i18n="admin.signOut">Sign Out</div>
+      </div>
+    </div>
+  </aside>
+
+  
+  <div class="admin-main" id="main-area">
+
+    
+    <header class="admin-header" style="position:sticky;top:0;z-index:100;">
+      <div style="display:flex;align-items:center;gap:12px;flex:1;">
+        <button class="notif-btn d-xl-none" id="mob-sidebar-toggle" style="flex-shrink:0;"><i class="fas fa-bars"></i></button>
+        <div class="search-bar" onclick="openCmdPal()" style="cursor:pointer;">
+          <i class="fas fa-search" style="color:var(--text-muted);font-size:.8rem;"></i>
+          <input type="text" placeholder="Search or ⌘K for commands…" readonly style="cursor:pointer;">
+          <span class="kbd">⌘K</span>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+        <div class="live-clock" id="live-clock">
+          <div class="live-dot"></div>
+          <span id="clock-display">—</span>
+        </div>
+
+        <div style="position:relative;">
+          <button class="notif-btn" id="notif-btn" onclick="toggleNotif()"><i class="fas fa-bell"></i><div class="notif-badge">3</div></button>
+          <div class="notif-dropdown" id="notif-dropdown">
+            <div style="padding:14px 18px 10px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+              <span style="font-size:.9rem;font-weight:700;color:var(--text-h);" data-i18n="admin.notif.title">Notifications</span>
+              <span style="font-size:.72rem;color:var(--blue);cursor:pointer;font-weight:600;" data-i18n="admin.notif.markRead">Mark all read</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:4px;">
+          <button class="lang-orb" onclick="switchLang('en')" id="lang-en-admin" title="English" type="button"
+                  style="width:28px;height:28px;border-radius:50%;overflow:hidden;cursor:pointer;border:2px solid transparent;background:none;padding:0;">
+            <img src="/media/images/GB.png" alt="EN" style="width:100%;height:100%;object-fit:cover;">
+          </button>
+          <button class="lang-orb" onclick="switchLang('ar')" id="lang-ar-admin" title="Arabic" type="button"
+                  style="width:28px;height:28px;border-radius:50%;overflow:hidden;cursor:pointer;border:2px solid transparent;background:none;padding:0;">
+            <img src="/media/images/Ar_1.png" alt="AR" style="width:100%;height:100%;object-fit:cover;">
+          </button>
+        </div>
+
+        <button class="notif-btn" id="theme-toggle" onclick="toggleTheme()">
+          <i class="fas fa-moon" id="theme-icon"></i>
+        </button>
+      </div>
+    </header>
+    
+    
+    <main class="admin-canvas">
+      
+<section>
+  <div class="admin-sidebar">
+    <div class="admin-brand">
+      <div class="brand-icon">D</div>
+      <div class="logo-texts">
+        <span class="logo-name">DAN<em>AH</em></span>
+        <span class="logo-sub">Travel & Tourism</span>
+      </div>
+      <button class="sidebar-toggle" id="sidebar-toggle"><i class="fas fa-bars"></i></button>
+    </div>
+    <div class="sidebar-group">
+      <div class="sidebar-label">Operations</div>
+      <a href="/admin/index" class="dash-link"><i class="fas fa-tachometer-alt"></i><span class="link-text">Dashboard</span></a>
+      <a href="/admin/packages_admin" class="dash-link"><i class="fas fa-box"></i><span class="link-text">Inventory</span></a>
+      <a href="/admin/product_room_admin" class="dash-link"><i class="fas fa-tags"></i><span class="link-text">Products</span></a>
+      <a href="/admin/reservation_admin" class="dash-link"><i class="fas fa-calendar-check"></i><span class="link-text">Reservations</span></a>
+      <a href="/admin/packages_center" class="dash-link active"><i class="fas fa-cubes"></i><span class="link-text">Packages Center</span></a>
+    </div>
+  </div>
+  <div class="page-head">
+    <div>
+      <h1 data-i18n="admin.products.title">Product Management</h1>
+      <div class="breadcrumb">
+        <span data-i18n="admin.breadcrumb.admin">Admin</span><span class="sep">/</span>
+        <span class="current" data-i18n="admin.sidebar.products">Products</span>
+      </div>
+    </div>
+    <button class="btn-blue" id="btn-add-product"><i class="fas fa-plus"></i> <span data-i18n="admin.products.addBtn">Add Product</span></button>
+  </div>
+
+  <!-- Form card -->
+  <div id="product-form-card" class="card-base mb-4" style="display: none; padding: 24px;">
+    <h5 id="prod-form-title" data-i18n="admin.products.formTitle">Add Product</h5>
+    <form id="product-form">
+      <input type="hidden" id="prod-edit-id">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label" data-i18n="admin.products.prodTitle">Title</label>
+          <input type="text" id="prod-title" class="form-control" placeholder="Premium All-Inclusive" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" data-i18n="admin.products.tagline">Tagline</label>
+          <input type="text" id="prod-tagline" class="form-control" placeholder="Tourism Package">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" data-i18n="admin.products.airline">Airline</label>
+          <input type="text" id="prod-airline" class="form-control" placeholder="Saudia Airlines (SV 782)">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" data-i18n="admin.products.flightCode">Flight / Package Code</label>
+          <input type="text" id="prod-flight" class="form-control" placeholder="SV 782">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" data-i18n="admin.products.dateDesc">Date / Description</label>
+          <input type="text" id="prod-date" class="form-control" placeholder="August 15, 2026">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" data-i18n="admin.products.image">Image URL</label>
+          <input type="url" id="prod-image" class="form-control" placeholder="https://...">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label" data-i18n="admin.products.baseFare">Base Fare (SAR)</label>
+          <input type="number" step="0.01" id="prod-base" class="form-control">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label" data-i18n="admin.products.tax">Tax (SAR)</label>
+          <input type="number" step="0.01" id="prod-tax" class="form-control">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label" data-i18n="admin.products.total">Total (SAR)</label>
+          <input type="number" step="0.01" id="prod-total" class="form-control" required>
+        </div>
+        <div class="col-12">
+          <label class="form-label" data-i18n="admin.products.features">Features (comma-separated)</label>
+          <input type="text" id="prod-features" class="form-control" placeholder="5-Star Luxury Resort, Fine Dining, Safari">
+        </div>
+      </div>
+      <div class="d-flex justify-content-end gap-2 mt-3">
+        <button type="button" id="btn-cancel-product" class="btn-outline" data-i18n="admin.products.cancel">Cancel</button>
+        <button type="submit" class="btn-blue"><i class="fas fa-save me-1"></i> <span data-i18n="admin.products.save">Save</span></button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Products Table -->
+  <div class="ops-card">
+    <table class="table-admin">
+      <thead>
+        <tr>
+          <th data-i18n="admin.products.colTitle">Title</th>
+          <th data-i18n="admin.products.colAirline">Airline</th>
+          <th data-i18n="admin.products.colFlight">Flight</th>
+          <th data-i18n="admin.products.colDate">Date</th>
+          <th data-i18n="admin.products.colTotal">Total</th>
+          <th data-i18n="admin.products.colActions">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="products-tbody">
+        <tr><td colspan="6" class="text-center py-5" data-i18n="admin.products.loading">Loading...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+    </main>
+
+  </div>
+
+  
+  <script src="/assets/libs/jquery/dist/jquery.min.js"></script>
+  <script src="/assets/libs/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+  <script type="module" src="/assets/js/firebase-init.js"></script>
+  <script type="module" src="/admin/js/guard.js"></script>
+  <script src="/admin/js/core.js" defer></script>
+  
+  <script>
+    (function() {
+      const html = document.documentElement;
+      
+      // Language & Direction Sync
+      const lang = html.getAttribute('lang') || 'en';
+      html.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+      if (!localStorage.getItem('danah-lang')) {
+        localStorage.setItem('danah-lang', lang);
+      }
+
+      // Theme Sync
+      const savedTheme = localStorage.getItem('danah-theme');
+      if (savedTheme) {
+        html.setAttribute('data-theme', savedTheme);
+      } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        html.setAttribute('data-theme', 'dark'); // Optional: fallback to OS preference
+      }
+    })();
+  </script>
+  
+  
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  
+  
+    <script type="module" src="/admin/js/product-room-admin-page.js"></script>
+  
+</body>
+</html>

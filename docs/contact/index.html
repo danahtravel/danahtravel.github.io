@@ -1,8 +1,15 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" dir="ltr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  
+  <link rel="stylesheet" href="/assets/css/main.css?v=20261215">
+  <link rel="preload" href="/assets/webfonts/Purista.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="/assets/webfonts/Janna_LT_Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="/assets/css/print.css?v=20261215" media="print">
+  <link rel="canonical" href="/contact/">
   <meta name="description" content="Get in touch with Danah Travel &amp; Tourism in downtown Riyadh. Call, email, or visit our office for flight bookings, visa services, and tour packages.">
   <meta name="keywords" content="travel, tourism, flights, visa, Saudi Arabia, Riyadh, tickets, tour packages, Danah, travel agency">
   <meta name="author" content="Danah Travel & Tourism">
@@ -12,114 +19,339 @@
   <meta property="og:type" content="website">
   <meta property="og:locale" content="en_US">
   <meta name="theme-color" content="#3B82F6">
-  
+
   <title>Danah | Contact Us — Riyadh Travel Agency</title>
 
   <link rel="icon" type="image/svg+xml" href="/media/images/logos/favicon.svg">
 
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/assets/css/portal.css?v=20261215">
+  
+  <script>
+    (function() {
+      const html = document.documentElement;
+      const lang = html.getAttribute('lang');
+      // Set dir based on initial lang – matches CSS [dir="rtl"] rules
+      html.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+      // Also store for switchLang later
+      if (!localStorage.getItem('danah-lang')) {
+        localStorage.setItem('danah-lang', lang || 'en');
+      }
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TravelAgency",
+    "name": "Danah Travel & Tourism",
+    "url": "https://danahtravel.sa",
+    "logo": "https://danahtravel.sa/media/images/logos/logo.svg",
+    "description": "Professional flight ticketing, visa processing, and tour packages from downtown Riyadh.",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Al-Olaya Street, Al-Murabba District",
+      "addressLocality": "Riyadh",
+      "postalCode": "12244",
+      "addressCountry": "SA"
+    },
+    "contactPoint": {
+      "@type": "ContactPoint",
+      "telephone": "+966112345678",
+      "contactType": "customer service"
+    },
+    "sameAs": [
+      "https://www.instagram.com/danahtravel",
+      "https://twitter.com/danahtravel"
+    ]
+  }
+  </script>
+
+  
 </head>
-<body>
-
-<div id="preloader" role="status" aria-live="polite" aria-label="Loading Danah Travel">
-  <div class="pre-logo">Danah</div>
-  <div class="pre-bar"><div class="pre-fill"></div></div>
-  <div class="pre-label" data-i18n="preloader.label">Loading Experience…</div>
-</div>
-
-<div id="cursor-dot" aria-hidden="true"></div>
-<div id="cursor-ring" aria-hidden="true"></div>
-
-<a href="/#booking" id="sticky-cta" aria-label="Book a flight" data-i18n-aria-label="sticky.book">
-  <i class="fas fa-paper-plane"></i>
-  <span class="cta-label" data-i18n="sticky.book">Book a Flight</span>
-</a>
-
-<button id="btt" aria-label="Back to top" data-i18n-aria-label="btt"><i class="fas fa-arrow-up"></i></button>
-
-<div id="lightbox" role="dialog" aria-modal="true" aria-label="Image lightbox" data-i18n-aria-label="lightbox">
-  <img id="lb-img" src="" alt="">
-  <button class="lb-btn" id="lb-close" aria-label="Close" data-i18n-aria-label="lightbox.close"><i class="fas fa-times"></i></button>
-  <button class="lb-btn" id="lb-prev" aria-label="Previous image" data-i18n-aria-label="lightbox.prev"><i class="fas fa-chevron-left"></i></button>
-  <button class="lb-btn" id="lb-next" aria-label="Next image" data-i18n-aria-label="lightbox.next"><i class="fas fa-chevron-right"></i></button>
-</div>
-
-<nav id="nav" role="navigation" aria-label="Primary navigation" data-i18n-aria-label="nav.aria">
-  <div class="nav-wrap">
-    <!-- ============================================================
-		 BRANDING LOGO ENGINE
-	============================================================ -->
-	<a href="/#hero" class="logo-link">
-	  <img src="/media/images/logos/logo.svg" alt="Danah Travel" class="logo-img">
-	  <div class="logo-texts">
-		<span class="logo-name">DAN<em>AH</em><sup style="font-size:.45em; color:var(--text-muted); vertical-align:super;">™</sup></span>
-		<span class="logo-sub" data-i18n="logo_sub">Travel & Tourism</span>
+<body class="site-body is-guest" data-route="/contact/">
+  
+  
+	
+	<noscript>
+	  <div style="background:#FEF3C7;color:#92400E;padding:12px 20px;text-align:center;font-weight:600;">
+		JavaScript is required for the full Danah experience. Please enable it in your browser settings.
 	  </div>
-	</a>
+	</noscript>
 
-    <ul class="nav-links" role="list">
-      <li><a href="/#hero" data-i18n="nav.home">Home</a></li>
-      <li><a href="/#services" data-i18n="nav.services">Services</a></li>
-      <li><a href="/#about" data-i18n="nav.about">About</a></li>
-      <li><a href="/#portfolio" data-i18n="nav.destinations">Destinations</a></li>
-      <li><a href="/#pricing" data-i18n="nav.pricing">Pricing</a></li>
-      <li><a href="/#contact" data-i18n="nav.contact">Contact</a></li>
-    </ul>
+  <div id="preloader" role="status" aria-live="polite" aria-label="Loading Danah Travel">
+    <div class="pre-logo">Danah</div>
+    <div class="pre-bar"><div class="pre-fill"></div></div>
+    <div class="pre-label" data-i18n="preloader.label">Loading Experience…</div>
+  </div>
 
-    <div class="nav-actions">
-      <div class="lang-switcher" id="lang-switcher" style="display:flex; align-items:center; gap:6px;">
-        <div class="lang-orb" onclick="switchLang('en')" id="lang-en" title="English" data-i18n-title="lang.en" style="width:28px; height:28px; border-radius:50%; overflow:hidden; cursor:pointer; border:2px solid transparent;">
-          <img src="/media/images/GB.png" alt="EN" style="width:100%; height:100%; object-fit:cover;">
-        </div>
-        <div class="lang-orb" onclick="switchLang('ar')" id="lang-ar" title="Arabic" data-i18n-title="lang.ar" style="width:28px; height:28px; border-radius:50%; overflow:hidden; cursor:pointer; border:2px solid transparent;">
-          <img src="/media/images/Ar_1.png" alt="AR" style="width:100%; height:100%; object-fit:cover;">
-        </div>
-      </div>
+  <div id="cursor-dot" aria-hidden="true"></div>
+  <div id="cursor-ring" aria-hidden="true"></div>
 
-      <div id="cart-icon" onclick="toggleCart()" style="display:none; position:relative; cursor:pointer; color:var(--text-p); font-size:1.1rem; padding:6px;">
-        <i class="fas fa-shopping-cart"></i>
-        <span id="cart-count" style="display:none; position:absolute; top:-4px; right:-8px; background:var(--blue); color:#fff; font-size:.65rem; font-weight:700; width:18px; height:18px; border-radius:50%; display:flex; align-items:center; justify-content:center;">0</span>
-      </div>
+  <a href="/#booking" id="sticky-cta" aria-label="Book a flight" data-i18n-aria-label="sticky.book">
+    <i class="fas fa-paper-plane" aria-hidden="true"></i>
+    <span class="cta-label" data-i18n="sticky.book">Book a Flight</span>
+  </a>
 
-      <div id="user-profile-section" class="user-status-hidden" style="display:none; align-items:center; gap:10px;">
-        <a href="/profile.html" class="user-orb" style="display:flex; align-items:center; gap:8px; text-decoration:none; color:var(--text-h); font-weight:600; font-size:.85rem;">
-          <i class="fas fa-user-circle" style="font-size:1.4rem; color:var(--blue);"></i>
-          <span id="user-display-name">Client</span>
+  <button id="btt" aria-label="Back to top" data-i18n-aria-label="btt" type="button">
+    <i class="fas fa-arrow-up" aria-hidden="true"></i>
+  </button>
+
+  <div id="lightbox" role="dialog" aria-modal="true" aria-label="Image lightbox" data-i18n-aria-label="lightbox">
+    <img id="lb-img" src="" alt="">
+    <button class="lb-btn" id="lb-close" aria-label="Close" data-i18n-aria-label="lightbox.close" type="button">
+      <i class="fas fa-times" aria-hidden="true"></i>
+    </button>
+    <button class="lb-btn" id="lb-prev" aria-label="Previous image" data-i18n-aria-label="lightbox.prev" type="button">
+      <i class="fas fa-chevron-left" aria-hidden="true"></i>
+    </button>
+    <button class="lb-btn" id="lb-next" aria-label="Next image" data-i18n-aria-label="lightbox.next" type="button">
+      <i class="fas fa-chevron-right" aria-hidden="true"></i>
+    </button>
+  </div>
+
+
+<a href="#main-content" class="visually-hidden-focusable position-fixed top-0 start-0 m-2 btn btn-sm btn-blue" style="z-index:10000;" data-i18n="a11y.skip">Skip to main content</a>
+	
+
+  <header class="site-header" role="banner">
+  <nav id="nav" aria-label="Primary navigation" data-i18n-aria-label="nav.aria">
+    <div class="nav-wrap">
+      
+      <div class="nav-brand-zone">
+        <a href="/#hero" class="logo-link">
+          <img src="/media/images/logos/logo.svg" alt="Danah Travel" class="logo-img" width="44" height="44">
+          <div class="logo-texts">
+            <span class="logo-name">DAN<em>AH</em><sup style="font-size:.45em; color:var(--text-muted); vertical-align:super;">™</sup></span>
+            <span class="logo-sub" data-i18n="logo_sub">Travel & Tourism</span>
+          </div>
         </a>
-        <button onclick="handleLogout()" class="logout-link" style="background:none; border:none; color:var(--text-muted); font-size:.75rem; cursor:pointer; font-weight:500; padding:4px 8px; border-radius:6px;" data-i18n="nav.logout">Logout</button>
       </div>
 
-      <button class="btn-theme" id="theme-toggle" aria-label="Toggle dark mode" data-i18n-aria-label="theme.toggle">
-        <i class="fas fa-moon" id="theme-icon"></i>
+      <ul class="nav-links" role="list">
+        <li><a href="/#hero" data-i18n="nav.home">Home</a></li>
+        <li><a href="/flights/" data-i18n="nav.flights">Flights</a></li>
+        <li><a href="/hotels/" data-i18n="nav.hotels">Hotels</a></li>
+        <li><a href="/umrah_packages/" data-i18n="nav.umrah">Umrah</a></li>
+        <li><a href="/visa_services/" data-i18n="nav.visa">Visa Services</a></li>
+        <li><a href="/packages_pricing/" data-i18n="nav.pricing">Pricing</a></li>
+        <li class="nav-more portal-dropdown" data-dropdown>
+          <button type="button" class="nav-more-toggle" id="nav-more-toggle" aria-haspopup="true" aria-expanded="false" aria-controls="nav-more-menu">
+            <span data-i18n="nav.more">More</span>
+            <i class="fas fa-chevron-down" aria-hidden="true"></i>
+          </button>
+          <div class="nav-more-menu portal-dropdown-menu" id="nav-more-menu" role="menu">
+            <a href="/custom_trip/" role="menuitem"><i class="fas fa-route" aria-hidden="true"></i> <span data-i18n="nav.customTrip">Custom Trips</span></a>
+            <a href="/offers_deals/" role="menuitem"><i class="fas fa-tags" aria-hidden="true"></i> <span data-i18n="nav.offers">Offers &amp; Deals</span></a>
+            <a href="/b2b_partners/" role="menuitem"><i class="fas fa-handshake" aria-hidden="true"></i> <span data-i18n="nav.b2b">B2B Partners</span></a>
+            <a href="/booking_lookup/" role="menuitem"><i class="fas fa-magnifying-glass" aria-hidden="true"></i> <span data-i18n="nav.lookup">Manage Booking</span></a>
+            <a href="/destination/" role="menuitem"><i class="fas fa-map-marked-alt" aria-hidden="true"></i> <span data-i18n="nav.destinations">Destinations</span></a>
+            <a href="/#services" role="menuitem"><i class="fas fa-concierge-bell" aria-hidden="true"></i> <span data-i18n="nav.services">Services</span></a>
+            <a href="/about/" role="menuitem"><i class="fas fa-building" aria-hidden="true"></i> <span data-i18n="nav.about">About</span></a>
+            <a href="/contact/" role="menuitem"><i class="fas fa-headset" aria-hidden="true"></i> <span data-i18n="nav.contact">Contact</span></a>
+            <a href="/reservation/" role="menuitem"><i class="fas fa-calendar-check" aria-hidden="true"></i> <span data-i18n="nav.reservation">Reservation</span></a>
+          </div>
+        </li>
+      </ul>
+
+      <div class="nav-actions">
+        
+        <div class="lang-switcher portal-dropdown d-none d-lg-flex" id="lang-switcher" data-dropdown>
+          <button class="lang-toggle" id="lang-menu-toggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="lang-menu" aria-label="Language" data-i18n-aria-label="nav.language">
+            <i class="fas fa-globe" aria-hidden="true"></i>
+            <span id="lang-current-label">EN</span>
+            <i class="fas fa-chevron-down dropdown-toggle-icon" aria-hidden="true"></i>
+          </button>
+          <div class="portal-dropdown-menu lang-menu" id="lang-menu" role="menu">
+            <button class="lang-orb lang-option" onclick="switchLang('en')" id="lang-en" title="English" data-i18n-title="lang.en" type="button" role="menuitem">
+              <img src="/media/images/GB.png" alt="EN"><span data-i18n="lang.en">English</span>
+            </button>
+            <button class="lang-orb lang-option" onclick="switchLang('ar')" id="lang-ar" title="Arabic" data-i18n-title="lang.ar" type="button" role="menuitem">
+              <img src="/media/images/Ar_1.png" alt="AR"><span data-i18n="lang.ar">Arabic</span>
+            </button>
+          </div>
+        </div>
+
+        <button class="btn-theme d-none d-lg-flex" id="theme-toggle" aria-label="Toggle dark mode" data-i18n-aria-label="theme.toggle" type="button">
+          <i class="fas fa-moon" id="theme-icon" aria-hidden="true"></i>
+        </button>
+
+        <div class="nav-auth-layer">
+		  
+		  <div class="guest-auth-only d-none d-lg-flex" style="gap:8px;">
+			<a href="/login/" class="btn-theme" style="padding:6px 14px; font-size:.85rem; border-radius:6px; font-weight:600; text-decoration:none; width:auto;">Login</a>
+			<a href="/register/" class="btn-blue" style="padding:6px 14px; font-size:.85rem; border-radius:6px; font-weight:600; text-decoration:none;">Sign Up</a>
+		  </div>
+
+		  
+		  <div class="user-auth-only" style="display:flex; align-items:center; gap:10px;">
+			<div class="account-menu portal-dropdown" data-dropdown>
+			  <button type="button" class="account-toggle" id="account-menu-toggle" aria-haspopup="true" aria-expanded="false" aria-controls="account-menu" title="My Dashboard" data-i18n-title="nav.dashboard">
+				<i class="fas fa-user-circle" aria-hidden="true"></i>
+				<span id="user-display-name" class="d-none d-lg-block">Client</span>
+				<i class="fas fa-chevron-down dropdown-toggle-icon" aria-hidden="true"></i>
+			  </button>
+			  <div class="portal-dropdown-menu account-dropdown-menu" id="account-menu" role="menu">
+				<a href="/dashboard/" role="menuitem"><i class="fas fa-gauge-high" aria-hidden="true"></i> <span data-i18n="nav.dashboard">My Dashboard</span></a>
+				<a href="/my_bookings/" role="menuitem"><i class="fas fa-ticket" aria-hidden="true"></i> <span data-i18n="nav.myBookings">My Bookings</span></a>
+				<a href="/document_vault/" role="menuitem"><i class="fas fa-shield-halved" aria-hidden="true"></i> <span data-i18n="nav.documentVault">Document Vault</span></a>
+				<a href="/loyalty_rewards/" role="menuitem"><i class="fas fa-coins" aria-hidden="true"></i> <span data-i18n="nav.rewards">Danah Rewards</span></a>
+				<a href="/profile_settings/" role="menuitem"><i class="fas fa-user-gear" aria-hidden="true"></i> <span data-i18n="nav.profileSettings">Profile &amp; Settings</span></a>
+				<button type="button" onclick="handleLogout()" class="menu-danger" role="menuitem"><i class="fas fa-right-from-bracket" aria-hidden="true"></i> <span data-i18n="nav.logout">Logout</span></button>
+			  </div>
+			</div>
+			<a href="/reservation/" class="btn-blue" style="padding:9px 18px; font-size:.84rem;">
+			  <i class="fas fa-calendar-check" aria-hidden="true"></i> <span data-i18n="nav.reservation">Reserve</span>
+			</a>
+			
+			<!-- Cart icon visible only for logged‑in users, links to Payment History -->
+			<a href="/dashboard/#invoices" id="cart-icon" class="user-auth-only" style="position:relative; cursor:pointer; color:var(--text-p); font-size:1.1rem; padding:6px; text-decoration:none;" aria-label="View payment history" data-i18n-aria-label="nav.paymentHistory">
+			  <i class="fas fa-shopping-cart" aria-hidden="true"></i>
+			  <span id="cart-count" style="display:none; position:absolute; top:-4px; right:-8px; background:var(--blue); color:#fff; font-size:.65rem; font-weight:700; width:18px; height:18px; border-radius:50%; align-items:center; justify-content:center;">0</span>
+			</a>
+		  </div>
+		</div>
+
+        <button class="hamburger d-flex d-lg-none" id="hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar-menu" data-i18n-aria-label="nav.menuOpen" type="button">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+  </header>
+
+  <div class="page-overlay" id="page-overlay"></div>
+
+  
+  <div class="sidebar-drawer" id="sidebar-menu" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Navigation menu" data-i18n-aria-label="nav.drawerAria" style="display: flex; flex-direction: column;">
+    <div class="drawer-header" style="border-bottom: 1px solid var(--border); padding-bottom: 15px;">
+      <div class="foot-logo" style="margin:0; font-size:1.5rem; letter-spacing: -0.5px;">Dan<em>ah</em></div>
+      <button class="close-drawer" onclick="toggleSidebar(false)" aria-label="Close menu" data-i18n-aria-label="nav.menuClose" type="button">
+        <i class="fas fa-times" aria-hidden="true"></i>
       </button>
+    </div>
 
-      <a href="/reservation.html" class="btn-blue" style="padding:9px 18px; font-size:.84rem;">
-        <i class="fas fa-calendar-check"></i> <span data-i18n="nav.reservation">Reserve</span>
+    <div class="drawer-body" style="flex: 1; overflow-y: auto; padding-right: 5px;">
+      
+      <!-- AUTHENTICATION ZONE -->
+      <div id="auth-container" style="margin: 20px 0;">
+        <div class="user-auth-only" style="display:flex; flex-direction:column; gap:12px;">
+          <a href="/dashboard/" class="profile-header card-base" style="display:flex; align-items:center; gap:14px; padding:16px; text-decoration:none; color:inherit; border: 1px solid rgba(59,130,246,0.15); background: rgba(59,130,246,0.03);">
+            <div style="position: relative;">
+              <i class="fas fa-user-circle" style="font-size:2.8rem; color:var(--blue);" aria-hidden="true"></i>
+              <div style="position: absolute; bottom: 0; right: 0; background: var(--green); width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--bg-1);"></div>
+            </div>
+            <div style="display:flex; flex-direction:column;">
+              <span id="sidebar-user-name" style="font-weight:800; font-size:1.1rem; color:var(--text-h); font-family: var(--ff-head);">Loading...</span>
+              <span style="font-size:0.75rem; color:var(--blue); font-weight: 600;">Access Dashboard <i class="fas fa-chevron-right ms-1" style="font-size: 0.6rem;"></i></span>
+            </div>
+          </a>
+          <!-- THE MISSING EVAC ROUTE -->
+          <button onclick="handleLogout()" class="btn-outline" style="width:100%; border-color:var(--red); color:var(--red); background: rgba(239,68,68,0.05); padding:10px; border-radius:8px; font-weight:700;">
+            <i class="fas fa-sign-out-alt me-2"></i> <span data-i18n="nav.logout">Logout</span>
+          </button>
+        </div>
+        
+        <div class="guest-auth-only" style="display:flex; gap:10px;">
+          <a href="/login/" class="btn-theme" style="flex:1; border-radius:8px; padding: 12px; font-weight: 600;"><i class="fas fa-sign-in-alt me-2"></i> Login</a>
+          <a href="/register/" class="btn-blue" style="flex:1; border-radius:8px; text-align:center; padding: 12px; font-weight: 600;">Sign Up</a>
+        </div>
+      </div>
+
+      <!-- PRIMARY NAVIGATION -->
+      <div class="menu-sections" style="margin-top: 25px;">
+        <div style="font-size: 0.7rem; color: var(--text-muted); font-weight: 800; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; padding-left: 10px;">Explore</div>
+        <ul class="sub-nav" style="list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:6px;">
+          <li><a href="/#hero" class="mob-link" style="border-radius: 8px;"><i class="fas fa-home" style="width: 24px; color: var(--text-muted);"></i> <span data-i18n="nav.home">Home</span></a></li>
+          <li><a href="/flights/" class="mob-link" style="border-radius: 8px;"><i class="fas fa-plane-departure" style="width: 24px; color: var(--text-muted);"></i> <span data-i18n="nav.flights">Flights</span></a></li>
+          <li><a href="/hotels/" class="mob-link" style="border-radius: 8px;"><i class="fas fa-hotel" style="width: 24px; color: var(--text-muted);"></i> <span data-i18n="nav.hotels">Hotels</span></a></li>
+          <li><a href="/umrah_packages/" class="mob-link" style="border-radius: 8px;"><i class="fas fa-kaaba" style="width: 24px; color: var(--text-muted);"></i> <span data-i18n="nav.umrah">Umrah Packages</span></a></li>
+          <li><a href="/visa_services/" class="mob-link" style="border-radius: 8px;"><i class="fas fa-passport" style="width: 24px; color: var(--text-muted);"></i> <span data-i18n="nav.visa">Visa Services</span></a></li>
+          <li><a href="/custom_trip/" class="mob-link" style="border-radius: 8px;"><i class="fas fa-route" style="width: 24px; color: var(--text-muted);"></i> <span data-i18n="nav.customTrip">Custom Trips</span></a></li>
+          <li><a href="/offers_deals/" class="mob-link" style="border-radius: 8px;"><i class="fas fa-tags" style="width: 24px; color: var(--text-muted);"></i> <span data-i18n="nav.offers">Offers &amp; Deals</span></a></li>
+          <li><a href="/packages_pricing/" class="mob-link" style="border-radius: 8px;"><i class="fas fa-box-open" style="width: 24px; color: var(--text-muted);"></i> <span data-i18n="nav.pricing">Packages & Deals</span></a></li>
+          <li><a href="/#portfolio" class="mob-link" style="border-radius: 8px;"><i class="fas fa-map-marked-alt" style="width: 24px; color: var(--text-muted);"></i> <span data-i18n="nav.destinations">Destinations</span></a></li>
+          <li><a href="/#services" class="mob-link" style="border-radius: 8px;"><i class="fas fa-passport" style="width: 24px; color: var(--text-muted);"></i> <span data-i18n="nav.services">Visa & Services</span></a></li>
+        </ul>
+
+        <!-- CORPORATE & HR (OPERATION HEADHUNTER) -->
+        <div style="font-size: 0.7rem; color: var(--text-muted); font-weight: 800; text-transform: uppercase; letter-spacing: 1px; margin: 25px 0 12px 10px;">Corporate</div>
+        <ul class="sub-nav" style="list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:6px;">
+          <li><a href="/about/" class="mob-link" style="border-radius: 8px;"><i class="fas fa-building" style="width: 24px; color: var(--text-muted);"></i> <span data-i18n="nav.about">About Danah</span></a></li>
+          <li><a href="/b2b_partners/" class="mob-link" style="border-radius: 8px;"><i class="fas fa-handshake" style="width: 24px; color: var(--text-muted);"></i> <span data-i18n="nav.b2b">B2B Partners</span></a></li>
+          <li><a href="/booking_lookup/" class="mob-link" style="border-radius: 8px;"><i class="fas fa-magnifying-glass" style="width: 24px; color: var(--text-muted);"></i> <span data-i18n="nav.lookup">Manage Booking</span></a></li>
+          <li><a href="/contact/" class="mob-link" style="border-radius: 8px;"><i class="fas fa-headset" style="width: 24px; color: var(--text-muted);"></i> <span data-i18n="nav.contact">Support Center</span></a></li>
+          <li><a href="/about/" class="mob-link" style="border-radius: 8px;"><i class="fas fa-briefcase" style="width: 24px; color: var(--text-muted);"></i> <span data-i18n="nav.careers">Careers &amp; HR</span></a></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- LOCALIZATION & ACTION FOOTER -->
+    <div class="drawer-footer" style="border-top: 1px solid var(--border); padding-top: 20px; margin-top: 10px;">
+      <div class="lang-section" style="display: flex; align-items: center; justify-content: center; gap: 15px; margin-bottom: 16px;">
+        <button class="lang-orb sidebar-orb" onclick="switchLang('en')" id="lang-en-sidebar" title="English" data-i18n-title="lang.en" type="button">
+          <img src="/media/images/GB.png" alt="EN">
+        </button>
+        <button class="lang-orb sidebar-orb" onclick="switchLang('ar')" id="lang-ar-sidebar" title="Arabic" data-i18n-title="lang.ar" type="button">
+          <img src="/media/images/Ar_1.png" alt="AR">
+        </button>
+      </div>
+
+      <a href="/reservation/" class="btn-blue" style="text-align:center; justify-content:center; padding:14px; font-size:1rem; width: 100%;">
+        <i class="fas fa-calendar-check me-2" aria-hidden="true"></i> <span data-i18n="nav.reserveNow">Book Now</span>
       </a>
+    </div>
+  </div>
 
-      <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false" data-i18n-aria-label="nav.menuOpen">
-        <span></span><span></span><span></span>
+  
+  <div class="sidebar-drawer cart-drawer" id="cart-sidebar" aria-hidden="true">
+    <div class="drawer-header">
+      <h4 style="margin:0; font-size:1.1rem; font-weight:700;"><i class="fas fa-shopping-cart me-2" aria-hidden="true"></i> Your Trip Cart</h4>
+      <button class="close-drawer" onclick="toggleCart(false)" aria-label="Close cart" type="button">
+        <i class="fas fa-times" aria-hidden="true"></i>
+      </button>
+    </div>
+    <div class="cart-items" style="flex:1; overflow-y:auto; padding:40px 0; display:flex; flex-direction:column; align-items:center; justify-content:center; color:var(--text-muted);">
+      <i class="fas fa-plane-slash" style="font-size:3rem; margin-bottom:15px; opacity:0.5;" aria-hidden="true"></i>
+      <p>Your itinerary is empty.</p>
+    </div>
+    <div class="cart-footer" style="border-top:1px solid var(--border); padding-top:20px; margin-top:auto;">
+      <div style="display:flex; justify-content:space-between; font-weight:700; margin-bottom:15px; font-size:1.1rem; color:var(--text-h);">
+        <span>Total</span>
+        <span id="cart-total">SAR 0</span>
+      </div>
+      <button class="btn-blue" style="width:100%; padding:14px; justify-content:center; font-size:1rem;" type="button">
+        Proceed to Checkout
       </button>
     </div>
   </div>
-</nav>
 
-<nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation" data-i18n-aria-label="nav.mobileAria">
-  <a href="/#hero" class="mob-link" data-i18n="nav.home">Home</a>
-  <a href="/#services" class="mob-link" data-i18n="nav.services">Services</a>
-  <a href="/#about" class="mob-link" data-i18n="nav.about">About</a>
-  <a href="/#portfolio" class="mob-link" data-i18n="nav.destinations">Destinations</a>
-  <a href="/#pricing" class="mob-link" data-i18n="nav.pricing">Pricing</a>
-  <a href="/#contact" class="mob-link" data-i18n="nav.contact">Contact</a>
-  <a href="/reservation.html" class="mob-link btn-blue" style="text-align:center; justify-content:center; margin-top:12px;">
-    <i class="fas fa-calendar-check"></i> <span data-i18n="nav.reservation">Reserve Now</span>
-  </a>
-</nav>
-
-<main>
   
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation" data-i18n-aria-label="nav.mobileAria">
+	<a href="/#hero" class="mob-link" data-i18n="nav.home">Home</a>
+    <a href="/flights/" class="mob-link" data-i18n="nav.flights">Flights</a>
+    <a href="/hotels/" class="mob-link" data-i18n="nav.hotels">Hotels</a>
+    <a href="/umrah_packages/" class="mob-link" data-i18n="nav.umrah">Umrah Packages</a>
+    <a href="/visa_services/" class="mob-link" data-i18n="nav.visa">Visa Services</a>
+    <a href="/custom_trip/" class="mob-link" data-i18n="nav.customTrip">Custom Trips</a>
+    <a href="/offers_deals/" class="mob-link" data-i18n="nav.offers">Offers &amp; Deals</a>
+    <a href="/packages_pricing/" class="mob-link" data-i18n="nav.pricing">Pricing</a>
+    <a href="/#portfolio" class="mob-link" data-i18n="nav.destinations">Destinations</a>
+    <a href="/b2b_partners/" class="mob-link" data-i18n="nav.b2b">B2B Partners</a>
+    <a href="/booking_lookup/" class="mob-link" data-i18n="nav.lookup">Manage Booking</a>
+    <a href="/#services" class="mob-link" data-i18n="nav.services">Services</a>
+    <a href="/#about" class="mob-link" data-i18n="nav.about">About</a>
+    <a href="/#contact" class="mob-link" data-i18n="nav.contact">Contact</a>
+    <a href="/reservation/" class="mob-link btn-blue" style="text-align:center; justify-content:center; margin-top:12px;">
+      <i class="fas fa-calendar-check" aria-hidden="true"></i> <span data-i18n="nav.reservation">Reserve Now</span>
+    </a>
+	<a href="/dashboard/" class="mob-link user-auth-only" style="margin-top:4px;">
+      <i class="fas fa-user-circle" aria-hidden="true"></i> <span data-i18n="nav.profile">My Dashboard</span>
+    </a>
+  </nav>
+
+  <main id="main-content" tabindex="-1">
+    
 <!-- ============================================================
      CONTACT HERO
 ============================================================ -->
@@ -270,99 +502,157 @@
     <div class="toast-body">Message sent! We'll respond soon.</div>
   </div>
 </div>
-</main>
+  </main>
 
-<footer id="footer" role="contentinfo">
-  <div class="container-xl">
-    <div class="footer-top">
-      <div class="row g-4">
-        <div class="col-lg-4 col-md-6">
-          <div class="foot-logo">Dan<em>ah</em></div>
-          <p class="foot-desc" data-i18n="footer.desc">
-            Your trusted travel partner in downtown Riyadh since 2016 — connecting Saudi Arabia to the world through exceptional service and unbeatable value.
-          </p>
-          <div class="foot-socials">
-            <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
-            <a href="#" aria-label="Twitter / X"><i class="fab fa-x-twitter"></i></a>
-            <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
-            <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
-            <a href="#" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
-            <a href="#" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
-          </div>
-        </div>
+  
+   <footer id="footer" role="contentinfo">
+    <div class="container-xl">
+      <div class="footer-top">
+        <div class="row g-4">
+          <div class="col-lg-4 col-md-6">
+            <div class="foot-logo">Dan<em>ah</em></div>
+            <p class="foot-desc" data-i18n="footer.desc">
+              Your trusted travel partner in downtown Riyadh since 2016 — connecting Saudi Arabia to the world through exceptional service and unbeatable value.
+            </p>
+            <a href="tel:+966561530997" class="compliance-card" style="display: block; text-decoration: none; margin-top: 20px; margin-bottom: 20px; padding: 16px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 10px; transition: background 0.3s, border-color 0.3s; cursor: pointer;" onmouseover="this.style.background='rgba(255, 255, 255, 0.07)'; this.style.borderColor='rgba(59, 130, 246, 0.5)';" onmouseout="this.style.background='rgba(255, 255, 255, 0.03)'; this.style.borderColor='rgba(255, 255, 255, 0.08)';">
+              <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.06);">
+                <img src="/media/images/logos/moc-logo.svg.png" alt="Ministry of Commerce" title="Ministry of Commerce" style="height: 34px; width: 92px; filter: brightness(0) invert(1) opacity(0.85);" loading="lazy">
+                <div style="font-size: 0.78rem; color: rgba(255,255,255,0.7); line-height: 1.5;">
+                  <strong style="color: #fff; display: block; font-size: 0.82rem;" data-i18n="footer.hq">Danah Abdullah Al-Dera Trading Est. — Al-Jouf, Dumat Al-Jandal</strong>
+                  <span data-i18n="footer.cr" style="display: block;">Commercial Register: 7053951054</span>
+                  <span data-i18n="footer.cs" style="display: block; color: #93C5FD;">Customer Service: +966 56 153 0997 · info@danahtravel.sa</span>
+                  <span data-i18n="footer.sla" style="display: block; color: rgba(255,255,255,0.55);">Inquiries answered within 7 business days</span>
+                </div>
+              </div>
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+                <img src="/media/images/logos/zatca-logo.svg.png" alt="ZATCA VAT Licensed" title="ZATCA VAT Licensed" data-i18n-alt="footer.trust.zatca" style="height: 32px; width: 128px; filter: brightness(0) invert(1) opacity(0.75);" loading="lazy">
+                <img src="/media/images/logos/vision2030-logo.svg.png" alt="Saudi Vision 2030" title="Saudi Vision 2030" data-i18n-alt="footer.trust.vision" style="height: 26px; width: 42px; filter: brightness(0) invert(1) opacity(0.75);" loading="lazy">
+              </div>
+              <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.06);">
+                <img src="/media/images/logos/IATA_logo.svg" alt="IATA Accredited" title="IATA Accredited" data-i18n-alt="footer.trust.iata" style="height: 26px; width: auto; filter: brightness(0) invert(1) opacity(0.75);" loading="lazy">
+                <img src="/media/images/logos/Amadeus_(CRS)_Logo.svg" alt="Amadeus Partner" title="Amadeus Partner" data-i18n-alt="footer.trust.amadeus" style="height: 22px; width: auto; filter: brightness(0) invert(1) opacity(0.75);" loading="lazy">
+              </div>
+            </a>
 
-        <div class="col-lg-2 col-md-6 col-6">
-          <div class="foot-head" data-i18n="footer.services">Services</div>
-          <ul class="foot-links">
-            <li><a href="/#booking"><i class="fas fa-angle-right"></i><span data-i18n="footer.booking">Flight Booking</span></a></li>
-            <li><a href="/#services"><i class="fas fa-angle-right"></i><span data-i18n="footer.visa">Visa Services</span></a></li>
-            <li><a href="/#pricing"><i class="fas fa-angle-right"></i><span data-i18n="footer.tours">Tour Packages</span></a></li>
-            <li><a href="/#services"><i class="fas fa-angle-right"></i><span data-i18n="footer.hotel">Hotel Booking</span></a></li>
-            <li><a href="/#services"><i class="fas fa-angle-right"></i><span data-i18n="footer.corp">Corporate Travel</span></a></li>
-            <li><a href="/reservation.html"><i class="fas fa-angle-right"></i><span data-i18n="footer.reservations">Reservations</span></a></li>
-          </ul>
-        </div>
-
-        <div class="col-lg-2 col-md-6 col-6">
-          <div class="foot-head" data-i18n="footer.topDests">Top Destinations</div>
-          <ul class="foot-links">
-            <li><a href="/#portfolio"><i class="fas fa-angle-right"></i>Dubai, UAE</a></li>
-            <li><a href="/#portfolio"><i class="fas fa-angle-right"></i>Istanbul, Turkey</a></li>
-            <li><a href="/#portfolio"><i class="fas fa-angle-right"></i>London, UK</a></li>
-            <li><a href="/#portfolio"><i class="fas fa-angle-right"></i>Paris, France</a></li>
-            <li><a href="/#portfolio"><i class="fas fa-angle-right"></i>Maldives</a></li>
-            <li><a href="/#portfolio"><i class="fas fa-angle-right"></i>Tokyo, Japan</a></li>
-          </ul>
-        </div>
-
-        <div class="col-lg-4 col-md-6">
-          <div class="foot-head" data-i18n="footer.newsletter">Stay in the Loop</div>
-          <p style="font-size:.855rem;color:rgba(255,255,255,.4);margin-bottom:16px;line-height:1.65;" data-i18n="footer.newsletter_desc">
-            Subscribe for exclusive deals, early-bird offers, and travel inspiration delivered directly to your inbox.
-          </p>
-          <div class="nl-wrap">
-            <input type="email" class="nl-input" data-i18n-placeholder="footer.placeholder" placeholder="Enter your email address…" aria-label="Email for newsletter">
-            <button class="nl-btn" data-i18n="footer.subscribe">Subscribe</button>
-          </div>
-          <p style="font-size:.74rem;color:rgba(255,255,255,.25);margin-top:10px;" data-i18n="footer.nospam">
-            No spam, ever. Unsubscribe at any time.
-          </p>
-          <div style="display:flex;gap:12px;margin-top:20px;flex-wrap:wrap;">
-            <div style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);padding:7px 12px;border-radius:8px;font-size:.72rem;color:rgba(255,255,255,.4);display:flex;align-items:center;gap:6px;">
-              <i class="fas fa-shield-halved" style="color:var(--blue);"></i> <span data-i18n="footer.sta">STA Licensed</span>
-            </div>
-            <div style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);padding:7px 12px;border-radius:8px;font-size:.72rem;color:rgba(255,255,255,.4);display:flex;align-items:center;gap:6px;">
-              <i class="fas fa-certificate" style="color:var(--amber);"></i> <span data-i18n="footer.iata">IATA Accredited</span>
-            </div>
-            <div style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);padding:7px 12px;border-radius:8px;font-size:.72rem;color:rgba(255,255,255,.4);display:flex;align-items:center;gap:6px;">
-              <i class="fas fa-lock" style="color:var(--green);"></i> <span data-i18n="footer.ssl">SSL Secured</span>
+            <div class="foot-socials">
+              <a href="#" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
+              <a href="#" aria-label="Twitter / X"><i class="fab fa-x-twitter" aria-hidden="true"></i></a>
+              <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f" aria-hidden="true"></i></a>
+              <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in" aria-hidden="true"></i></a>
+              <a href="#" aria-label="YouTube"><i class="fab fa-youtube" aria-hidden="true"></i></a>
+              <a href="#" aria-label="TikTok"><i class="fab fa-tiktok" aria-hidden="true"></i></a>
             </div>
           </div>
+
+          <div class="col-lg-2 col-md-6 col-6">
+            <div class="foot-head" data-i18n="footer.services">Services</div>
+            <ul class="foot-links">
+              <li><a href="/#booking"><i class="fas fa-angle-right" aria-hidden="true"></i><span data-i18n="footer.booking">Flight Booking</span></a></li>
+              <li><a href="/#services"><i class="fas fa-angle-right" aria-hidden="true"></i><span data-i18n="footer.visa">Visa Services</span></a></li>
+              <li><a href="/#pricing"><i class="fas fa-angle-right" aria-hidden="true"></i><span data-i18n="footer.tours">Tour Packages</span></a></li>
+              <li><a href="/#services"><i class="fas fa-angle-right" aria-hidden="true"></i><span data-i18n="footer.hotel">Hotel Booking</span></a></li>
+              <li><a href="/#services"><i class="fas fa-angle-right" aria-hidden="true"></i><span data-i18n="footer.corp">Corporate Travel</span></a></li>
+              <li><a href="/reservation/"><i class="fas fa-angle-right" aria-hidden="true"></i><span data-i18n="footer.reservations">Reservations</span></a></li>
+            </ul>
+          </div>
+
+          <div class="col-lg-2 col-md-6 col-6">
+            <div class="foot-head" data-i18n="footer.topDests">Top Destinations</div>
+            <ul class="foot-links">
+              <li><a href="/#portfolio"><i class="fas fa-angle-right" aria-hidden="true"></i>Dubai, UAE</a></li>
+              <li><a href="/#portfolio"><i class="fas fa-angle-right" aria-hidden="true"></i>Istanbul, Turkey</a></li>
+              <li><a href="/#portfolio"><i class="fas fa-angle-right" aria-hidden="true"></i>London, UK</a></li>
+              <li><a href="/#portfolio"><i class="fas fa-angle-right" aria-hidden="true"></i>Paris, France</a></li>
+              <li><a href="/#portfolio"><i class="fas fa-angle-right" aria-hidden="true"></i>Maldives</a></li>
+              <li><a href="/#portfolio"><i class="fas fa-angle-right" aria-hidden="true"></i>Tokyo, Japan</a></li>
+            </ul>
+          </div>
+
+          <div class="col-lg-4 col-md-6">
+            <div class="foot-head" data-i18n="footer.newsletter">Stay in the Loop</div>
+            <p style="font-size:.855rem;color:rgba(255,255,255,.4);margin-bottom:16px;line-height:1.65;" data-i18n="footer.newsletter_desc">
+              Subscribe for exclusive deals, early-bird offers, and travel inspiration delivered directly to your inbox.
+            </p>
+            <div class="nl-wrap">
+              <input type="email" class="nl-input" data-i18n-placeholder="footer.placeholder" placeholder="Enter your email address…" aria-label="Email for newsletter">
+              <button class="nl-btn" data-i18n="footer.subscribe" type="button">Subscribe</button>
+            </div>
+            <p style="font-size:.74rem;color:rgba(255,255,255,.25);margin-top:10px;" data-i18n="footer.nospam">
+              No spam, ever. Unsubscribe at any time.
+            </p>
+
+            <div style="display:flex;gap:12px;margin-top:20px;flex-wrap:wrap;">
+              <div style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);padding:7px 12px;border-radius:8px;font-size:.72rem;color:rgba(255,255,255,.4);display:flex;align-items:center;gap:6px;">
+                <i class="fas fa-shield-halved" style="color:var(--blue);" aria-hidden="true"></i> <span data-i18n="footer.sta">STA Licensed</span>
+              </div>
+              <div style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);padding:7px 12px;border-radius:8px;font-size:.72rem;color:rgba(255,255,255,.4);display:flex;align-items:center;gap:6px;">
+                <i class="fas fa-certificate" style="color:var(--amber);" aria-hidden="true"></i> <span data-i18n="footer.iata">IATA Accredited</span>
+              </div>
+              <div style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);padding:7px 12px;border-radius:8px;font-size:.72rem;color:rgba(255,255,255,.4);display:flex;align-items:center;gap:6px;">
+                <i class="fas fa-lock" style="color:var(--green);" aria-hidden="true"></i> <span data-i18n="footer.ssl">SSL Secured</span>
+              </div>
+            </div>
+
+            <div style="margin-top: 24px; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, 0.08);">
+              <div style="font-size: 0.7rem; color: rgba(255,255,255,0.4); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 1px; font-weight: 700;" data-i18n="footer.securePayments">Secure Payments</div>
+              <div class="site-payment-badges" style="display: flex; gap: 14px; align-items: center; flex-wrap: wrap;">
+                <img src="/media/images/logos/pay-mada.svg.png" alt="mada" title="mada" style="height: 18px; width: auto; filter: grayscale(1) opacity(0.6); transition: all 0.3s ease;" loading="lazy" onmouseover="this.style.filter='none'" onmouseout="this.style.filter='grayscale(1) opacity(0.6)'">
+                <img src="/media/images/logos/pay-visa.svg" alt="Visa" title="Visa" style="height: 18px; width: auto; filter: grayscale(1) opacity(0.6); transition: all 0.3s ease;" loading="lazy" onmouseover="this.style.filter='none'" onmouseout="this.style.filter='grayscale(1) opacity(0.6)'">
+                <img src="/media/images/logos/pay-mastercard.svg" alt="Mastercard" title="Mastercard" style="height: 22px; width: auto; filter: grayscale(1) opacity(0.6); transition: all 0.3s ease;" loading="lazy" onmouseover="this.style.filter='none'" onmouseout="this.style.filter='grayscale(1) opacity(0.6)'">
+                <img src="/media/images/logos/pay-snb.svg" alt="SNB ePay — Saudi National Bank" title="SNB ePay — Saudi National Bank" data-i18n-alt="footer.badge.snb" style="height: 24px; width: auto; max-width: 104px; filter: grayscale(1) opacity(0.65); transition: all 0.3s ease;" loading="lazy" onmouseover="this.style.filter='none'" onmouseout="this.style.filter='grayscale(1) opacity(0.65)'">
+              </div>
+              <p style="font-size: .68rem; color: rgba(255,255,255,0.38); line-height: 1.55; margin: 10px 0 0;" data-i18n="footer.snbDisclaimer">
+                Saudi National Bank (SNB) acts solely as the electronic payment gateway provider and does not endorse or guarantee travel products or services.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bot">
+        <div class="foot-copy" data-i18n="footer.copy">
+		  © <span id="current-year">2026</span>© 2026 Danah Abdullah Al-Dera for Trading. All rights reserved. | Trade Record: 7053951054</span>
+		</div>
+		<div class="foot-legal">
+          <a href="/privacy/" data-i18n="footer.privacy">Privacy Policy</a>
+          <a href="/terms/" data-i18n="footer.terms">Terms of Service</a>
+          <a href="/privacy/" data-i18n="footer.cookies">Cookie Policy</a>
         </div>
       </div>
     </div>
-    <div class="footer-bot">
-      <div class="foot-copy" data-i18n="footer.copy">
-        © 2026 Danah Travel & Tourism. All rights reserved. | STA License #STA-RUH-2016-0442
-      </div>
-      <div class="foot-legal">
-        <a href="#" data-i18n="footer.privacy">Privacy Policy</a>
-        <a href="#" data-i18n="footer.terms">Terms of Service</a>
-        <a href="#" data-i18n="footer.cookies">Cookie Policy</a>
-      </div>
-    </div>
-  </div>
-</footer>
+  </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script src="/assets/js/api.js"></script>
-<script src="/assets/js/core.js"></script>
+  
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" defer></script>
+  <script type="module" src="/assets/js/firebase-init.js" defer></script>
+  <script src="/assets/js/core.js?v=20261215" defer></script>
+  <script>
+	  window.addEventListener('error', function(e) {
+		if (e.filename && e.filename.includes('firebase')) {
+		  document.body.innerHTML = '<div style="text-align:center;padding:40px;">Unable to load essential services. Please refresh or try again later.</div>';
+		}
+	  });
+  </script>
+  <script>
+	  document.addEventListener('DOMContentLoaded', () => {
+		const yearEl = document.getElementById('current-year');
+		if (yearEl) yearEl.textContent = new Date().getFullYear();
+		const lastUpd = document.getElementById('last-updated');
+		if (lastUpd) lastUpd.textContent = new Date().toLocaleString('default', { month: 'long', year: 'numeric' });
+	  });
+  </script>
+  <script>
+	if ('serviceWorker' in navigator) {
+	navigator.serviceWorker.register('/sw.js').catch(() => {});
+	}
+  </script>
+  
+  
 
+  
 
-
-
-
-
-  <script src="/assets/js/contact-page.js"></script>
-
+  
+    <script src="/assets/js/contact-page.js" defer></script>
+  
+</body>
 </html>

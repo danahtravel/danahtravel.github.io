@@ -1,0 +1,145 @@
+{
+  "_meta": {
+    "collection": "products",
+    "purpose": "Single catalog for bookable products. Discriminated by `type`. Journeys are fully admin-authored and stored here. Flight docs are marketing 'deal' cards that launch a live Amadeus search — real availability/price is NEVER trusted from this doc, only from the GDS at request time.",
+    "supersedes": "the current `packages` collection (product-room-page.js reads `packages`/`price_SAR`). Migration = rename collection to `products` and map `price_SAR` -> `price.amount` + `price.currency`.",
+    "i18n": "All human-facing text is an object { en, ar } so the data-i18n engine can pick the active language.",
+    "indexesNeeded": [
+      "products: status ASC, type ASC, sortWeight ASC",
+      "products: status ASC, featured ASC, sortWeight ASC",
+      "products: slug ASC  (single-field, auto)"
+    ],
+    "rulesNeeded": "allow read if resource.data.status == 'active';  allow write only if request.auth.token.admin == true"
+  },
+
+  "_example_journey": {
+    "slug": "dubai-luxury-escape-5d",
+    "type": "journey",
+    "status": "active",
+    "featured": true,
+    "sortWeight": 10,
+
+    "title":   { "en": "5-Day Dubai Luxury Escape", "ar": "رحلة دبي الفاخرة 5 أيام" },
+    "summary": { "en": "Five nights of skyline views, desert safari, and 5-star comfort.", "ar": "خمس ليالٍ من إطلالات الأفق ورحلات السفاري الصحراوية والراحة الفاخرة." },
+    "description": { "en": "Full itinerary text…", "ar": "نص البرنامج الكامل…" },
+
+    "destination": { "city": "Dubai", "country": "AE", "region": "Middle East" },
+    "durationDays": 5,
+
+    "price": { "amount": 4200, "currency": "SAR", "taxIncluded": true },
+    "compareAtPrice": { "amount": 5100, "currency": "SAR" },
+
+    "media": {
+      "hero": "/media/images/products/dubai-hero.jpg",
+      "gallery": ["/media/images/products/dubai-1.jpg", "/media/images/products/dubai-2.jpg"]
+    },
+
+    "inclusions": [
+      { "en": "Return flights (economy)", "ar": "رحلات ذهاب وعودة (سياحية)" },
+      { "en": "5★ hotel, 4 nights", "ar": "فندق 5 نجوم، 4 ليالٍ" },
+      { "en": "Desert safari + dinner", "ar": "سفاري صحراوي + عشاء" }
+    ],
+    "itinerary": [
+      { "day": 1, "title": { "en": "Arrival & Marina", "ar": "الوصول والمارينا" }, "detail": { "en": "…", "ar": "…" } }
+    ],
+    "departures": [
+      { "date": "2026-09-12", "seatsAvailable": 14 },
+      { "date": "2026-10-03", "seatsAvailable": 20 }
+    ],
+    "rating": { "score": 4.8, "count": 126 },
+
+    "createdAt": "server-timestamp",
+    "updatedAt": "server-timestamp"
+  },
+
+  "_example_flight_deal": {
+    "slug": "ruh-dxb-deal",
+    "type": "flight",
+    "status": "active",
+    "featured": false,
+    "sortWeight": 50,
+
+    "title":   { "en": "Riyadh → Dubai", "ar": "الرياض ← دبي" },
+    "summary": { "en": "Direct flights from SAR 899 round-trip.", "ar": "رحلات مباشرة من 899 ريال ذهاباً وإياباً." },
+
+    "route": {
+      "originIata": "RUH",
+      "destinationIata": "DXB",
+      "roundTrip": true
+    },
+    "fromPrice": { "amount": 899, "currency": "SAR" },
+    "media": { "hero": "/media/images/products/ruh-dxb.jpg" },
+
+    "_note": "type=flight is a marketing card. Clicking it must call the Amadeus search Cloud Function with route + dates. Do NOT store or trust live fares here; `fromPrice` is a 'from' teaser only.",
+
+    "createdAt": "server-timestamp",
+    "updatedAt": "server-timestamp"
+  },
+
+  "_checkout_translations": {
+    "en": {
+      "checkout.tag": "Secure Payment",
+      "checkout.title": "Complete Your Booking",
+      "checkout.premium": "Premium All-Inclusive",
+      "checkout.flight": "Tourism Package: RUH to SRI",
+      "checkout.date": "August 15, 2026 • VIP Booking",
+      "checkout.airline": "Saudia Airlines (SV 782)",
+      "checkout.hotel": "5-Star Luxury Resort (10 Nights)",
+      "checkout.dining": "Fine Dining & All-Inclusive Meals",
+      "checkout.tourism": "Guided Tourism Packets & Safari",
+      "checkout.baggage": "Extended VIP Baggage Allowance",
+      "checkout.terms_label": "Terms & Liability:",
+      "checkout.disclaimer": "Danah Travel & Tourism is not responsible for any loss of private properties, valuables, or baggage mishandling during transit or hotel stays. This booking is subject to our strict privacy policy and the overarching terms of service.",
+      "checkout.summary": "Order Summary",
+      "checkout.passengers": "Passengers",
+      "checkout.adult_1": "1 Adult",
+      "checkout.adult_2": "2 Adults",
+      "checkout.adult_3": "3 Adults",
+      "checkout.adult_4": "4 Adults",
+      "checkout.base_fare": "Base Fare",
+      "checkout.taxes": "Taxes & Fees",
+      "checkout.total": "Total Due",
+      "checkout.btn_proceed": "Proceed to Secure Payment",
+      "checkout.secure_note": "Payments processed securely by Moyasar",
+      "checkout.flow_title": "What Happens After You Pay?",
+      "checkout.step1_title": "1. Secure Authorization",
+      "checkout.step1_desc": "Your funds are securely held by Moyasar using 256-bit encryption. We never see or store your credit card details.",
+      "checkout.step2_title": "2. Ledger Verification",
+      "checkout.step2_desc": "Our backend system verifies the transaction status. Only when the gateway confirms the funds, the database creates your itinerary.",
+      "checkout.step3_title": "3. Instant E-Ticket",
+      "checkout.step3_desc": "Your confirmed e-ticket and invoice are instantly emailed to you and securely stored in your user profile for easy access."
+    },
+    "ar": {
+      "checkout.tag": "دفع آمن",
+      "checkout.title": "أكمل حجزك",
+      "checkout.premium": "باقة مميزة شاملة كلياً",
+      "checkout.flight": "باقة سياحية: الرياض إلى سريلانكا",
+      "checkout.date": "15 أغسطس 2026 • حجز كبار الشخصيات",
+      "checkout.airline": "الخطوط السعودية (SV 782)",
+      "checkout.hotel": "منتجع فاخر 5 نجوم (10 ليالٍ)",
+      "checkout.dining": "وجبات فاخرة وشاملة كلياً",
+      "checkout.tourism": "جولات سياحية إرشادية ورحلات سفاري",
+      "checkout.baggage": "وزن أمتعة إضافي لكبار الشخصيات",
+      "checkout.terms_label": "الشروط والمسؤولية:",
+      "checkout.disclaimer": "شركة دانة للسفر والسياحة غير مسؤولة عن أي فقدان للممتلكات الخاصة أو المقتنيات الثمينة، أو سوء التعامل مع الأمتعة أثناء السفر أو الإقامة في الفندق. يخضع هذا الحجز لسياسة الخصوصية الصارمة لدينا وشروط الخدمة العامة.",
+      "checkout.summary": "ملخص الطلب",
+      "checkout.passengers": "الركاب",
+      "checkout.adult_1": "بالغ 1",
+      "checkout.adult_2": "بالغان",
+      "checkout.adult_3": "3 بالغين",
+      "checkout.adult_4": "4 بالغين",
+      "checkout.base_fare": "السعر الأساسي",
+      "checkout.taxes": "الضرائب والرسوم",
+      "checkout.total": "الإجمالي المستحق",
+      "checkout.btn_proceed": "المتابعة للدفع الآمن",
+      "checkout.secure_note": "تتم معالجة المدفوعات بأمان عبر ميسر",
+      "checkout.flow_title": "ماذا يحدث بعد الدفع؟",
+      "checkout.step1_title": "1. تفويض آمن",
+      "checkout.step1_desc": "يتم الاحتفاظ بأموالك بأمان بواسطة ميسر باستخدام تشفير 256-bit. نحن لا نرى أو نخزن تفاصيل بطاقتك الائتمانية أبداً.",
+      "checkout.step2_title": "2. التحقق من السجل",
+      "checkout.step2_desc": "يتحقق نظامنا الخلفي من حالة المعاملة. فقط عندما تؤكد بوابة الدفع استلام الأموال، تقوم قاعدة البيانات بإنشاء خط سير رحلتك.",
+      "checkout.step3_title": "3. تذكرة إلكترونية فورية",
+      "checkout.step3_desc": "يتم إرسال تذكرتك الإلكترونية المؤكدة والفاتورة فوراً إلى بريدك الإلكتروني، ويتم تخزينها بأمان في ملفك الشخصي لسهولة الوصول إليها."
+    }
+  }
+}

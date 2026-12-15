@@ -1,0 +1,193 @@
+---
+layout: base.njk
+title: Profile & Settings | Danah Travel & Tourism
+description: Update your Danah Travel profile, saved co-travelers, preferred language, and account security.
+pageScript: /assets/js/profile-settings-client.js
+includeHomepageScript: false
+---
+
+<!-- ============================================================
+     TRAVELER PORTAL — PROFILE & SETTINGS
+     writes users/{uid} (non-protected fields only) and
+     users/{uid}/companions/{id}
+============================================================ -->
+<section class="section-py bg-2" style="min-height: 100vh; padding-top: calc(var(--nav-h) + 40px);">
+  <div class="container-xl">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+      <div>
+        <span class="tag mb-2"><i class="fas fa-user-gear" aria-hidden="true"></i> <span data-i18n="portal.tag">Traveler Portal</span></span>
+        <h1 class="sec-title mb-1" style="font-size: 2rem;" data-i18n="profile.title">Profile &amp; Settings</h1>
+        <p class="mb-0" style="color: var(--text-muted); font-size: .9rem;" data-i18n="profile.sub">
+          Keep your traveler details current so every booking goes through without a hitch.
+        </p>
+      </div>
+      <a href="/my_bookings/" class="btn-outline" style="padding: 10px 20px; font-size: .82rem;">
+        <i class="fas fa-arrow-left me-1" aria-hidden="true"></i>
+        <span data-i18n="portal.nav.bookings">Bookings</span>
+      </a>
+    </div>
+
+    <nav class="d-flex flex-wrap gap-2 mb-4" aria-label="Traveler portal">
+      <a href="/my_bookings/" class="btn-outline" style="padding:8px 16px;font-size:.8rem;"><i class="fas fa-ticket me-1" aria-hidden="true"></i><span data-i18n="portal.nav.bookings">Bookings</span></a>
+      <a href="/document_vault/" class="btn-outline" style="padding:8px 16px;font-size:.8rem;"><i class="fas fa-shield-halved me-1" aria-hidden="true"></i><span data-i18n="portal.nav.vault">Documents</span></a>
+      <a href="/loyalty_rewards/" class="btn-outline" style="padding:8px 16px;font-size:.8rem;"><i class="fas fa-coins me-1" aria-hidden="true"></i><span data-i18n="portal.nav.rewards">Rewards</span></a>
+      <a href="/profile_settings/" class="btn-blue" style="padding:8px 16px;font-size:.8rem;"><i class="fas fa-user-gear me-1" aria-hidden="true"></i><span data-i18n="portal.nav.profile">Profile</span></a>
+    </nav>
+
+    <div id="profile-alert" class="form-msg mb-4" style="display:none;" role="alert" aria-live="polite"></div>
+
+    <div class="row g-4">
+
+      <!-- PROFILE -->
+      <div class="col-lg-7">
+        <div class="glass-card p-4 mb-4" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 20px;">
+          <h2 class="h5 fw-bold mb-3" style="font-family: var(--ff-head);">
+            <i class="fas fa-id-card me-2" style="color: var(--blue);" aria-hidden="true"></i>
+            <span data-i18n="profile.detailsTitle">Traveler details</span>
+          </h2>
+
+          <form id="profile-form" novalidate>
+            <div class="row g-3">
+              <div class="col-sm-6">
+                <label class="form-label fw-semibold" for="pf-name" data-i18n="profile.fullName">Full name</label>
+                <input type="text" class="form-control" id="pf-name" autocomplete="name" maxlength="120" required>
+              </div>
+              <div class="col-sm-6">
+                <label class="form-label fw-semibold" for="pf-email" data-i18n="profile.email">Email address</label>
+                <input type="email" class="form-control" id="pf-email" readonly disabled>
+                <div style="font-size:.72rem;color:var(--text-muted);margin-top:4px;" data-i18n="profile.emailLocked">
+                  Your sign-in email cannot be changed here.
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <label class="form-label fw-semibold" for="pf-phone" data-i18n="profile.phone">Mobile number</label>
+                <input type="tel" class="form-control" id="pf-phone" autocomplete="tel" maxlength="20"
+                       placeholder="+966 5X XXX XXXX" data-i18n-placeholder="profile.phonePlaceholder">
+              </div>
+              <div class="col-sm-6">
+                <label class="form-label fw-semibold" for="pf-passport" data-i18n="profile.passport">Passport / National ID</label>
+                <input type="text" class="form-control" id="pf-passport" maxlength="40"
+                       placeholder="Document number" data-i18n-placeholder="profile.passportPlaceholder">
+              </div>
+              <div class="col-sm-6">
+                <label class="form-label fw-semibold" for="pf-language" data-i18n="profile.language">Preferred language</label>
+                <select class="form-select" id="pf-language">
+                  <option value="en" data-i18n="signup.langEn">English</option>
+                  <option value="ar" data-i18n="signup.langAr">Arabic</option>
+                </select>
+                <div style="font-size:.72rem;color:var(--text-muted);margin-top:4px;" data-i18n="profile.languageHint">
+                  We use this for invoices, confirmations, and support replies.
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" id="pf-save" class="btn-blue mt-4" style="padding:10px 26px;">
+              <i class="fas fa-save me-2" aria-hidden="true"></i>
+              <span data-i18n="profile.save">Save changes</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- SECURITY -->
+        <div class="glass-card p-4" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 20px;">
+          <h2 class="h5 fw-bold mb-2" style="font-family: var(--ff-head);">
+            <i class="fas fa-lock me-2" style="color: var(--amber);" aria-hidden="true"></i>
+            <span data-i18n="profile.securityTitle">Account security</span>
+          </h2>
+          <p style="font-size:.85rem;color:var(--text-muted);" data-i18n="profile.securityDesc">
+            We will email you a secure link to choose a new password. Your current password is never shown to us.
+          </p>
+          <button type="button" id="pf-reset" class="btn-outline" style="padding:9px 20px;">
+            <i class="fas fa-paper-plane me-2" aria-hidden="true"></i>
+            <span data-i18n="profile.resetPassword">Send password reset link</span>
+          </button>
+          <div id="pf-reset-note" class="mt-2" style="display:none;font-size:.8rem;color:#059669;"></div>
+        </div>
+      </div>
+
+      <!-- COMPANIONS -->
+      <div class="col-lg-5">
+        <div class="glass-card p-4" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 20px;">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 fw-bold mb-0" style="font-family: var(--ff-head);">
+              <i class="fas fa-users me-2" style="color: var(--green);" aria-hidden="true"></i>
+              <span data-i18n="profile.companionsTitle">Co-travelers</span>
+            </h2>
+            <button type="button" id="comp-add" class="btn-outline" style="padding:5px 12px;font-size:.75rem;">
+              <i class="fas fa-plus me-1" aria-hidden="true"></i><span data-i18n="profile.companionAdd">Add</span>
+            </button>
+          </div>
+
+          <p style="font-size:.8rem;color:var(--text-muted);" data-i18n="profile.companionsDesc">
+            Save family members once and reuse their details on every booking.
+          </p>
+
+          <form id="comp-form" novalidate style="display:none;background:var(--bg-2);border:1px dashed var(--border);border-radius:14px;padding:16px;margin-bottom:16px;">
+            <input type="hidden" id="comp-id" value="">
+            <div class="mb-2">
+              <label class="form-label fw-semibold" for="comp-name" data-i18n="profile.companionName">Full name</label>
+              <input type="text" class="form-control" id="comp-name" maxlength="120" required>
+            </div>
+            <div class="row g-2 mb-2">
+              <div class="col-6">
+                <label class="form-label fw-semibold" for="comp-relation" data-i18n="profile.companionRelation">Relation</label>
+                <select class="form-select" id="comp-relation">
+                  <option value="spouse" data-i18n="profile.relation.spouse">Spouse</option>
+                  <option value="child" data-i18n="profile.relation.child">Child</option>
+                  <option value="parent" data-i18n="profile.relation.parent">Parent</option>
+                  <option value="sibling" data-i18n="profile.relation.sibling">Sibling</option>
+                  <option value="friend" data-i18n="profile.relation.friend">Friend</option>
+                  <option value="other" data-i18n="profile.relation.other">Other</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="form-label fw-semibold" for="comp-dob" data-i18n="profile.companionDob">Date of birth</label>
+                <input type="date" class="form-control" id="comp-dob">
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold" for="comp-passport" data-i18n="profile.companionPassport">Passport / ID number</label>
+              <input type="text" class="form-control" id="comp-passport" maxlength="40">
+            </div>
+            <div class="d-flex justify-content-end gap-2">
+              <button type="button" id="comp-cancel" class="btn-outline" style="padding:5px 14px;font-size:.78rem;">
+                <span data-i18n="profile.cancel">Cancel</span>
+              </button>
+              <button type="submit" class="btn-blue" style="padding:5px 16px;font-size:.78rem;">
+                <i class="fas fa-save me-1" aria-hidden="true"></i><span data-i18n="profile.companionSave">Save</span>
+              </button>
+            </div>
+          </form>
+
+          <div id="comp-list">
+            <div class="text-center py-3">
+              <div class="spinner-border spinner-border-sm mb-2" style="color: var(--blue);" role="status" aria-hidden="true"></div>
+              <p class="mb-0" style="color:var(--text-muted);font-size:.82rem;" data-i18n="profile.companionsLoading">Loading co-travelers…</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .comp-card {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: var(--bg-2); border: 1px solid var(--border);
+    border-radius: 14px; padding: 12px 14px; margin-bottom: 10px;
+  }
+  .comp-avatar {
+    width: 38px; height: 38px; border-radius: 50%; flex: 0 0 auto;
+    background: rgba(59,130,246,.12); color: var(--blue);
+    display: flex; align-items: center; justify-content: center; font-weight: 800;
+  }
+  .comp-action {
+    background: none; border: 1px solid var(--border); border-radius: 8px;
+    width: 30px; height: 30px; cursor: pointer; color: var(--text-p);
+    display: inline-flex; align-items: center; justify-content: center; font-size: .75rem;
+  }
+  .comp-action:hover { border-color: var(--blue); color: var(--blue); }
+  .comp-action.danger:hover { border-color: var(--red); color: var(--red); }
+</style>

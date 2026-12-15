@@ -1,0 +1,112 @@
+---
+layout: base.njk
+title: Umrah &amp; Ziyarah Packages | Danah Travel & Tourism
+description: Makkah and Madinah Umrah and Ziyarah packages with Nusuk permits, hotel assignments, and ground transport.
+pageScript: /assets/js/umrah-packages-page.js
+includeHomepageScript: false
+---
+
+<!-- ============================================================
+     UMRAH & ZIYARAH — dedicated showcase
+     Sources: `products` tagged umrah/ziyarah (public read) and
+     `umrah_groups` departure records (staff-managed).
+============================================================ -->
+<section class="section-py" style="min-height: 100vh; padding-top: var(--nav-h); background: linear-gradient(160deg,#07101F 0%, #0F2050 55%, #07101F 100%);">
+  <div class="container-xl">
+
+    <div class="text-center py-4 mb-3">
+      <span class="tag mb-3" style="background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.22);">
+        <i class="fas fa-kaaba" aria-hidden="true"></i>
+        <span data-i18n="umrah.tag">Makkah &amp; Madinah</span>
+      </span>
+      <h1 class="display-5 fw-bold mb-3" style="color:#fff;font-family:var(--ff-head);" data-i18n="umrah.title">
+        Umrah &amp; Ziyarah journeys
+      </h1>
+      <p class="mx-auto mb-4" style="max-width:680px;color:rgba(255,255,255,.72);font-size:.95rem;line-height:1.75;" data-i18n="umrah.sub">
+        Group departures with Nusuk permits arranged, hotels within walking distance of the Haram, and private ground transport between Makkah and Madinah.
+      </p>
+
+      <div class="d-flex flex-wrap justify-content-center gap-2 mb-2">
+        <span class="umrah-trust"><i class="fas fa-id-card-clip" aria-hidden="true"></i> <span data-i18n="umrah.trust.nusuk">Nusuk permits arranged</span></span>
+        <span class="umrah-trust"><i class="fas fa-bed" aria-hidden="true"></i> <span data-i18n="umrah.trust.hotels">Haram-area hotels</span></span>
+        <span class="umrah-trust"><i class="fas fa-bus" aria-hidden="true"></i> <span data-i18n="umrah.trust.transport">Makkah ⇄ Madinah transport</span></span>
+        <span class="umrah-trust"><i class="fas fa-user-tie" aria-hidden="true"></i> <span data-i18n="umrah.trust.guide">Group guide &amp; Ziyarah</span></span>
+      </div>
+    </div>
+
+    <div id="umrah-msg" class="form-msg mb-4" style="display:none;" role="alert" aria-live="polite"></div>
+
+    <!-- DEPARTURES (umrah_groups) -->
+    <div id="umrah-groups-section" style="display:none;" class="mb-5">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h2 class="h5 fw-bold mb-0" style="color:#fff;font-family:var(--ff-head);" data-i18n="umrah.groups.title">Upcoming group departures</h2>
+        <span id="umrah-groups-count" style="font-size:.8rem;color:rgba(255,255,255,.6);"></span>
+      </div>
+      <div id="umrah-groups-grid" class="row g-4"></div>
+    </div>
+
+    <!-- PACKAGES (products) -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <h2 class="h5 fw-bold mb-0" style="color:#fff;font-family:var(--ff-head);" data-i18n="umrah.packages.title">Umrah packages</h2>
+      <span id="umrah-packages-count" style="font-size:.8rem;color:rgba(255,255,255,.6);"></span>
+    </div>
+
+    <div id="umrah-grid" class="row g-4">
+      <div class="col-12 text-center py-5">
+        <div class="spinner-border mb-3" style="color:#93C5FD;" role="status" aria-hidden="true"></div>
+        <p class="mb-0" style="color:rgba(255,255,255,.65);" data-i18n="umrah.loading">Loading Umrah packages…</p>
+      </div>
+    </div>
+
+    <div id="umrah-empty" class="text-center py-5" style="display:none;">
+      <i class="fas fa-kaaba mb-3" style="font-size:2.2rem;color:rgba(255,255,255,.35);" aria-hidden="true"></i>
+      <p class="mb-1" style="color:rgba(255,255,255,.75);font-weight:700;" data-i18n="umrah.empty.title">No packages published right now</p>
+      <p class="mb-3" style="color:rgba(255,255,255,.55);font-size:.88rem;" data-i18n="umrah.empty.desc">
+        Our Umrah desk arranges custom groups all year. Send us your dates and pilgrim count.
+      </p>
+      <a href="/reservation/" class="btn-blue" style="justify-content:center;background:#fff;color:#0F2050;">
+        <i class="fas fa-calendar-check me-2" aria-hidden="true"></i>
+        <span data-i18n="umrah.empty.cta">Request a group</span>
+      </a>
+    </div>
+
+    <div class="text-center mt-5">
+      <a href="/contact/" class="btn-outline" style="border-color:rgba(255,255,255,.3);color:#fff;">
+        <i class="fas fa-headset me-2" aria-hidden="true"></i>
+        <span data-i18n="umrah.talkToDesk">Talk to the Umrah desk</span>
+      </a>
+    </div>
+
+  </div>
+</section>
+
+<style>
+  .umrah-trust {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16);
+    color: rgba(255,255,255,.85); font-size: .76rem; font-weight: 700;
+    padding: 7px 14px; border-radius: 99px;
+  }
+  .umrah-card {
+    background: #fff; border-radius: 18px; overflow: hidden; height: 100%;
+    display: flex; flex-direction: column;
+    transition: transform .2s ease;
+  }
+  .umrah-card:hover { transform: translateY(-3px); }
+  .umrah-media {
+    height: 165px; background: linear-gradient(135deg,#0B1426,#1A3A8A);
+    display: flex; align-items: center; justify-content: center;
+    color: rgba(255,255,255,.5); font-size: 2rem; overflow: hidden;
+  }
+  .umrah-media img { width: 100%; height: 100%; object-fit: cover; }
+  .umrah-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: .66rem; font-weight: 800; text-transform: uppercase; letter-spacing: .4px;
+    padding: 3px 10px; border-radius: 99px;
+  }
+  .umrah-badge.nusuk { background: rgba(16,185,129,.12); color: #059669; }
+  .umrah-badge.transport { background: rgba(59,130,246,.12); color: #2563EB; }
+  .umrah-badge.hotel { background: rgba(245,158,11,.14); color: #B45309; }
+  .umrah-badge.date { background: rgba(100,116,139,.12); color: #475569; }
+  .umrah-price { font-family: var(--ff-head); font-size: 1.15rem; font-weight: 900; color: #1A3A8A; }
+</style>

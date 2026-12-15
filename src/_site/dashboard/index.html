@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  
+  <link rel="stylesheet" href="/assets/css/main.css?v=20260712">
+  <link rel="preload" href="/assets/webfonts/Purista.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="/assets/webfonts/Janna_LT_Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="/assets/css/print.css?v=20260712" media="print">
+  <link rel="canonical" href="/dashboard/">
+  <meta name="description" content="Manage your bookings, view itineraries, and update your travel profile.">
+  <meta name="keywords" content="travel, tourism, flights, visa, Saudi Arabia, Riyadh, tickets, tour packages, Danah, travel agency">
+  <meta name="author" content="Danah Travel & Tourism">
+  <meta name="robots" content="index, follow">
+  <meta property="og:title" content="Client Dashboard | Danah Travel &amp; Tourism">
+  <meta property="og:description" content="Manage your bookings, view itineraries, and update your travel profile.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta name="theme-color" content="#3B82F6">
+
+  <title>Client Dashboard | Danah Travel &amp; Tourism</title>
+
+  <link rel="icon" type="image/svg+xml" href="/media/images/logos/favicon.svg">
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="/assets/css/main.css">
+
+  
+  <script>
+    (function() {
+      const html = document.documentElement;
+      const lang = html.getAttribute('lang');
+      // Set dir based on initial lang – matches CSS [dir="rtl"] rules
+      html.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+      // Also store for switchLang later
+      if (!localStorage.getItem('danah-lang')) {
+        localStorage.setItem('danah-lang', lang || 'en');
+      }
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TravelAgency",
+    "name": "Danah Travel & Tourism",
+    "url": "https://danahtravel.sa",
+    "logo": "https://danahtravel.sa/media/images/logos/logo.svg",
+    "description": "Professional flight ticketing, visa processing, and tour packages from downtown Riyadh.",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Al-Olaya Street, Al-Murabba District",
+      "addressLocality": "Riyadh",
+      "postalCode": "12244",
+      "addressCountry": "SA"
+    },
+    "contactPoint": {
+      "@type": "ContactPoint",
+      "telephone": "+966112345678",
+      "contactType": "customer service"
+    },
+    "sameAs": [
+      "https://www.instagram.com/danahtravel",
+      "https://twitter.com/danahtravel"
+    ]
+  }
+  </script>
+</head>
+<body>
+  
+  
+	
+	<noscript>
+	  <div style="background:#FEF3C7;color:#92400E;padding:12px 20px;text-align:center;font-weight:600;">
+		JavaScript is required for the full Danah experience. Please enable it in your browser settings.
+	  </div>
+	</noscript>
+
+  <div id="preloader" role="status" aria-live="polite" aria-label="Loading Danah Travel">
+    <div class="pre-logo">Danah</div>
+    <div class="pre-bar"><div class="pre-fill"></div></div>
+    <div class="pre-label" data-i18n="preloader.label">Loading Experience…</div>
+  </div>
+
+  <div id="cursor-dot" aria-hidden="true"></div>
+  <div id="cursor-ring" aria-hidden="true"></div>
+
+  <a href="/#booking" id="sticky-cta" aria-label="Book a flight" data-i18n-aria-label="sticky.book">
+    <i class="fas fa-paper-plane" aria-hidden="true"></i>
+    <span class="cta-label" data-i18n="sticky.book">Book a Flight</span>
+  </a>
+
+  <button id="btt" aria-label="Back to top" data-i18n-aria-label="btt" type="button">
+    <i class="fas fa-arrow-up" aria-hidden="true"></i>
+  </button>
+
+  <div id="lightbox" role="dialog" aria-modal="true" aria-label="Image lightbox" data-i18n-aria-label="lightbox">
+    <img id="lb-img" src="" alt="">
+    <button class="lb-btn" id="lb-close" aria-label="Close" data-i18n-aria-label="lightbox.close" type="button">
+      <i class="fas fa-times" aria-hidden="true"></i>
+    </button>
+    <button class="lb-btn" id="lb-prev" aria-label="Previous image" data-i18n-aria-label="lightbox.prev" type="button">
+      <i class="fas fa-chevron-left" aria-hidden="true"></i>
+    </button>
+    <button class="lb-btn" id="lb-next" aria-label="Next image" data-i18n-aria-label="lightbox.next" type="button">
+      <i class="fas fa-chevron-right" aria-hidden="true"></i>
+    </button>
+  </div>
+
+
+<a href="#main-content" class="visually-hidden-focusable position-fixed top-0 start-0 m-2 btn btn-sm btn-blue" style="z-index:10000;">Skip to main content</a>
+	
+
+  <nav id="nav" role="banner" aria-label="Primary navigation" data-i18n-aria-label="nav.aria">
+    <div class="nav-wrap">
+      
+      <div class="nav-brand-zone">
+        <a href="/#hero" class="logo-link">
+          <img src="/media/images/logos/logo.svg" alt="Danah Travel" class="logo-img" width="44" height="44">
+          <div class="logo-texts">
+            <span class="logo-name">DAN<em>AH</em><sup style="font-size:.45em; color:var(--text-muted); vertical-align:super;">™</sup></span>
+            <span class="logo-sub" data-i18n="logo_sub">Travel & Tourism</span>
+          </div>
+        </a>
+      </div>
+
+      <ul class="nav-links" role="list">
+        <li><a href="/#hero" data-i18n="nav.home">Home</a></li>
+        <li><a href="/services" data-i18n="nav.services">Services</a></li>
+        <li><a href="/about" data-i18n="nav.about">About</a></li>
+        <li><a href="/destinations" data-i18n="nav.destinations">Destinations</a></li>
+        <li><a href="/packages_pricing" data-i18n="nav.pricing">Pricing</a></li>
+        <li><a href="/contact" data-i18n="nav.contact">Contact</a></li>
+        <!-- MINESWEEPER FIX: Changed data-i18n from nav.contact to nav.reservation -->
+        <li><a href="/reservation" data-i18n="nav.reservation">Reservation</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        
+        <div class="lang-switcher d-none d-lg-flex" id="lang-switcher" style="display:flex; align-items:center; gap:6px;">
+          <button class="lang-orb" onclick="switchLang('en')" id="lang-en" title="English" data-i18n-title="lang.en" type="button"
+                  style="width:28px; height:28px; border-radius:50%; overflow:hidden; cursor:pointer; border:2px solid transparent; background: none; padding:0;">
+            <img src="/media/images/GB.png" alt="EN" style="width:100%; height:100%; object-fit:cover;">
+          </button>
+          <button class="lang-orb" onclick="switchLang('ar')" id="lang-ar" title="Arabic" data-i18n-title="lang.ar" type="button"
+                  style="width:28px; height:28px; border-radius:50%; overflow:hidden; cursor:pointer; border:2px solid transparent; background: none; padding:0;">
+            <img src="/media/images/Ar_1.png" alt="AR" style="width:100%; height:100%; object-fit:cover;">
+          </button>
+        </div>
+
+        <button class="btn-theme d-none d-lg-flex" id="theme-toggle" aria-label="Toggle dark mode" data-i18n-aria-label="theme.toggle" type="button">
+          <i class="fas fa-moon" id="theme-icon" aria-hidden="true"></i>
+        </button>
+
+        <div class="nav-auth-layer">
+		  
+		  <div class="guest-auth-only d-none d-lg-flex" style="gap:8px;">
+			<a href="/login" class="btn-theme" style="padding:6px 14px; font-size:.85rem; border-radius:6px; font-weight:600; text-decoration:none; width:auto;">Login</a>
+			<a href="/signup" class="btn-blue" style="padding:6px 14px; font-size:.85rem; border-radius:6px; font-weight:600; text-decoration:none;">Sign Up</a>
+		  </div>
+
+		  
+		  <div class="user-auth-only" style="display:flex; align-items:center; gap:12px;">
+			<a href="/dashboard/" class="user-orb" style="display:flex; align-items:center; gap:8px; text-decoration:none; color:var(--text-h); font-weight:600; font-size:.85rem;" title="My Dashboard">
+			  <i class="fas fa-user-circle" style="font-size:1.6rem; color:var(--blue);" aria-hidden="true"></i>
+			  <span id="user-display-name" class="d-none d-lg-block">Client</span>
+			</a>
+			<button onclick="handleLogout()" class="logout-link d-none d-lg-block" style="background:none; border:none; color:var(--text-muted); font-size:.75rem; cursor:pointer; font-weight:500; padding:4px 8px; border-radius:6px;" data-i18n="nav.logout" type="button">Logout</button>
+			<a href="/reservation" class="btn-blue" style="padding:9px 18px; font-size:.84rem;">
+			  <i class="fas fa-calendar-check" aria-hidden="true"></i> <span data-i18n="nav.reservation">Reserve</span>
+			</a>
+			
+			<!-- Cart icon visible only for logged‑in users, links to Payment History -->
+			<a href="/dashboard/#invoices" id="cart-icon" class="user-auth-only" style="position:relative; cursor:pointer; color:var(--text-p); font-size:1.1rem; padding:6px; text-decoration:none;" aria-label="View payment history">
+			  <i class="fas fa-shopping-cart" aria-hidden="true"></i>
+			  <span id="cart-count" style="display:none; position:absolute; top:-4px; right:-8px; background:var(--blue); color:#fff; font-size:.65rem; font-weight:700; width:18px; height:18px; border-radius:50%; align-items:center; justify-content:center;">0</span>
+			</a>
+		  </div>
+		</div>
+
+        <button class="hamburger d-flex d-lg-none" id="hamburger" aria-label="Open menu" aria-expanded="false" data-i18n-aria-label="nav.menuOpen" type="button">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="page-overlay" id="page-overlay"></div>
+
+  
+  <div class="sidebar-drawer" id="sidebar-menu" style="display: flex; flex-direction: column;">
+    <div class="drawer-header" style="border-bottom: 1px solid var(--border); padding-bottom: 15px;">
+      <div class="foot-logo" style="margin:0; font-size:1.5rem; letter-spacing: -0.5px;">Dan<em>ah</em></div>
+      <button class="close-drawer" onclick="toggleSidebar(false)" aria-label="Close menu" type="button" style="background: var(--bg-2); border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;">
+        <i class="fas fa-times" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <div class="drawer-body" style="flex: 1; overflow-y: auto; padding-right: 5px;">
+      
+      <!-- AUTHENTICATION ZONE -->
+      <div id="auth-container" style="margin: 20px 0;">
+        <div class="user-auth-only" style="display:flex; flex-direction:column; gap:12px;">
+          <a href="/dashboard/" class="profile-header card-base" style="display:flex; align-items:center; gap:14px; padding:16px; text-decoration:none; color:inherit; border: 1px solid rgba(59,130,246,0.15); background: rgba(59,130,246,0.03);">
+            <div style="position: relative;">
+              <i class="fas fa-user-circle" style="font-size:2.8rem; color:var(--blue);" aria-hidden="true"></i>
+              <div style="position: absolute; bottom: 0; right: 0; background: var(--green); width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--bg-1);"></div>
+            </div>
+            <div style="display:flex; flex-direction:column;">
+              <span id="sidebar-user-name" style="font-weight:800; font-size:1.1rem; color:var(--text-h); font-family: var(--ff-head);">Loading...</span>
+              <span style="font-size:0.75rem; color:var(--blue); font-weight: 600;">Access Dashboard <i class="fas fa-chevron-right ms-1" style="font-size: 0.6rem;"></i></span>
+            </div>
+          </a>
+          <!-- THE MISSING EVAC ROUTE -->
+          <button onclick="handleLogout()" class="btn-outline" style="width:100%; border-color:var(--red); color:var(--red); background: rgba(239,68,68,0.05); padding:10px; border-radius:8px; font-weight:700;">
+            <i class="fas fa-sign-out-alt me-2"></i> Logout
+          </button>
+        </div>
+        
+        <div class="guest-auth-only" style="display:flex; gap:10px;">
+          <a href="/login" class="btn-theme" style="flex:1; border-radius:8px; padding: 12px; font-weight: 600;"><i class="fas fa-sign-in-alt me-2"></i> Login</a>
+          <a href="/signup" class="btn-blue" style="flex:1; border-radius:8px; text-align:center; padding: 12px; font-weight: 600;">Sign Up</a>
+        </div>
+      </div>
+
+      <!-- PRIMARY NAVIGATION -->
+      <div class="menu-sections" style="margin-top: 25px;">
+        <div style="font-size: 0.7rem; color: var(--text-muted); font-weight: 800; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; padding-left: 10px;">Explore</div>
+        <ul class="sub-nav" style="list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:6px;">
+          <li><a href="/#hero" class="mob-link" style="border-radius: 8px;"><i class="fas fa-home" style="width: 24px; color: var(--text-muted);"></i> <span data-i18n="nav.home">Home</span></a></li>
+          <li><a href="/packages_pricing" class="mob-link" style="border-radius: 8px;"><i class="fas fa-box-open" style="width: 24px; color: var(--text-muted);"></i> <span data-i18n="nav.pricing">Packages & Deals</span></a></li>
+          <li><a href="/#portfolio" class="mob-link" style="border-radius: 8px;"><i class="fas fa-map-marked-alt" style="width: 24px; color: var(--text-muted);"></i> <span data-i18n="nav.destinations">Destinations</span></a></li>
+          <li><a href="/#services" class="mob-link" style="border-radius: 8px;"><i class="fas fa-passport" style="width: 24px; color: var(--text-muted);"></i> <span data-i18n="nav.services">Visa & Services</span></a></li>
+        </ul>
+
+        <!-- CORPORATE & HR (OPERATION HEADHUNTER) -->
+        <div style="font-size: 0.7rem; color: var(--text-muted); font-weight: 800; text-transform: uppercase; letter-spacing: 1px; margin: 25px 0 12px 10px;">Corporate</div>
+        <ul class="sub-nav" style="list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:6px;">
+          <li><a href="/#about" class="mob-link" style="border-radius: 8px;"><i class="fas fa-building" style="width: 24px; color: var(--text-muted);"></i> <span data-i18n="nav.about">About Danah</span></a></li>
+          <li><a href="/contact" class="mob-link" style="border-radius: 8px;"><i class="fas fa-headset" style="width: 24px; color: var(--text-muted);"></i> <span data-i18n="nav.contact">Support Center</span></a></li>
+          <li><a href="/careers" class="mob-link" style="border-radius: 8px;"><i class="fas fa-briefcase" style="width: 24px; color: var(--text-muted);"></i> <span>Careers & HR</span></a></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- LOCALIZATION & ACTION FOOTER -->
+    <div class="drawer-footer" style="border-top: 1px solid var(--border); padding-top: 20px; margin-top: 10px;">
+      <div class="lang-section" style="display: flex; align-items: center; justify-content: center; gap: 15px; margin-bottom: 20px;">
+        <button class="lang-orb sidebar-orb" onclick="switchLang('en')" id="lang-en-sidebar" title="English" type="button"
+                style="width:40px; height:40px; border-radius:50%; overflow:hidden; cursor:pointer; border:2px solid transparent; background: none; padding:0; box-shadow: var(--shadow-sm);">
+          <img src="/media/images/GB.png" alt="EN" style="width:100%; height:100%; object-fit:cover;">
+        </button>
+        <button class="lang-orb sidebar-orb" onclick="switchLang('ar')" id="lang-ar-sidebar" title="Arabic" type="button"
+                style="width:40px; height:40px; border-radius:50%; overflow:hidden; cursor:pointer; border:2px solid transparent; background: none; padding:0; box-shadow: var(--shadow-sm);">
+          <img src="/media/images/Ar_1.png" alt="AR" style="width:100%; height:100%; object-fit:cover;">
+        </button>
+      </div>
+
+      <a href="/reservation" class="btn-blue" style="text-align:center; justify-content:center; padding:14px; font-size:1rem; width: 100%;">
+        <i class="fas fa-calendar-check me-2" aria-hidden="true"></i> Book Now
+      </a>
+    </div>
+  </div>
+
+  
+  <div class="sidebar-drawer cart-drawer" id="cart-sidebar">
+    <div class="drawer-header">
+      <h4 style="margin:0; font-size:1.1rem; font-weight:700;"><i class="fas fa-shopping-cart me-2" aria-hidden="true"></i> Your Trip Cart</h4>
+      <button class="close-drawer" onclick="toggleCart(false)" aria-label="Close cart" type="button">
+        <i class="fas fa-times" aria-hidden="true"></i>
+      </button>
+    </div>
+    <div class="cart-items" style="flex:1; overflow-y:auto; padding:40px 0; display:flex; flex-direction:column; align-items:center; justify-content:center; color:var(--text-muted);">
+      <i class="fas fa-plane-slash" style="font-size:3rem; margin-bottom:15px; opacity:0.5;" aria-hidden="true"></i>
+      <p>Your itinerary is empty.</p>
+    </div>
+    <div class="cart-footer" style="border-top:1px solid var(--border); padding-top:20px; margin-top:auto;">
+      <div style="display:flex; justify-content:space-between; font-weight:700; margin-bottom:15px; font-size:1.1rem; color:var(--text-h);">
+        <span>Total</span>
+        <span id="cart-total">SAR 0</span>
+      </div>
+      <button class="btn-blue" style="width:100%; padding:14px; justify-content:center; font-size:1rem;" type="button">
+        Proceed to Checkout
+      </button>
+    </div>
+  </div>
+
+  
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation" data-i18n-aria-label="nav.mobileAria">
+	<a href="/#hero" class="mob-link" data-i18n="nav.home">Home</a>
+    <a href="/#services" class="mob-link" data-i18n="nav.services">Services</a>
+    <a href="/#about" class="mob-link" data-i18n="nav.about">About</a>
+    <a href="/#portfolio" class="mob-link" data-i18n="nav.destinations">Destinations</a>
+    <a href="/packages_pricing" class="mob-link" data-i18n="nav.pricing">Pricing</a>
+    <a href="/#contact" class="mob-link" data-i18n="nav.contact">Contact</a>
+    <a href="/reservation" class="mob-link btn-blue" style="text-align:center; justify-content:center; margin-top:12px;">
+      <i class="fas fa-calendar-check" aria-hidden="true"></i> <span data-i18n="nav.reservation">Reserve Now</span>
+    </a>
+	<a href="/dashboard/" class="mob-link user-auth-only" style="margin-top:4px;">
+      <i class="fas fa-user-circle" aria-hidden="true"></i> <span data-i18n="nav.profile">My Dashboard</span>
+    </a>
+  </nav>
+
+  <main id="main-content">
+    
+<section id="dashboard" class="section-py bg-2" style="min-height: 100vh; padding-top: calc(var(--nav-h) + 40px);">
+  <div class="container-xl">
+    
+    <div class="row g-5">
+      <div class="col-lg-3 col-md-4">
+        <div class="card-base" style="position: sticky; top: calc(var(--nav-h) + 20px);">
+          
+          <div class="text-center mb-4 position-relative">
+            <div style="position: relative; display: inline-block;">
+              <img id="profile-avatar-img" src="/media/images/man.png" alt="User Avatar" class="team-avatar" style="width: 80px; height: 80px; object-fit: cover; border-radius: 50%; border: 2px solid var(--border);" onerror="this.src='https://picsum.photos/100/100?random=50'">
+              <label for="avatar-input" style="position: absolute; bottom: 0; right: -5px; background: var(--blue); color: #fff; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.8rem; border: 2px solid var(--bg-1); transition: all 0.3s ease;">
+                <i class="fas fa-camera"></i>
+              </label>
+              <input type="file" id="avatar-input" accept="image/*" style="display: none;">
+            </div>
+            <h3 id="dash-profile-name" style="font-family: var(--ff-body); font-size: 1.1rem; margin-top: 12px; margin-bottom: 4px; color: var(--text-h);">Loading...</h3>
+            <span id="dash-tier-badge" class="tag" style="margin-bottom:0; font-size: 0.65rem;"><i id="dash-tier-icon" class="fas fa-crown text-warning"></i> <span id="dash-tier-name" data-i18n="dash.tier.elite">Elite Member</span></span>
+          </div>
+
+          <hr style="border-color: var(--border); margin: 20px 0;">
+
+          <nav class="dash-nav" style="display: flex; flex-direction: column; gap: 8px;" id="dashboard-nav">
+            <div style="font-size: 0.7rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; margin-top: 10px; padding-left: 10px;" data-i18n="dash.nav.travel">Travel</div>
+            <a href="#overview" class="dash-link active" data-target="overview"><i class="fas fa-border-all"></i> <span data-i18n="dash.nav.overview">Overview</span></a>
+            <a href="#bookings" class="dash-link" data-target="bookings"><i class="fas fa-ticket-alt"></i> <span data-i18n="dash.nav.bookings">My Bookings</span></a>
+            <a href="#saved" class="dash-link" data-target="saved"><i class="fas fa-heart"></i> <span data-i18n="dash.nav.saved">Saved Packages</span></a>
+            
+            <div style="font-size: 0.7rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; margin-top: 15px; padding-left: 10px;" data-i18n="dash.nav.identityFinance">Identity & Finance</div>
+            <a href="#vault" class="dash-link" data-target="vault"><i class="fas fa-shield-alt"></i> <span data-i18n="dash.nav.vault">Identity Vault</span></a>
+            <a href="#companions" class="dash-link" data-target="companions"><i class="fas fa-users"></i> <span data-i18n="dash.nav.companions">Companions</span></a>
+            <a href="#invoices" class="dash-link" data-target="invoices"><i class="fas fa-file-invoice-dollar"></i> <span data-i18n="dash.nav.invoices">Payment History</span></a>
+            
+            <div style="font-size: 0.7rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; margin-top: 15px; padding-left: 10px;" data-i18n="dash.nav.account">Account</div>
+            <a href="javascript:void(0)" class="dash-link" data-target="rewards"><i class="fas fa-coins"></i> <span data-i18n="dash.nav.rewards">Danah Rewards</span></a>
+			<a href="javascript:void(0)" class="dash-link" data-target="support"><i class="fas fa-headset"></i> <span data-i18n="dash.nav.support">Concierge</span></a>
+			<a href="javascript:void(0)" class="dash-link" data-target="settings"><i class="fas fa-cog"></i> <span data-i18n="dash.nav.settings">Settings</span></a>
+            <a href="#" id="btn-logout" class="dash-link text-danger mt-3" style="background: rgba(239, 68, 68, 0.05);"><i class="fas fa-sign-out-alt"></i> <span data-i18n="dash.nav.logout">Logout</span></a>
+          </nav>
+        </div>
+      </div>
+
+      <div class="col-lg-9 col-md-8">
+        
+        <div class="d-flex justify-content-between align-items-end mb-4">
+          <div>
+            <h1 id="dash-welcome-title" class="sec-title mb-1" style="font-size: 2rem;">Welcome back!</h1>
+            <p id="dash-subtitle" style="color: var(--text-muted); font-size: 0.9rem;">Here is your travel summary and upcoming itineraries.</p>
+          </div>
+          <a href="/packages_pricing/" class="btn-blue" style="padding: 10px 20px; font-size: 0.8rem;">
+		  <i class="fas fa-plus"></i> New Booking
+		</a>
+        </div>
+
+        <div id="section-overview" class="dash-section" style="display: block;">
+
+		  <!-- Quick-Action Tiles -->
+		  <div class="row g-4 mb-4">
+			<div class="col-sm-3">
+			  <a href="/#booking" class="card-base p-4 d-flex flex-column align-items-center text-center gap-2 text-decoration-none" style="transition: transform 0.2s;">
+				<div class="icon-box" style="width: 48px; height: 48px; font-size: 1.1rem;"><i class="fas fa-plane"></i></div>
+				<span style="font-weight: 700; color: var(--text-h); font-size: 0.85rem;">Book a Flight</span>
+			  </a>
+			</div>
+			<div class="col-sm-3">
+			  <a href="/#services" class="card-base p-4 d-flex flex-column align-items-center text-center gap-2 text-decoration-none" style="transition: transform 0.2s;">
+				<div class="icon-box" style="width: 48px; height: 48px; font-size: 1.1rem; background: rgba(245, 158, 11, 0.1); color: var(--amber);"><i class="fas fa-passport"></i></div>
+				<span style="font-weight: 700; color: var(--text-h); font-size: 0.85rem;">Apply for Visa</span>
+			  </a>
+			</div>
+			<div class="col-sm-3">
+			  <a href="javascript:void(0)" id="checkin-btn" class="card-base p-4 d-flex flex-column align-items-center text-center gap-2 text-decoration-none" style="transition: transform 0.2s;" onclick="showToast('info','Online Check‑in','This feature will be available soon. Stay tuned!')">
+				<div class="icon-box" style="width: 48px; height: 48px; font-size: 1.1rem; background: rgba(16, 185, 129, 0.1); color: var(--green);"><i class="fas fa-check-circle"></i></div>
+				<span style="font-weight: 700; color: var(--text-h); font-size: 0.85rem;">Online Check‑in</span>
+			  </a>
+			</div>
+			<div class="col-sm-3">
+			  <a href="/packages_pricing/" class="card-base p-4 d-flex flex-column align-items-center text-center gap-2 text-decoration-none" style="transition: transform 0.2s;">
+				<div class="icon-box" style="width: 48px; height: 48px; font-size: 1.1rem; background: rgba(239, 68, 68, 0.1); color: var(--red);"><i class="fas fa-tag"></i></div>
+				<span style="font-weight: 700; color: var(--text-h); font-size: 0.85rem;">Browse Deals</span>
+			  </a>
+			</div>
+		  </div>
+
+		  <div class="row g-4 mb-4">
+			<!-- Stats Cards -->
+			<div class="col-md-8">
+			  <div class="row g-3">
+				<div class="col-6">
+				  <div class="card-base p-3 d-flex align-items-center gap-3">
+					<div class="icon-box" style="width: 48px; height: 48px; font-size: 1.1rem;"><i class="fas fa-plane-departure"></i></div>
+					<div>
+					  <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">Total Trips</div>
+					  <div id="stat-total-trips" style="font-family: var(--ff-head); font-size: 1.5rem; font-weight: 900; color: var(--text-h); line-height: 1;">0</div>
+					</div>
+				  </div>
+				</div>
+				<div class="col-6">
+				  <div class="card-base p-3 d-flex align-items-center gap-3">
+					<div class="icon-box" style="width: 48px; height: 48px; font-size: 1.1rem; background: rgba(16, 185, 129, 0.1); color: var(--green);"><i class="fas fa-globe"></i></div>
+					<div>
+					  <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">Countries</div>
+					  <div id="stat-countries" style="font-family: var(--ff-head); font-size: 1.5rem; font-weight: 900; color: var(--text-h); line-height: 1;">0</div>
+					</div>
+				  </div>
+				</div>
+				<div class="col-6">
+				  <div class="card-base p-3 d-flex align-items-center gap-3">
+					<div class="icon-box" style="width: 48px; height: 48px; font-size: 1.1rem; background: rgba(245, 158, 11, 0.1); color: var(--amber);"><i class="fas fa-moon"></i></div>
+					<div>
+					  <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">Nights Away</div>
+					  <div id="stat-nights" style="font-family: var(--ff-head); font-size: 1.5rem; font-weight: 900; color: var(--text-h); line-height: 1;">0</div>
+					</div>
+				  </div>
+				</div>
+				<div class="col-6">
+				  <div class="card-base p-3 d-flex align-items-center gap-3">
+					<div class="icon-box" style="width: 48px; height: 48px; font-size: 1.1rem; background: rgba(59, 130, 246, 0.1); color: var(--blue);"><i class="fas fa-coins"></i></div>
+					<div>
+					  <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">Danah Points</div>
+					  <div id="stat-points" style="font-family: var(--ff-head); font-size: 1.5rem; font-weight: 900; color: var(--text-h); line-height: 1;">4,250</div>
+					</div>
+				  </div>
+				</div>
+			  </div>
+			</div>
+
+			<!-- Weather Widget (live) -->
+			<div class="col-md-4">
+			  <div class="card-base p-4 text-center" style="height: 100%;">
+				<i class="fas fa-cloud-sun fa-2x mb-2" style="color: var(--amber);"></i>
+				<h5 id="weather-city" style="font-weight: 700; color: var(--text-h);">Riyadh</h5>
+				<div id="weather-temp" style="font-size: 2rem; font-weight: 900; color: var(--text-h);">—°C</div>
+				<div id="weather-desc" style="font-size: 0.8rem; color: var(--text-muted);">Loading…</div>
+				<div style="font-size: 0.7rem; color: var(--text-muted); margin-top: 8px;">Live weather</div>
+			  </div>
+			</div>
+
+		  <!-- Recent Activity Feed -->
+		  <h3 style="font-family: var(--ff-body); font-size: 1.2rem; font-weight: 700; color: var(--text-h); margin-bottom: 12px;">Recent Activity</h3>
+		  <div id="recent-activity" class="card-base p-3 mb-4" style="min-height: 100px;">
+			<div class="text-center text-muted py-4">Loading activity...</div>
+		  </div>
+
+		  <!-- Upcoming Itineraries -->
+		  <h3 style="font-family: var(--ff-body); font-size: 1.2rem; font-weight: 700; color: var(--text-h); margin-bottom: 16px;" data-i18n="dash.main.Itineraries">Upcoming Itineraries</h3>
+		  <div id="itineraries-container">
+		  <div class="skeleton-loader">
+			<div class="skeleton-card"></div>
+			<div class="skeleton-card"></div>
+		  </div>
+		</div>
+		</div>
+		
+		<!-- Saved Packages -->
+        <div id="section-saved" class="dash-section" style="display: none;">
+          <!-- Compare bar (hidden by default) -->
+          <div id="saved-compare-bar" style="display: none; margin-bottom: 16px; padding: 12px 16px; background: var(--bg-2); border-radius: 12px; border: 1px solid var(--border);" class="d-flex align-items-center justify-content-between">
+            <span style="font-size: 0.85rem; color: var(--text-h); font-weight: 600;"><span id="compare-count">0</span> selected for comparison</span>
+            <button id="btn-compare-saved" class="btn-blue" style="padding: 6px 14px; font-size: 0.8rem;"><i class="fas fa-balance-scale me-1"></i> Compare Now</button>
+          </div>
+          <div id="saved-container" class="row g-4">
+            <div class="col-12 text-center p-5 card-base" style="border: 1px dashed var(--border);">
+              <i class="fas fa-spinner fa-spin text-muted mb-3" style="font-size: 2rem;"></i>
+              <p style="color: var(--text-muted);">Loading saved packages...</p>
+            </div>
+          </div>
+        </div>
+		
+		<div id="section-vault" class="dash-section" style="display: none;">
+			<div class="card-base mb-4" style="padding: 24px; border-left: 4px solid var(--amber);">
+				<h4 style="font-family: var(--ff-head); font-size: 1.1rem; color: var(--text-h); margin-bottom: 5px;"><i class="fas fa-shield-alt text-warning me-2"></i>Secure Identity Vault</h4>
+				<p style="font-size: 0.85rem; color: var(--text-muted); margin: 0 0 15px 0;">Upload mandatory travel documents. Files are 256-bit encrypted and stored in dark storage.</p>
+				
+				<form id="doc-upload-form" class="mt-3">
+					<div class="row g-3">
+						<div class="col-md-5">
+							<select id="doc-type-select" class="form-select" required>
+								<option value="" disabled selected>Select Document Type...</option>
+								<option value="passport">Passport</option>
+								<option value="national_id">National ID</option>
+								<option value="visa">Visa Document</option>
+							</select>
+						</div>
+						<div class="col-md-5">
+							<input type="file" id="doc-file-input" class="form-control" accept=".pdf, .jpg, .png, .jpeg" required>
+						</div>
+						<div class="col-md-2">
+							<button type="submit" class="btn-blue w-100" id="btn-upload-doc">
+								<i class="fas fa-cloud-upload-alt"></i> Upload
+							</button>
+						</div>
+					</div>
+					<div class="progress mt-3 d-none" id="upload-progress-container" style="height: 10px;">
+						<div class="progress-bar progress-bar-striped progress-bar-animated bg-success" id="upload-progress-bar" role="progressbar" style="width: 0%;"></div>
+					</div>
+				</form>
+			</div>
+
+			<!-- The Grid where user documents will render -->
+			<div id="user-documents-grid" class="row g-3 mt-2">
+				<div class="col-12 text-center text-muted small py-3" id="empty-docs-state">
+					<i class="fas fa-spinner fa-spin fa-2x mb-2"></i><br>Synchronizing vault...
+				</div>
+			</div>
+		</div>
+		
+		<div id="section-companions" class="dash-section" style="display: none;">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 style="font-family: var(--ff-head); font-size: 1.2rem; color: var(--text-h); margin: 0;" data-i18n="dash.comp.title">Family & Co‑Travelers</h4>
+            <button id="btn-add-companion" class="btn-outline" style="padding: 6px 12px; font-size: 0.8rem;"><i class="fas fa-plus me-1"></i> <span data-i18n="dash.comp.add">Add Passenger</span></button>
+          </div>
+
+          <!-- Add / Edit Form (hidden by default) -->
+          <div id="companion-form-card" class="card-base mb-4" style="display: none; padding: 24px;">
+            <h5 id="companion-form-title" style="font-size: 1rem; font-weight: 700; color: var(--text-h); margin-bottom: 16px;">Add Companion</h5>
+            <form id="companion-form" novalidate>
+              <input type="hidden" id="comp-edit-id" value="">
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label">Full Name</label>
+                  <input type="text" id="comp-name" class="form-control" placeholder="e.g. Sarah Al-Fayed" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Relation</label>
+                  <select id="comp-relation" class="form-select">
+                    <option value="Spouse">Spouse</option>
+                    <option value="Child">Child</option>
+                    <option value="Parent">Parent</option>
+                    <option value="Sibling">Sibling</option>
+                    <option value="Friend">Friend</option>
+                    <option value="Colleague">Colleague</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Passport Number</label>
+                  <input type="text" id="comp-passport" class="form-control" placeholder="Passport or ID number">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Date of Birth</label>
+                  <input type="date" id="comp-dob" class="form-control">
+                </div>
+              </div>
+              <div class="d-flex justify-content-end gap-2 mt-3">
+                <button type="button" id="btn-cancel-companion" class="btn-outline" style="padding: 6px 14px;">Cancel</button>
+                <button type="submit" class="btn-blue" style="padding: 6px 14px;"><i class="fas fa-save me-1"></i> Save</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Companions List -->
+          <div id="companions-container" class="row g-4">
+            <div class="col-12 text-center p-5 card-base" style="border: 1px dashed var(--border);">
+              <i class="fas fa-spinner fa-spin text-muted mb-3" style="font-size: 2rem;"></i>
+              <p style="color: var(--text-muted);">Loading companions...</p>
+            </div>
+          </div>
+        </div>
+		
+		<div id="section-invoices" class="dash-section" style="display: none;">
+          <div class="card-base" style="overflow: hidden;">
+            <div class="p-4" style="border-bottom: 1px solid var(--border); background: rgba(0,0,0,0.02);">
+              <h4 style="font-family: var(--ff-head); font-size: 1.1rem; color: var(--text-h); margin: 0;" data-i18n="dash.inv.title">Ledger History</h4>
+            </div>
+            <div class="table-responsive">
+              <table class="table mb-0" style="color: var(--text-p); font-size: 0.9rem;">
+                <thead style="background: var(--bg-2); font-size: 0.8rem; text-transform: uppercase;">
+                  <tr>
+                    <th class="ps-4" data-i18n="dash.inv.ref">Reference ID</th>
+                    <th data-i18n="dash.inv.date">Date</th>
+                    <th data-i18n="dash.inv.amount">Amount</th>
+                    <th data-i18n="dash.inv.status">Status</th>
+                    <th class="text-end pe-4" data-i18n="dash.inv.receipt">Receipt</th>
+                  </tr>
+                </thead>
+                <tbody id="invoices-tbody">
+                  <tr>
+                    <td colspan="5" class="text-center py-5 text-muted">
+                      <i class="fas fa-spinner fa-spin mb-2" style="font-size: 1.5rem;"></i><br>Loading payments…
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+		<div id="section-settings" class="dash-section" style="display: none;">
+          <div class="row g-4">
+            <!-- Profile Card -->
+            <div class="col-lg-6">
+              <div class="card-base p-4 p-md-5">
+                <h4 style="font-family: var(--ff-head); font-size: 1.1rem; color: var(--text-h); margin-bottom: 24px;" data-i18n="dash.settings.profile">Account Profile</h4>
+                
+                <form id="profile-form" novalidate>
+                  <div id="profile-msg" style="display:none;" class="alert mb-4 fw-semibold small rounded-3"></div>
+                  
+                  <div class="row g-3">
+                    <div class="col-sm-6">
+                      <label class="form-label" style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Full Name</label>
+                      <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0"><i class="fas fa-user text-muted"></i></span>
+                        <input type="text" class="form-control border-start-0 ps-0" id="prof-name" placeholder="E.g. Sarah Al-Rashid" required>
+                      </div>
+                    </div>
+                    <div class="col-sm-6">
+                      <label class="form-label" style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Email Address</label>
+                      <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0"><i class="fas fa-envelope text-muted"></i></span>
+                        <input type="email" class="form-control border-start-0 ps-0 text-muted" id="prof-email" readonly disabled>
+                      </div>
+                    </div>
+                    <div class="col-sm-6">
+                      <label class="form-label" style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Phone Number</label>
+                      <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0"><i class="fas fa-phone text-muted"></i></span>
+                        <input type="tel" class="form-control border-start-0 ps-0" id="prof-phone" placeholder="+966 5X XXX XXXX">
+                      </div>
+                    </div>
+                    <div class="col-sm-6">
+                      <label class="form-label" style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Passport / National ID</label>
+                      <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0"><i class="fas fa-id-card text-muted"></i></span>
+                        <input type="text" class="form-control border-start-0 ps-0" id="prof-passport" placeholder="Document Number">
+                      </div>
+                    </div>
+                  </div>
+
+                  <hr style="border-color: var(--border); margin: 24px 0;">
+
+                  <div class="d-flex justify-content-end">
+                    <button type="submit" class="btn-blue px-5 py-2" id="btn-save-profile">
+                      <i class="fas fa-save me-2"></i> <span data-i18n="dash.settings.saveProfile">Save Changes</span>
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <!-- Security & Notifications -->
+            <div class="col-lg-6">
+              <!-- Password Change -->
+              <div class="card-base p-4 mb-4">
+                <h4 style="font-family: var(--ff-head); font-size: 1.1rem; color: var(--text-h); margin-bottom: 16px;" data-i18n="dash.settings.password">Change Password</h4>
+                <form id="password-form" novalidate>
+                  <div id="pwd-msg" style="display:none;" class="alert mb-3 fw-semibold small rounded-3"></div>
+                  <div class="mb-3">
+                    <label class="form-label" data-i18n="dash.settings.currentPassword">Current Password</label>
+                    <input type="password" class="form-control" id="current-password" required>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label" data-i18n="dash.settings.newPassword">New Password</label>
+                    <input type="password" class="form-control" id="new-password" minlength="8" required>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label" data-i18n="dash.settings.confirmNewPassword">Confirm New Password</label>
+                    <input type="password" class="form-control" id="confirm-new-password" minlength="8" required>
+                  </div>
+                  <button type="submit" class="btn-blue w-100"><i class="fas fa-lock me-2"></i> <span data-i18n="dash.settings.updatePassword">Update Password</span></button>
+                </form>
+              </div>
+
+              <!-- Notification Preferences -->
+              <div class="card-base p-4">
+                <h4 style="font-family: var(--ff-head); font-size: 1.1rem; color: var(--text-h); margin-bottom: 16px;" data-i18n="dash.settings.notifications">Notification Preferences</h4>
+                <form id="notifications-form" novalidate>
+                  <div id="notif-msg" style="display:none;" class="alert mb-3 fw-semibold small rounded-3"></div>
+                  <div class="form-check form-switch mb-3">
+                    <input class="form-check-input" type="checkbox" id="notif-email" checked style="cursor: pointer;">
+                    <label class="form-check-label" for="notif-email" data-i18n="dash.settings.emailNotif">Email notifications</label>
+                  </div>
+                  <div class="form-check form-switch mb-3">
+                    <input class="form-check-input" type="checkbox" id="notif-whatsapp" style="cursor: pointer;">
+                    <label class="form-check-label" for="notif-whatsapp" data-i18n="dash.settings.whatsappNotif">WhatsApp alerts</label>
+                  </div>
+                  <div class="form-check form-switch mb-4">
+                    <input class="form-check-input" type="checkbox" id="notif-promo" checked style="cursor: pointer;">
+                    <label class="form-check-label" for="notif-promo" data-i18n="dash.settings.promoNotif">Promotional offers</label>
+                  </div>
+                  <button type="submit" class="btn-blue w-100"><i class="fas fa-bell me-2"></i> <span data-i18n="dash.settings.saveNotifications">Save Preferences</span></button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="section-bookings" class="dash-section" style="display: none;">
+		  <!-- Search & Filter Bar -->
+		  <div class="d-flex flex-wrap gap-3 mb-4 align-items-center">
+			<div class="flex-grow-1" style="min-width: 200px;">
+			  <div class="input-group">
+				<span class="input-group-text bg-transparent"><i class="fas fa-search text-muted"></i></span>
+				<input type="text" id="bookings-search" class="form-control" placeholder="Search by destination, airline, or status..." data-i18n-placeholder="dash.bookings.searchPlaceholder">
+			  </div>
+			</div>
+			<select id="bookings-filter-status" class="form-select" style="width: auto; min-width: 150px;">
+			  <option value="all" data-i18n="dash.bookings.filterAll">All Statuses</option>
+			  <option value="confirmed" data-i18n="dash.bookings.filterConfirmed">Confirmed</option>
+			  <option value="pending" data-i18n="dash.bookings.filterPending">Processing</option>
+			  <option value="cancelled" data-i18n="dash.bookings.filterCancelled">Cancelled</option>
+			</select>
+			<select id="bookings-filter-date" class="form-select" style="width: auto; min-width: 150px;">
+			  <option value="all" data-i18n="dash.bookings.filterDateAll">All Dates</option>
+			  <option value="future" data-i18n="dash.bookings.filterFuture">Upcoming</option>
+			  <option value="past" data-i18n="dash.bookings.filterPast">Past</option>
+			</select>
+		  </div>
+
+		  <!-- Bookings List Container -->
+		  <div id="bookings-container">
+			<div class="text-center p-5 card-base" style="border: 1px dashed var(--border);">
+			  <i class="fas fa-spinner fa-spin text-muted mb-3" style="font-size: 2rem;"></i>
+			  <p style="color: var(--text-muted);">Loading your bookings...</p>
+			</div>
+		  </div>
+		</div>
+		
+		<div id="section-rewards" class="dash-section" style="display: none;">
+          <div class="row g-4 mb-4">
+            <!-- Points Balance Card -->
+            <div class="col-lg-4">
+              <div class="card-base p-4 text-center" style="background: linear-gradient(135deg, #0B1426, #1A3A8A); color: #fff;">
+                <i class="fas fa-coins fa-2x mb-2" style="color: #FCD34D;"></i>
+                <div style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; opacity: 0.8;" data-i18n="dash.rewards.balance">Your Balance</div>
+                <div id="rewards-balance" style="font-family: var(--ff-head); font-size: 2.5rem; font-weight: 900;">4,250</div>
+                <div style="font-size: 0.8rem; opacity: 0.7;" data-i18n="dash.rewards.points">Danah Points</div>
+              </div>
+            </div>
+            <!-- Tier Progress Card -->
+            <div class="col-lg-8">
+              <div class="card-base p-4">
+                <h5 style="font-family: var(--ff-body); font-size: 1rem; font-weight: 700; color: var(--text-h); margin-bottom: 16px;" data-i18n="dash.rewards.tierProgress">Tier Progress</h5>
+                <div class="d-flex justify-content-between mb-2">
+                  <span style="font-weight: 600; color: var(--text-h);" id="current-tier">Gold</span>
+                  <span style="font-weight: 600; color: var(--text-muted);" id="next-tier">Platinum</span>
+                </div>
+                <div class="progress" style="height: 10px; border-radius: 99px; background: var(--bg-2);">
+                  <div id="tier-progress-bar" class="progress-bar" style="width: 65%; background: linear-gradient(90deg, var(--amber), #F97316); border-radius: 99px;"></div>
+                </div>
+                <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 8px;" data-i18n-html="dash.rewards.pointsToNext">You need <strong id="points-to-next">3,000</strong> more points to reach <strong id="next-tier-name">Platinum</strong>.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Points History -->
+          <h5 style="font-family: var(--ff-body); font-size: 1rem; font-weight: 700; color: var(--text-h); margin-bottom: 12px;" data-i18n="dash.rewards.history">Points History</h5>
+          <div id="rewards-history-container" class="card-base mb-4" style="padding: 12px 20px;">
+            <div class="text-center text-muted py-4">Loading history...</div>
+          </div>
+
+          <!-- Redemption Catalogue -->
+          <h5 style="font-family: var(--ff-body); font-size: 1rem; font-weight: 700; color: var(--text-h); margin-bottom: 12px;" data-i18n="dash.rewards.catalogue">Redeem Your Points</h5>
+          <div id="rewards-catalogue" class="row g-4">
+            <!-- Static catalogue items (can be replaced with Firestore later) -->
+            <div class="col-md-4">
+              <div class="card-base text-center p-4">
+                <i class="fas fa-plane-departure fa-2x mb-2" style="color: var(--blue);"></i>
+                <h6 style="font-weight: 700; color: var(--text-h);" data-i18n="dash.rewards.item1Title">10% Flight Discount</h6>
+                <p style="font-size: 0.8rem; color: var(--text-muted);" data-i18n="dash.rewards.item1Desc">Save on your next booking</p>
+                <div style="font-weight: 800; color: var(--amber); margin-bottom: 10px;" data-i18n="dash.rewards.item1Cost">2,500 Points</div>
+                <button class="btn-blue w-100 btn-redeem" data-item="flight_discount" data-cost="2500" style="padding: 8px;"><span data-i18n="dash.rewards.redeem">Redeem</span></button>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="card-base text-center p-4">
+                <i class="fas fa-couch fa-2x mb-2" style="color: #7C3AED;"></i>
+                <h6 style="font-weight: 700; color: var(--text-h);" data-i18n="dash.rewards.item2Title">Airport Lounge Access</h6>
+                <p style="font-size: 0.8rem; color: var(--text-muted);" data-i18n="dash.rewards.item2Desc">Relax before your flight</p>
+                <div style="font-weight: 800; color: var(--amber); margin-bottom: 10px;" data-i18n="dash.rewards.item2Cost">4,000 Points</div>
+                <button class="btn-blue w-100 btn-redeem" data-item="lounge_access" data-cost="4000" style="padding: 8px;"><span data-i18n="dash.rewards.redeem">Redeem</span></button>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="card-base text-center p-4">
+                <i class="fas fa-hotel fa-2x mb-2" style="color: var(--green);"></i>
+                <h6 style="font-weight: 700; color: var(--text-h);" data-i18n="dash.rewards.item3Title">Free Hotel Upgrade</h6>
+                <p style="font-size: 0.8rem; color: var(--text-muted);" data-i18n="dash.rewards.item3Desc">Upgrade to a suite</p>
+                <div style="font-weight: 800; color: var(--amber); margin-bottom: 10px;" data-i18n="dash.rewards.item3Cost">7,500 Points</div>
+                <button class="btn-blue w-100 btn-redeem" data-item="hotel_upgrade" data-cost="7500" style="padding: 8px;"><span data-i18n="dash.rewards.redeem">Redeem</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+		
+		<div id="section-support" class="dash-section" style="display: none;">
+          <div class="row g-4">
+            <!-- Dedicated Agent Card -->
+            <div class="col-lg-4">
+              <div class="card-base p-4 text-center">
+                <div style="width: 80px; height: 80px; border-radius: 50%; background: var(--bg-2); margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; font-size: 2rem; color: var(--blue);">
+                  <i class="fas fa-user-tie"></i>
+                </div>
+                <h5 style="font-weight: 700; color: var(--text-h);" data-i18n="dash.support.agentName">Ahmed Al-Shamrani</h5>
+                <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 16px;" data-i18n="dash.support.agentRole">Dedicated Travel Concierge</p>
+                <div class="d-flex flex-column gap-2">
+                  <a href="tel:+966501234567" class="btn-blue" style="padding: 8px;"><i class="fas fa-phone me-2"></i> <span data-i18n="dash.support.call">Call Now</span></a>
+                  <a href="https://wa.me/966501234567" target="_blank" class="btn-outline" style="padding: 8px;"><i class="fab fa-whatsapp me-2"></i> <span data-i18n="dash.support.whatsapp">WhatsApp</span></a>
+                  <a href="mailto:concierge@danahtravel.sa" class="btn-outline" style="padding: 8px;"><i class="fas fa-envelope me-2"></i> <span data-i18n="dash.support.email">Email</span></a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Support Ticket Form -->
+            <div class="col-lg-8">
+              <div class="card-base p-4">
+                <h5 style="font-family: var(--ff-body); font-size: 1.1rem; font-weight: 700; color: var(--text-h); margin-bottom: 16px;" data-i18n="dash.support.ticketTitle">Submit a Support Ticket</h5>
+                <form id="support-ticket-form" novalidate>
+                  <div id="ticket-msg" style="display:none;" class="alert mb-3 fw-semibold small rounded-3"></div>
+                  <div class="row g-3">
+                    <div class="col-sm-6">
+                      <label class="form-label" data-i18n="dash.support.subject">Subject</label>
+                      <select id="ticket-subject" class="form-select" required>
+                        <option value="" data-i18n="dash.support.selectSubject">Select a topic</option>
+                        <option value="booking" data-i18n="dash.support.topicBooking">Booking Issue</option>
+                        <option value="visa" data-i18n="dash.support.topicVisa">Visa Enquiry</option>
+                        <option value="payment" data-i18n="dash.support.topicPayment">Payment / Refund</option>
+                        <option value="technical" data-i18n="dash.support.topicTechnical">Technical Support</option>
+                        <option value="other" data-i18n="dash.support.topicOther">Other</option>
+                      </select>
+                    </div>
+                    <div class="col-sm-6">
+                      <label class="form-label" data-i18n="dash.support.priority">Priority</label>
+                      <select id="ticket-priority" class="form-select">
+                        <option value="normal" data-i18n="dash.support.normal">Normal</option>
+                        <option value="urgent" data-i18n="dash.support.urgent">Urgent</option>
+                      </select>
+                    </div>
+                    <div class="col-12">
+                      <label class="form-label" data-i18n="dash.support.message">Message</label>
+                      <textarea id="ticket-message" class="form-control" rows="4" required placeholder="Describe your issue or question..."></textarea>
+                    </div>
+                  </div>
+                  <div class="d-flex justify-content-end mt-3">
+                    <button type="submit" class="btn-blue" style="padding: 10px 24px;"><i class="fas fa-paper-plane me-2"></i> <span data-i18n="dash.support.submit">Submit Ticket</span></button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Live Chat Placeholder (uncomment when ready) -->
+              <!-- <div class="card-base p-4 mt-4 text-center">
+                <i class="fas fa-comments fa-2x mb-2" style="color: var(--blue);"></i>
+                <h6 style="font-weight: 700;" data-i18n="dash.support.chatTitle">Live Chat</h6>
+                <p style="font-size: 0.85rem; color: var(--text-muted);" data-i18n="dash.support.chatDesc">Chat with us in real time during business hours.</p>
+                <button id="btn-open-chat" class="btn-blue" style="padding: 8px 20px;"><i class="fas fa-comment-dots me-2"></i> <span data-i18n="dash.support.startChat">Start Chat</span></button>
+              </div> -->
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script type="module" src="/assets/js/document-vault.js"></script>
+  </main>
+
+  
+   <footer id="footer" role="contentinfo">
+    <div class="container-xl">
+      <div class="footer-top">
+        <div class="row g-4">
+          <div class="col-lg-4 col-md-6">
+            <div class="foot-logo">Dan<em>ah</em></div>
+            <p class="foot-desc" data-i18n="footer.desc">
+              Your trusted travel partner in downtown Riyadh since 2016 — connecting Saudi Arabia to the world through exceptional service and unbeatable value.
+            </p>
+            <a href="tel:+966561530997" class="compliance-card" style="display: block; text-decoration: none; margin-top: 20px; margin-bottom: 20px; padding: 16px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 10px; transition: background 0.3s, border-color 0.3s; cursor: pointer;" onmouseover="this.style.background='rgba(255, 255, 255, 0.07)'; this.style.borderColor='rgba(59, 130, 246, 0.5)';" onmouseout="this.style.background='rgba(255, 255, 255, 0.03)'; this.style.borderColor='rgba(255, 255, 255, 0.08)';">
+              <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.06);">
+                <img src="/media/images/logos/moc-logo.svg.png" alt="Ministry of Commerce" title="Ministry of Commerce" style="height: 34px; width: 92px; filter: brightness(0) invert(1) opacity(0.85);" loading="lazy">
+                <div style="font-size: 0.78rem; color: rgba(255,255,255,0.7); line-height: 1.5;">
+                  <strong style="color: #fff; display: block; font-size: 0.82rem;" data-i18n="footer.hq">Head Office: Riyadh, Central Region</strong>
+                  <span data-i18n="footer.cr" style="display: block;">Commercial Register: 7053951054</span>
+                  <span data-i18n="footer.cs" style="display: block; color: #93C5FD;">Customer Service: +966 56 153 0997</span>
+                </div>
+              </div>
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+                <img src="/media/images/logos/zatca-logo.svg.png" alt="ZATCA VAT Licensed" title="ZATCA VAT Licensed" style="height: 32px; width: 128px; filter: brightness(0) invert(1) opacity(0.75);" loading="lazy">
+                <img src="/media/images/logos/vision2030-logo.svg.png" alt="Saudi Vision 2030" title="Saudi Vision 2030" style="height: 26px; width: 42px; filter: brightness(0) invert(1) opacity(0.75);" loading="lazy">
+              </div>
+            </a>
+
+            <div class="foot-socials">
+              <a href="#" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
+              <a href="#" aria-label="Twitter / X"><i class="fab fa-x-twitter" aria-hidden="true"></i></a>
+              <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f" aria-hidden="true"></i></a>
+              <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in" aria-hidden="true"></i></a>
+              <a href="#" aria-label="YouTube"><i class="fab fa-youtube" aria-hidden="true"></i></a>
+              <a href="#" aria-label="TikTok"><i class="fab fa-tiktok" aria-hidden="true"></i></a>
+            </div>
+          </div>
+
+          <div class="col-lg-2 col-md-6 col-6">
+            <div class="foot-head" data-i18n="footer.services">Services</div>
+            <ul class="foot-links">
+              <li><a href="/#booking"><i class="fas fa-angle-right" aria-hidden="true"></i><span data-i18n="footer.booking">Flight Booking</span></a></li>
+              <li><a href="/#services"><i class="fas fa-angle-right" aria-hidden="true"></i><span data-i18n="footer.visa">Visa Services</span></a></li>
+              <li><a href="/#pricing"><i class="fas fa-angle-right" aria-hidden="true"></i><span data-i18n="footer.tours">Tour Packages</span></a></li>
+              <li><a href="/#services"><i class="fas fa-angle-right" aria-hidden="true"></i><span data-i18n="footer.hotel">Hotel Booking</span></a></li>
+              <li><a href="/#services"><i class="fas fa-angle-right" aria-hidden="true"></i><span data-i18n="footer.corp">Corporate Travel</span></a></li>
+              <li><a href="/reservation"><i class="fas fa-angle-right" aria-hidden="true"></i><span data-i18n="footer.reservations">Reservations</span></a></li>
+            </ul>
+          </div>
+
+          <div class="col-lg-2 col-md-6 col-6">
+            <div class="foot-head" data-i18n="footer.topDests">Top Destinations</div>
+            <ul class="foot-links">
+              <li><a href="/#portfolio"><i class="fas fa-angle-right" aria-hidden="true"></i>Dubai, UAE</a></li>
+              <li><a href="/#portfolio"><i class="fas fa-angle-right" aria-hidden="true"></i>Istanbul, Turkey</a></li>
+              <li><a href="/#portfolio"><i class="fas fa-angle-right" aria-hidden="true"></i>London, UK</a></li>
+              <li><a href="/#portfolio"><i class="fas fa-angle-right" aria-hidden="true"></i>Paris, France</a></li>
+              <li><a href="/#portfolio"><i class="fas fa-angle-right" aria-hidden="true"></i>Maldives</a></li>
+              <li><a href="/#portfolio"><i class="fas fa-angle-right" aria-hidden="true"></i>Tokyo, Japan</a></li>
+            </ul>
+          </div>
+
+          <div class="col-lg-4 col-md-6">
+            <div class="foot-head" data-i18n="footer.newsletter">Stay in the Loop</div>
+            <p style="font-size:.855rem;color:rgba(255,255,255,.4);margin-bottom:16px;line-height:1.65;" data-i18n="footer.newsletter_desc">
+              Subscribe for exclusive deals, early-bird offers, and travel inspiration delivered directly to your inbox.
+            </p>
+            <div class="nl-wrap">
+              <input type="email" class="nl-input" data-i18n-placeholder="footer.placeholder" placeholder="Enter your email address…" aria-label="Email for newsletter">
+              <button class="nl-btn" data-i18n="footer.subscribe" type="button">Subscribe</button>
+            </div>
+            <p style="font-size:.74rem;color:rgba(255,255,255,.25);margin-top:10px;" data-i18n="footer.nospam">
+              No spam, ever. Unsubscribe at any time.
+            </p>
+
+            <div style="display:flex;gap:12px;margin-top:20px;flex-wrap:wrap;">
+              <div style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);padding:7px 12px;border-radius:8px;font-size:.72rem;color:rgba(255,255,255,.4);display:flex;align-items:center;gap:6px;">
+                <i class="fas fa-shield-halved" style="color:var(--blue);" aria-hidden="true"></i> <span data-i18n="footer.sta">STA Licensed</span>
+              </div>
+              <div style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);padding:7px 12px;border-radius:8px;font-size:.72rem;color:rgba(255,255,255,.4);display:flex;align-items:center;gap:6px;">
+                <i class="fas fa-certificate" style="color:var(--amber);" aria-hidden="true"></i> <span data-i18n="footer.iata">IATA Accredited</span>
+              </div>
+              <div style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);padding:7px 12px;border-radius:8px;font-size:.72rem;color:rgba(255,255,255,.4);display:flex;align-items:center;gap:6px;">
+                <i class="fas fa-lock" style="color:var(--green);" aria-hidden="true"></i> <span data-i18n="footer.ssl">SSL Secured</span>
+              </div>
+            </div>
+
+            <div style="margin-top: 24px; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, 0.08);">
+              <div style="font-size: 0.7rem; color: rgba(255,255,255,0.4); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 1px; font-weight: 700;">Secure Payments</div>
+              <div style="display: flex; gap: 14px; align-items: center; flex-wrap: wrap;">
+                <img src="/media/images/logos/pay-mada.svg.png" alt="MADA" title="MADA" style="height: 18px; filter: grayscale(1) opacity(0.6); transition: all 0.3s ease;" loading="lazy" onmouseover="this.style.filter='none'" onmouseout="this.style.filter='grayscale(1) opacity(0.6)'">
+                <img src="/media/images/logos/pay-visa.svg" alt="Visa" title="Visa" style="height: 18px; filter: grayscale(1) opacity(0.6); transition: all 0.3s ease;" loading="lazy" onmouseover="this.style.filter='none'" onmouseout="this.style.filter='grayscale(1) opacity(0.6)'">
+                <img src="/media/images/logos/pay-mastercard.svg" alt="Mastercard" title="Mastercard" style="height: 22px; filter: grayscale(1) opacity(0.6); transition: all 0.3s ease;" loading="lazy" onmouseover="this.style.filter='none'" onmouseout="this.style.filter='grayscale(1) opacity(0.6)'">
+                <img src="/media/images/logos/pay-paypal.svg.png" alt="PayPal" title="PayPal" style="height: 20px; filter: grayscale(1) opacity(0.6); transition: all 0.3s ease;" loading="lazy" onmouseover="this.style.filter='none'" onmouseout="this.style.filter='grayscale(1) opacity(0.6)'">
+                <img src="/media/images/logos/pay-wu.svg.png" alt="Western Union" title="Western Union" style="height: 22px; filter: grayscale(1) opacity(0.6); transition: all 0.3s ease;" loading="lazy" onmouseover="this.style.filter='none'" onmouseout="this.style.filter='grayscale(1) opacity(0.6)'">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bot">
+        <div class="foot-copy" data-i18n="footer.copy">
+		  © <span id="current-year">2026</span>© 2026 Danah Abdullah Al-Dera for Trading. All rights reserved. | Trade Record: 7053951054</span>
+		</div>
+		<div class="foot-legal">
+          <a href="/privacy" data-i18n="footer.privacy">Privacy Policy</a>
+          <a href="/terms" data-i18n="footer.terms">Terms of Service</a>
+          <a href="/cookies" data-i18n="footer.cookies">Cookie Policy</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" defer></script>
+  <script type="module" src="/assets/js/firebase-init.js" defer></script>
+  <script src="/assets/js/core.js?v=20260712" defer></script>
+  <script src="/assets/js/index-page.js?v=20260712" defer></script>
+  <script>
+	  window.addEventListener('error', function(e) {
+		if (e.filename && e.filename.includes('firebase')) {
+		  document.body.innerHTML = '<div style="text-align:center;padding:40px;">Unable to load essential services. Please refresh or try again later.</div>';
+		}
+	  });
+  </script>
+  <script>
+	  document.addEventListener('DOMContentLoaded', () => {
+		const yearEl = document.getElementById('current-year');
+		if (yearEl) yearEl.textContent = new Date().getFullYear();
+		const lastUpd = document.getElementById('last-updated');
+		if (lastUpd) lastUpd.textContent = new Date().toLocaleString('default', { month: 'long', year: 'numeric' });
+	  });
+  </script>
+  <script>
+	if ('serviceWorker' in navigator) {
+	navigator.serviceWorker.register('/sw.js').catch(() => {});
+	}
+  </script>
+  
+  
+
+  
+
+  
+    <script src="/assets/js/dashboard-page.js" defer></script>
+  
+</body>
+</html>

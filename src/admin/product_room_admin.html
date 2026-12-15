@@ -1,0 +1,137 @@
+---
+layout: admin/base.njk
+title: Danah | Product Management
+permalink: /admin/product_room_admin/
+pageScript: /admin/js/product-room-admin-page.js
+---
+
+      
+      <div class="page-head">
+        <div>
+          <h1 data-i18n="admin.products.title">Product Management</h1>
+          <div class="breadcrumb">
+            <span data-i18n="admin.breadcrumb.admin">Admin</span><span class="sep">/</span>
+            <span class="current" data-i18n="admin.sidebar.products">Products</span>
+          </div>
+        </div>
+        <button class="btn-blue" id="btn-add-product"><i class="fas fa-plus"></i> <span data-i18n="admin.products.addBtn">Add Product</span></button>
+      </div>
+
+      <!-- Form card -->
+      <div id="product-form-card" class="card-base mb-4" style="display: none; padding: 24px;">
+        <h5 id="prod-form-title" data-i18n="admin.products.formTitle">Add Product</h5>
+        <form id="product-form">
+          <input type="hidden" id="prod-edit-id">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label" data-i18n="admin.products.prodTitle">Title (English)</label>
+              <input type="text" id="prod-title" class="form-control" placeholder="Premium All-Inclusive" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" data-i18n="admin.catalog.titleAr">Title (Arabic)</label>
+              <input type="text" id="prod-title-ar" class="form-control" placeholder="باقة شاملة فاخرة">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" data-i18n="admin.products.tagline">Tagline</label>
+              <input type="text" id="prod-tagline" class="form-control" placeholder="Tourism Package">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" data-i18n="admin.catalog.category">Category</label>
+              <select id="prod-category" class="form-select">
+                <option value="package" data-i18n="admin.catalog.package">Package</option>
+                <option value="hotel" data-i18n="admin.catalog.hotel">Hotel</option>
+                <option value="umrah" data-i18n="admin.catalog.umrah">Umrah</option>
+                <option value="offer" data-i18n="admin.catalog.offer">Offer</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" data-i18n="admin.catalog.status">Status</label>
+              <select id="prod-status" class="form-select">
+                <option value="active" data-i18n="admin.catalog.active">Active</option>
+                <option value="inactive" data-i18n="admin.catalog.inactive">Inactive</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" data-i18n="admin.catalog.destination">Destination</label>
+              <input type="text" id="prod-destination" class="form-control" placeholder="Dubai, UAE">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" data-i18n="admin.catalog.duration">Duration</label>
+              <input type="text" id="prod-duration" class="form-control" placeholder="5 Days / 4 Nights">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" data-i18n="admin.products.airline">Airline</label>
+              <input type="text" id="prod-airline" class="form-control" placeholder="Saudia Airlines (SV 782)">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label" data-i18n="admin.catalog.airlineCode">Airline Code (IATA)</label>
+              <input type="text" id="prod-airline-code" class="form-control" placeholder="SV" maxlength="3">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label" data-i18n="admin.products.flightCode">Flight / Package Code</label>
+              <input type="text" id="prod-flight" class="form-control" placeholder="SV 782">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" data-i18n="admin.products.dateDesc">Date / Description</label>
+              <input type="text" id="prod-date" class="form-control" placeholder="August 15, 2026">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" data-i18n="admin.products.image">Image URL</label>
+              <input type="text" id="prod-image" class="form-control" placeholder="/media/images/resources/resources-1.jpg">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" data-i18n="admin.catalog.airlineLogo">Airline Logo URL</label>
+              <input type="text" id="prod-airline-logo" class="form-control" placeholder="/media/images/logos/airlines/Logo_of_Saudia.svg">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" data-i18n="admin.products.baseFare">Base Fare (SAR)</label>
+              <input type="number" step="0.01" id="prod-base" class="form-control">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" data-i18n="admin.products.tax">Tax (SAR)</label>
+              <input type="number" step="0.01" id="prod-tax" class="form-control">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" data-i18n="admin.products.total">Total (SAR)</label>
+              <input type="number" step="0.01" id="prod-total" class="form-control" required>
+            </div>
+            <div class="col-12">
+              <label class="form-label" data-i18n="admin.products.features">Features (comma-separated)</label>
+              <input type="text" id="prod-features" class="form-control" placeholder="5-Star Luxury Resort, Fine Dining, Safari">
+            </div>
+            <div class="col-12">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="prod-featured">
+                <label class="form-check-label" for="prod-featured" data-i18n="admin.catalog.featured">Featured</label>
+              </div>
+            </div>
+          </div>
+          <div class="d-flex justify-content-end gap-2 mt-3">
+            <button type="button" id="btn-cancel-product" class="btn-outline" data-i18n="admin.products.cancel">Cancel</button>
+            <button type="submit" class="btn-blue"><i class="fas fa-save me-1"></i> <span data-i18n="admin.products.save">Save</span></button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Products Table -->
+      <div class="ops-card">
+        <!-- MANDATORY for Tables: Prevents mobile layout breaking -->
+        <div class="table-responsive">
+          <table class="table-admin">
+            <thead>
+              <tr>
+                <th data-i18n="admin.products.colTitle">Title</th>
+                <th data-i18n="admin.products.colAirline">Airline</th>
+                <th data-i18n="admin.products.colFlight">Flight</th>
+                <th data-i18n="admin.products.colDate">Date</th>
+                <th data-i18n="admin.products.colTotal">Total</th>
+                <th data-i18n="admin.products.colActions">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="products-tbody">
+              <tr><td colspan="6" class="text-center py-5" data-i18n="admin.products.loading">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+

@@ -1,0 +1,135 @@
+---
+layout: admin/base.njk
+title: Danah | Analytics & MIS Reports
+description: Executive MIS reporting across payments, reservations and B2B agents with CSV export.
+permalink: /admin/analytics_reports/
+pageScript: /admin/js/analytics-reports-page.js
+---
+
+<div class="page-head">
+  <div>
+    <div class="breadcrumb">
+      <span data-i18n="admin.breadcrumb.admin">Admin</span><span class="sep">/</span>
+      <span data-i18n="admin.dept.command">Command &amp; Analytics</span><span class="sep">/</span>
+      <span class="current" data-i18n="admin.sidebar.analyticsReports">Analytics &amp; Reports</span>
+    </div>
+    <h1 data-i18n="admin.analytics.title">Analytics &amp; MIS Reports</h1>
+    <div style="font-size:.8rem;color:var(--text-muted);" data-i18n="admin.analytics.subtitle">Executive reporting across payments, reservations and B2B agents.</div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <button class="btn-outline" id="analytics-export" style="padding:8px 16px;font-size:.8rem;">
+      <i class="fas fa-file-csv"></i> <span data-i18n="admin.analytics.export">Export CSV</span>
+    </button>
+    <button class="btn-blue" id="analytics-run" style="padding:8px 16px;font-size:.8rem;">
+      <i class="fas fa-chart-simple"></i> <span data-i18n="admin.analytics.run">Run report</span>
+    </button>
+  </div>
+</div>
+
+<div class="ops-card">
+  <div class="ops-head">
+    <div class="section-head" data-i18n="admin.analytics.filters">Report parameters</div>
+  </div>
+  <div class="row g-3 align-items-end" style="padding:18px 24px;">
+    <div class="col-md-3">
+      <label class="form-label" for="analytics-from" data-i18n="admin.analytics.from">From date</label>
+      <input type="date" id="analytics-from" class="form-control">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label" for="analytics-to" data-i18n="admin.analytics.to">To date</label>
+      <input type="date" id="analytics-to" class="form-control">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label" for="analytics-vertical" data-i18n="admin.analytics.vertical">Vertical</label>
+      <select id="analytics-vertical" class="form-select">
+        <option value="all" data-i18n="admin.analytics.allVerticals">All verticals</option>
+        <option value="flight" data-i18n="admin.pricing.catFlight">Flight</option>
+        <option value="hotel" data-i18n="admin.pricing.catHotel">Hotel</option>
+        <option value="visa" data-i18n="admin.pricing.catVisa">Visa</option>
+        <option value="package" data-i18n="admin.pricing.catPackage">Package</option>
+        <option value="umrah" data-i18n="admin.pricing.catUmrah">Umrah &amp; Ziyarah</option>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <div class="kpi-sub" id="analytics-range-label" data-i18n="admin.analytics.allTime">All time</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-xl-3 col-sm-6">
+    <div class="kpi-card k-green">
+      <div class="kpi-label" data-i18n="admin.analytics.kpiRevenue">Net revenue</div>
+      <div class="kpi-value" id="analytics-kpi-revenue">SAR 0</div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-sm-6">
+    <div class="kpi-card k-blue">
+      <div class="kpi-label" data-i18n="admin.analytics.kpiBookings">Bookings</div>
+      <div class="kpi-value" id="analytics-kpi-bookings">0</div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-sm-6">
+    <div class="kpi-card k-amber">
+      <div class="kpi-label" data-i18n="admin.analytics.kpiAgents">B2B contributors</div>
+      <div class="kpi-value" id="analytics-kpi-agents">0</div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-sm-6">
+    <div class="kpi-card k-blue">
+      <div class="kpi-label" data-i18n="admin.analytics.kpiAov">Avg. booking value</div>
+      <div class="kpi-value" id="analytics-kpi-aov">SAR 0</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-xl-7 col-12">
+    <div class="ops-card" style="height:100%;">
+      <div class="ops-head">
+        <div class="section-head" data-i18n="admin.analytics.byVertical">Revenue by vertical</div>
+      </div>
+      <div class="table-responsive">
+        <table class="table-admin">
+          <thead>
+            <tr>
+              <th data-i18n="admin.analytics.verticalCol">Vertical</th>
+              <th data-i18n="admin.analytics.countCol">Bookings</th>
+              <th data-i18n="admin.analytics.revenueCol">Revenue</th>
+              <th data-i18n="admin.analytics.shareCol">Share</th>
+            </tr>
+          </thead>
+          <tbody id="analytics-vertical-body">
+            <tr><td colspan="4" class="text-center py-5" data-i18n="admin.analytics.loading">Building report…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-5 col-12">
+    <div class="ops-card" style="height:100%;">
+      <div class="ops-head">
+        <div class="section-head" data-i18n="admin.analytics.byAgent">Top B2B agents</div>
+      </div>
+      <div class="table-responsive">
+        <table class="table-admin">
+          <thead>
+            <tr>
+              <th data-i18n="admin.analytics.agentCol">Agent</th>
+              <th data-i18n="admin.analytics.tierCol">Tier</th>
+              <th data-i18n="admin.analytics.creditCol">Credit</th>
+            </tr>
+          </thead>
+          <tbody id="analytics-agents-body">
+            <tr><td colspan="3" class="text-center py-5" data-i18n="admin.analytics.loading">Building report…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p style="font-size:.75rem;color:var(--text-muted);margin:0;" data-i18n="admin.analytics.disclaimer">
+  Aggregates are computed client-side from the payments, reservations and b2b_agents collections. Figures are indicative; server-side validation remains authoritative.
+</p>

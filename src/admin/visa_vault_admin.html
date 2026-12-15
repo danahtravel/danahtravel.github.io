@@ -1,0 +1,81 @@
+---
+layout: admin/base.njk
+title: Danah | Visa & Document Vault
+description: Passport, national ID and visa submissions with expiry tracking and approve/reject actions.
+permalink: /admin/visa_vault_admin/
+pageScript: /admin/js/visa-vault-admin-page.js
+---
+
+<div class="page-head">
+  <div>
+    <div class="breadcrumb">
+      <span data-i18n="admin.breadcrumb.admin">Admin</span><span class="sep">/</span>
+      <span data-i18n="admin.dept.bookings">Bookings &amp; Fulfillment</span><span class="sep">/</span>
+      <span class="current" data-i18n="admin.sidebar.visaVault">Visa Vault</span>
+    </div>
+    <h1 data-i18n="admin.visa.title">Visa &amp; Document Vault</h1>
+    <div style="font-size:.8rem;color:var(--text-muted);" data-i18n="admin.visa.subtitle">Passport, national ID and visa submissions with expiry tracking.</div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <button class="btn-outline" id="btn-refresh-visa" style="padding:8px 16px;font-size:.8rem;">
+      <i class="fas fa-rotate"></i> <span data-i18n="admin.visa.refresh">Refresh</span>
+    </button>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-xl-4 col-sm-6">
+    <div class="kpi-card k-blue">
+      <div class="kpi-label" data-i18n="admin.visa.total">Total documents</div>
+      <div class="kpi-value" id="visa-kpi-total">0</div>
+      <div class="kpi-sub" data-i18n="admin.visa.subtitleShort">Passports, IDs and visas on file</div>
+    </div>
+  </div>
+  <div class="col-xl-4 col-sm-6">
+    <div class="kpi-card k-amber">
+      <div class="kpi-label" data-i18n="admin.visa.awaitingReview">Awaiting review</div>
+      <div class="kpi-value" id="visa-kpi-pending">0</div>
+      <div class="kpi-sub" data-i18n="admin.visa.awaitingReviewSub">Submitted and not yet actioned</div>
+    </div>
+  </div>
+  <div class="col-xl-4 col-sm-12">
+    <div class="kpi-card k-red">
+      <div class="kpi-label" data-i18n="admin.visa.expiringSoon">Expiring in 30 days</div>
+      <div class="kpi-value" id="visa-kpi-expiring">0</div>
+      <div class="kpi-sub" data-i18n="admin.visa.expiringSoonSub">Includes already-expired documents</div>
+    </div>
+  </div>
+</div>
+
+<div class="ops-card">
+  <div class="ops-head">
+    <div class="tab-strip" id="visa-status-tabs">
+      <button class="t-tab on" data-status="all" onclick="visaSetStatus(this,'all')"><span data-i18n="admin.visa.all">All</span></button>
+      <button class="t-tab" data-status="pending" onclick="visaSetStatus(this,'pending')"><span data-i18n="admin.visa.pending">Pending</span></button>
+      <button class="t-tab" data-status="approved" onclick="visaSetStatus(this,'approved')"><span data-i18n="admin.visa.approved">Approved</span></button>
+      <button class="t-tab" data-status="rejected" onclick="visaSetStatus(this,'rejected')"><span data-i18n="admin.visa.rejected">Rejected</span></button>
+    </div>
+    <div class="filter-bar">
+      <input type="text" class="filter-select" id="visa-search" placeholder="Search traveler, passport or nationality" style="width:260px;">
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table-admin">
+      <thead>
+        <tr>
+          <th data-i18n="admin.visa.traveler">Traveler</th>
+          <th data-i18n="admin.visa.passport">Passport / ID</th>
+          <th data-i18n="admin.visa.nationality">Nationality</th>
+          <th data-i18n="admin.visa.visaType">Visa Type</th>
+          <th data-i18n="admin.visa.expiry">Expiry</th>
+          <th data-i18n="admin.visa.status">Status</th>
+          <th data-i18n="admin.visa.actions">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="visa-table-body">
+        <tr><td colspan="7" class="text-center py-5" data-i18n="admin.visa.loading">Loading visa documents…</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>

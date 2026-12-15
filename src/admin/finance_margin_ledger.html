@@ -1,0 +1,90 @@
+---
+layout: admin/base.njk
+title: Danah | Finance Margin Ledger
+description: Reconciliation of incoming client payments against supplier payables and KSA VAT liabilities.
+permalink: /admin/finance_margin_ledger/
+pageScript: /admin/js/finance-margin-page.js
+---
+
+<div class="page-head">
+  <div>
+    <div class="breadcrumb">
+      <span data-i18n="admin.breadcrumb.admin">Admin</span><span class="sep">/</span>
+      <span data-i18n="admin.dept.finance">Finance &amp; Ledger</span><span class="sep">/</span>
+      <span class="current" data-i18n="admin.sidebar.marginLedger">Margin Ledger</span>
+    </div>
+    <h1 data-i18n="admin.finance.title">Finance &amp; Margin Ledger</h1>
+    <div style="font-size:.8rem;color:var(--text-muted);" data-i18n="admin.finance.subtitle">Reconciles incoming client payments against supplier payables and 15% KSA VAT.</div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <select class="filter-select" id="finance-period" style="padding:8px 12px;font-size:.8rem;">
+      <option value="all" data-i18n="admin.finance.periodAll">All time</option>
+      <option value="30" data-i18n="admin.finance.period30">Last 30 days</option>
+      <option value="90" data-i18n="admin.finance.period90">Last 90 days</option>
+      <option value="365" data-i18n="admin.finance.period365">Last 12 months</option>
+    </select>
+    <button class="btn-outline" id="finance-refresh" style="padding:8px 16px;font-size:.8rem;">
+      <i class="fas fa-rotate"></i> <span data-i18n="admin.finance.refresh">Refresh</span>
+    </button>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-xl-3 col-sm-6">
+    <div class="kpi-card k-green">
+      <div class="kpi-label" data-i18n="admin.finance.incoming">Client payments received</div>
+      <div class="kpi-value" id="finance-kpi-incoming">SAR 0</div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-sm-6">
+    <div class="kpi-card k-red">
+      <div class="kpi-label" data-i18n="admin.finance.outgoing">Supplier payables</div>
+      <div class="kpi-value" id="finance-kpi-outgoing">SAR 0</div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-sm-6">
+    <div class="kpi-card k-blue">
+      <div class="kpi-label" data-i18n="admin.finance.margin">Gross margin</div>
+      <div class="kpi-value" id="finance-kpi-margin">SAR 0</div>
+      <div class="kpi-sub" id="finance-kpi-margin-pct">—</div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-sm-6">
+    <div class="kpi-card k-amber">
+      <div class="kpi-label" data-i18n="admin.finance.vat">VAT liability (15%)</div>
+      <div class="kpi-value" id="finance-kpi-vat">SAR 0</div>
+      <div class="kpi-sub" data-i18n="admin.finance.vatNote">Estimated on margin — confirm with ZATCA filing</div>
+    </div>
+  </div>
+</div>
+
+<div class="ops-card">
+  <div class="ops-head">
+    <div class="section-head" data-i18n="admin.finance.ledger">Reconciliation ledger</div>
+    <span class="status-badge blue" id="finance-row-count">0</span>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table-admin">
+      <thead>
+        <tr>
+          <th data-i18n="admin.finance.reference">Reference</th>
+          <th data-i18n="admin.finance.source">Source</th>
+          <th data-i18n="admin.finance.incomingCol">Incoming</th>
+          <th data-i18n="admin.finance.outgoingCol">Outgoing</th>
+          <th data-i18n="admin.finance.marginCol">Margin</th>
+          <th data-i18n="admin.finance.vatCol">VAT 15%</th>
+          <th data-i18n="admin.finance.netCol">Net</th>
+        </tr>
+      </thead>
+      <tbody id="finance-table-body">
+        <tr><td colspan="7" class="text-center py-5" data-i18n="admin.finance.loading">Building reconciliation ledger…</td></tr>
+      </tbody>
+      <tfoot id="finance-table-foot"></tfoot>
+    </table>
+  </div>
+</div>
+
+<p style="font-size:.75rem;color:var(--text-muted);margin:0;" data-i18n="admin.finance.disclaimer">
+  Figures are derived from the payments and suppliers collections and are indicative only. Server-side validation remains the source of truth for any statutory filing.
+</p>

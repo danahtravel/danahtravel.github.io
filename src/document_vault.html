@@ -1,0 +1,151 @@
+---
+layout: base.njk
+title: Document Vault | Danah Travel & Tourism
+description: Upload and manage your passport, National ID / Iqama, and visa documents for Danah visa processing.
+pageScript: /assets/js/document-vault-client.js
+includeHomepageScript: false
+---
+
+<!-- ============================================================
+     TRAVELER PORTAL — DOCUMENT VAULT
+     Writes to `visa_submissions` so every upload appears 1:1 in
+     /admin/visa_vault_admin/ for review.
+============================================================ -->
+<section class="section-py bg-2" style="min-height: 100vh; padding-top: calc(var(--nav-h) + 40px);">
+  <div class="container-xl">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+      <div>
+        <span class="tag mb-2"><i class="fas fa-shield-halved" aria-hidden="true"></i> <span data-i18n="portal.tag">Traveler Portal</span></span>
+        <h1 class="sec-title mb-1" style="font-size: 2rem;" data-i18n="vault.title">Document Vault</h1>
+        <p class="mb-0" style="color: var(--text-muted); font-size: .9rem;" data-i18n="vault.sub">
+          Keep your passport, Iqama / National ID and visa documents on file for faster visa processing.
+        </p>
+      </div>
+      <a href="/my_bookings/" class="btn-outline" style="padding: 10px 20px; font-size: .82rem;">
+        <i class="fas fa-arrow-left me-1" aria-hidden="true"></i>
+        <span data-i18n="portal.nav.bookings">Bookings</span>
+      </a>
+    </div>
+
+    <nav class="d-flex flex-wrap gap-2 mb-4" aria-label="Traveler portal">
+      <a href="/my_bookings/" class="btn-outline" style="padding:8px 16px;font-size:.8rem;"><i class="fas fa-ticket me-1" aria-hidden="true"></i><span data-i18n="portal.nav.bookings">Bookings</span></a>
+      <a href="/document_vault/" class="btn-blue" style="padding:8px 16px;font-size:.8rem;"><i class="fas fa-shield-halved me-1" aria-hidden="true"></i><span data-i18n="portal.nav.vault">Documents</span></a>
+      <a href="/loyalty_rewards/" class="btn-outline" style="padding:8px 16px;font-size:.8rem;"><i class="fas fa-coins me-1" aria-hidden="true"></i><span data-i18n="portal.nav.rewards">Rewards</span></a>
+      <a href="/profile_settings/" class="btn-outline" style="padding:8px 16px;font-size:.8rem;"><i class="fas fa-user-gear me-1" aria-hidden="true"></i><span data-i18n="portal.nav.profile">Profile</span></a>
+    </nav>
+
+    <div id="vault-alert" class="form-msg mb-4" style="display:none;" role="alert" aria-live="polite"></div>
+
+    <div class="row g-4">
+      <!-- UPLOAD FORM -->
+      <div class="col-lg-5">
+        <div class="glass-card p-4" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 20px;">
+          <h2 class="h5 fw-bold mb-3" style="font-family: var(--ff-head);">
+            <i class="fas fa-cloud-arrow-up me-2" style="color: var(--blue);" aria-hidden="true"></i>
+            <span data-i18n="vault.uploadTitle">Upload a document</span>
+          </h2>
+
+          <form id="vault-form" novalidate>
+            <div class="mb-3">
+              <label class="form-label fw-semibold" for="vault-type" data-i18n="vault.typeLabel">Document type</label>
+              <select class="form-select" id="vault-type" required>
+                <option value="" data-i18n="vault.typeChoose">Select a document type…</option>
+                <option value="passport" data-i18n="vault.typePassport">Passport</option>
+                <option value="national_id" data-i18n="vault.typeNationalId">National ID / Iqama</option>
+                <option value="visa" data-i18n="vault.typeVisa">Visa document</option>
+              </select>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold" for="vault-name" data-i18n="vault.nameLabel">Traveler name</label>
+              <input type="text" class="form-control" id="vault-name" maxlength="120"
+                     placeholder="As written on the document" data-i18n-placeholder="vault.namePlaceholder" required>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-sm-6">
+                <label class="form-label fw-semibold" for="vault-number" data-i18n="vault.numberLabel">Document number</label>
+                <input type="text" class="form-control" id="vault-number" maxlength="40"
+                       placeholder="e.g. A12345678" data-i18n-placeholder="vault.numberPlaceholder" required>
+              </div>
+              <div class="col-sm-6">
+                <label class="form-label fw-semibold" for="vault-nationality" data-i18n="vault.nationalityLabel">Nationality</label>
+                <input type="text" class="form-control" id="vault-nationality" maxlength="60"
+                       placeholder="e.g. Saudi" data-i18n-placeholder="vault.nationalityPlaceholder" required>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold" for="vault-expiry" data-i18n="vault.expiryLabel">Expiry date</label>
+              <input type="date" class="form-control" id="vault-expiry" required>
+              <div class="mt-1" style="font-size:.75rem;color:var(--text-muted);" data-i18n="vault.expiryHint">
+                We alert you before this date so a renewal never delays a trip.
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold" for="vault-file" data-i18n="vault.fileLabel">File</label>
+              <input type="file" class="form-control" id="vault-file" accept=".pdf,.jpg,.jpeg,.png" required>
+              <div class="mt-1" style="font-size:.75rem;color:var(--text-muted);" data-i18n="vault.fileHint">
+                PDF, JPG or PNG · up to 10 MB · stored encrypted
+              </div>
+            </div>
+
+            <button type="submit" id="vault-submit" class="btn-blue w-100 py-2" style="justify-content:center;">
+              <i class="fas fa-lock me-2" aria-hidden="true"></i>
+              <span data-i18n="vault.submit">Upload securely</span>
+            </button>
+          </form>
+
+          <div id="vault-progress-wrap" class="mt-3" style="display:none;">
+            <div class="progress" style="height:8px;border-radius:99px;">
+              <div id="vault-progress" class="progress-bar" role="progressbar" style="width:0%;background:var(--blue);"></div>
+            </div>
+          </div>
+
+          <p class="mt-3 mb-0" style="font-size:.75rem;color:var(--text-muted);" data-i18n="vault.privacy">
+            Only you and Danah verification staff can open these files.
+          </p>
+        </div>
+      </div>
+
+      <!-- DOCUMENT LIST -->
+      <div class="col-lg-7">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h5 fw-bold mb-0" style="font-family: var(--ff-head);">
+            <i class="fas fa-folder-open me-2" style="color: var(--amber);" aria-hidden="true"></i>
+            <span data-i18n="vault.listTitle">Your documents</span>
+          </h2>
+          <button type="button" id="vault-refresh" class="btn-outline" style="padding:6px 14px;font-size:.78rem;">
+            <i class="fas fa-rotate me-1" aria-hidden="true"></i><span data-i18n="vault.refresh">Refresh</span>
+          </button>
+        </div>
+
+        <div id="vault-list">
+          <div class="glass-card p-5 text-center" style="background: var(--bg-1); border: 1px dashed var(--border); border-radius: 20px;">
+            <div class="spinner-border mb-3" style="color: var(--blue);" role="status" aria-hidden="true"></div>
+            <p class="mb-0" style="color: var(--text-muted);" data-i18n="vault.loading">Loading your documents…</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .doc-card {
+    background: var(--bg-1); border: 1px solid var(--border); border-radius: 16px;
+    padding: 18px; margin-bottom: 14px;
+  }
+  .doc-card.is-expiring { border-color: rgba(245,158,11,.45); }
+  .doc-card.is-expired { border-color: rgba(239,68,68,.5); }
+  .doc-pill {
+    display:inline-flex; align-items:center; gap:5px; font-size:.68rem; font-weight:800;
+    padding:3px 10px; border-radius:99px; text-transform:uppercase; letter-spacing:.4px;
+  }
+  .doc-pill.good   { background: rgba(16,185,129,.12); color:#059669; }
+  .doc-pill.warn   { background: rgba(245,158,11,.14); color:#B45309; }
+  .doc-pill.danger { background: rgba(239,68,68,.12); color:#DC2626; }
+  .doc-pill.gray   { background: rgba(100,116,139,.12); color:#475569; }
+</style>

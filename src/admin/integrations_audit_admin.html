@@ -1,0 +1,103 @@
+---
+layout: admin/base.njk
+title: Danah | Integrations & Audit
+description: Service health for Amadeus GDS and Moyasar webhooks, the RBAC role matrix, and immutable admin activity logs.
+permalink: /admin/integrations_audit_admin/
+pageScript: /admin/js/integrations-audit-page.js
+---
+
+<div class="page-head">
+  <div>
+    <div class="breadcrumb">
+      <span data-i18n="admin.breadcrumb.admin">Admin</span><span class="sep">/</span>
+      <span data-i18n="admin.dept.system">System &amp; Audit</span><span class="sep">/</span>
+      <span class="current" data-i18n="admin.sidebar.integrationsAudit">Integrations &amp; Audit</span>
+    </div>
+    <h1 data-i18n="admin.integrations.title">Integrations &amp; Audit</h1>
+    <div style="font-size:.8rem;color:var(--text-muted);" data-i18n="admin.integrations.subtitle">Service health, RBAC role matrix and immutable admin activity logs.</div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <button class="btn-outline" id="audit-refresh" style="padding:8px 16px;font-size:.8rem;">
+      <i class="fas fa-rotate"></i> <span data-i18n="admin.integrations.refresh">Refresh</span>
+    </button>
+  </div>
+</div>
+
+<!-- SERVICE HEALTH -->
+<div class="row g-3">
+  <div class="col-xl-3 col-sm-6">
+    <div class="kpi-card k-blue">
+      <div class="kpi-label" data-i18n="admin.integrations.amadeus">Amadeus GDS</div>
+      <div class="kpi-value" id="svc-amadeus" style="font-size:1.15rem;">—</div>
+      <div class="kpi-sub" data-i18n="admin.integrations.amadeusSub">Flight search &amp; PNR</div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-sm-6">
+    <div class="kpi-card k-green">
+      <div class="kpi-label" data-i18n="admin.integrations.moyasar">Moyasar webhooks</div>
+      <div class="kpi-value" id="svc-moyasar" style="font-size:1.15rem;">—</div>
+      <div class="kpi-sub" data-i18n="admin.integrations.moyasarSub">Invoice payment callbacks</div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-sm-6">
+    <div class="kpi-card k-amber">
+      <div class="kpi-label" data-i18n="admin.integrations.auditFeed">Audit feed</div>
+      <div class="kpi-value" id="svc-audit" style="font-size:1.15rem;">—</div>
+      <div class="kpi-sub" data-i18n="admin.integrations.auditFeedSub">Last logged admin action</div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-sm-6">
+    <div class="kpi-card k-blue">
+      <div class="kpi-label" data-i18n="admin.integrations.eventCount">Events loaded</div>
+      <div class="kpi-value" id="svc-count" style="font-size:1.15rem;">0</div>
+      <div class="kpi-sub" data-i18n="admin.integrations.eventCountSub">From audit_logs</div>
+    </div>
+  </div>
+</div>
+
+<!-- RBAC MATRIX -->
+<div class="ops-card">
+  <div class="ops-head">
+    <div class="section-head" data-i18n="admin.integrations.rbac">RBAC role matrix</div>
+    <span class="status-badge blue" data-i18n="admin.integrations.rbacBadge">Read-only reference</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table-admin">
+      <thead>
+        <tr>
+          <th data-i18n="admin.integrations.capability">Capability</th>
+          <th data-i18n="admin.integrations.superAdmin">Super admin</th>
+          <th data-i18n="admin.integrations.adminRole">Admin</th>
+          <th data-i18n="admin.integrations.agentRole">Agent</th>
+          <th data-i18n="admin.integrations.supportRole">Support</th>
+        </tr>
+      </thead>
+      <tbody id="rbac-body"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- AUDIT LOG -->
+<div class="ops-card">
+  <div class="ops-head">
+    <div class="section-head" data-i18n="admin.integrations.auditTrail">Immutable admin activity</div>
+    <div class="filter-bar">
+      <input type="text" class="filter-select" id="audit-search" placeholder="Search actor, action or target" style="width:240px;">
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="table-admin">
+      <thead>
+        <tr>
+          <th data-i18n="admin.integrations.actor">Actor</th>
+          <th data-i18n="admin.integrations.action">Action</th>
+          <th data-i18n="admin.integrations.target">Target</th>
+          <th data-i18n="admin.integrations.when">When</th>
+        </tr>
+      </thead>
+      <tbody id="audit-tbody">
+        <tr><td colspan="4" class="text-center py-5" data-i18n="admin.integrations.loading">Loading audit trail…</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>

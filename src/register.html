@@ -1,0 +1,125 @@
+---
+layout: base.njk
+title: Danah Travel – Create Your Traveler Account
+description: Create your Danah Travel account to book packages, manage reservations, and keep every invoice in one place.
+pageScript: /assets/js/auth-page.js
+includeHomepageScript: false
+---
+
+<!-- ============================================================
+     TRAVELER REGISTRATION
+     Shares /assets/js/auth-page.js with /login/ and /reset_password/
+============================================================ -->
+<section class="login-section section-py">
+  <div class="container-xl">
+    <div class="row justify-content-center">
+      <div class="col-lg-6 col-md-8">
+        <div class="login-card">
+          <div class="brand text-center mb-4">
+            <div class="logo">Dan<span>ah</span></div>
+            <div class="brand-sub" data-i18n="signup.brandSub">Travel & Tourism</div>
+          </div>
+
+          <div class="welcome-text text-center mb-4">
+            <h1 class="h3 fw-bold" data-i18n="signup.welcomeTitle">Create an Account</h1>
+            <p class="text-muted" data-i18n="signup.welcomeSub">Join us to manage your bookings and unlock exclusive deals</p>
+          </div>
+
+          <form id="registerForm" novalidate>
+            <div id="auth-msg" class="form-msg" style="display:none;" role="alert" aria-live="polite"></div>
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold" for="registerName" data-i18n="signup.nameLabel">Full Name</label>
+              <div class="input-group">
+                <span class="input-group-text bg-transparent border-end-0"><i class="fas fa-user text-muted" aria-hidden="true"></i></span>
+                <input type="text" class="form-control border-start-0 ps-0" id="registerName"
+                       placeholder="e.g. Sarah Al-Rashid" data-i18n-placeholder="signup.namePlaceholder"
+                       autocomplete="name" required>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold" for="registerEmail" data-i18n="signup.emailLabel">Email Address</label>
+              <div class="input-group">
+                <span class="input-group-text bg-transparent border-end-0"><i class="fas fa-envelope text-muted" aria-hidden="true"></i></span>
+                <input type="email" class="form-control border-start-0 ps-0" id="registerEmail"
+                       placeholder="client@danahtravel.sa" data-i18n-placeholder="signup.emailPlaceholder"
+                       autocomplete="email" required>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold" for="registerPhone" data-i18n="signup.phoneLabel">Mobile Number</label>
+              <div class="input-group">
+                <span class="input-group-text bg-transparent border-end-0"><i class="fas fa-phone text-muted" aria-hidden="true"></i></span>
+                <input type="tel" class="form-control border-start-0 ps-0" id="registerPhone"
+                       placeholder="+966 5X XXX XXXX" data-i18n-placeholder="signup.phonePlaceholder"
+                       autocomplete="tel" required>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold" for="registerLanguage" data-i18n="signup.langLabel">Preferred Language</label>
+              <select class="form-select" id="registerLanguage" required>
+                <option value="en" data-i18n="signup.langEn">English</option>
+                <option value="ar" data-i18n="signup.langAr">Arabic</option>
+              </select>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold" for="registerPassword" data-i18n="signup.passwordLabel">Password</label>
+              <div class="input-group">
+                <span class="input-group-text bg-transparent border-end-0"><i class="fas fa-lock text-muted" aria-hidden="true"></i></span>
+                <input type="password" class="form-control border-start-0 ps-0" id="registerPassword"
+                       placeholder="Create a strong password" data-i18n-placeholder="signup.passwordPlaceholder"
+                       autocomplete="new-password" minlength="6" required>
+                <button class="btn btn-outline-secondary border-start-0 toggle-password" type="button"
+                        data-target="registerPassword" aria-label="Show password">
+                  <i class="fas fa-eye-slash" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label fw-semibold" for="registerConfirm" data-i18n="signup.confirmLabel">Confirm Password</label>
+              <div class="input-group">
+                <span class="input-group-text bg-transparent border-end-0"><i class="fas fa-shield-halved text-muted" aria-hidden="true"></i></span>
+                <input type="password" class="form-control border-start-0 ps-0" id="registerConfirm"
+                       placeholder="Repeat your password" data-i18n-placeholder="signup.confirmPlaceholder"
+                       autocomplete="new-password" minlength="6" required>
+                <button class="btn btn-outline-secondary border-start-0 toggle-password" type="button"
+                        data-target="registerConfirm" aria-label="Show password">
+                  <i class="fas fa-eye-slash" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+              <i class="fas fa-user-plus me-2" aria-hidden="true"></i>
+              <span data-i18n="signup.submitBtn">Create Account</span>
+            </button>
+          </form>
+
+          <div class="divider my-4 text-center position-relative">
+            <hr class="w-100">
+            <span class="px-3 bg-body position-relative small text-muted" data-i18n="signup.dividerText">OR SIGN UP WITH</span>
+          </div>
+
+          <div class="social-login d-flex gap-3 mb-4">
+            <button class="btn btn-outline-secondary flex-fill" id="googleRegisterBtn" type="button">
+              <i class="fab fa-google me-2" aria-hidden="true"></i><span data-i18n="signup.google">Google</span>
+            </button>
+          </div>
+
+          <div class="text-center small">
+            <span data-i18n="signup.loginTextPrefix">Already have an account?</span>
+            <a href="/login/" class="fw-semibold text-primary" data-i18n="signup.loginLink">Log in here</a>
+          </div>
+          <div class="text-center mt-4 small text-muted" data-i18n="signup.secureNote">
+            <i class="fas fa-shield-alt me-1" aria-hidden="true"></i> Secure registration • Protected by SSL
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

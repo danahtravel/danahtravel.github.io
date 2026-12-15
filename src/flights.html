@@ -1,0 +1,169 @@
+---
+layout: base.njk
+title: Flight Search | Danah Travel & Tourism
+description: Search live flight fares from Riyadh and Jeddah to the world. Compare cabins, dates, and airlines in real time.
+pageScript: /assets/js/flights-search-page.js
+includeHomepageScript: false
+---
+
+<!-- ============================================================
+     FLIGHTS — LIVE GDS SEARCH (Amadeus via /api/flights/search)
+============================================================ -->
+<section class="section-py bg-2" style="min-height: 100vh; padding-top: calc(var(--nav-h) + 40px);">
+  <div class="container-xl">
+
+    <div class="text-center mb-4">
+      <span class="tag mb-2"><i class="fas fa-plane-departure" aria-hidden="true"></i> <span data-i18n="flights.tag">Live Fares</span></span>
+      <h1 class="sec-title mb-2" style="font-size: 2rem;" data-i18n="flights.title">Find your flight</h1>
+      <p class="mx-auto mb-0" style="max-width: 640px; color: var(--text-muted); font-size: .92rem;" data-i18n="flights.sub">
+        Real availability from hundreds of airlines. Enter your route and dates — we search the GDS live.
+      </p>
+    </div>
+
+    <!-- SEARCH FORM -->
+    <div class="glass-card p-4 p-md-4 mb-4" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 20px;">
+      <form id="flight-form" novalidate>
+        <div class="row g-3">
+          <div class="col-md-3 col-6">
+            <label class="form-label fw-semibold" for="fl-from" data-i18n="flights.origin">From (IATA)</label>
+            <input type="text" class="form-control text-uppercase" id="fl-from" maxlength="3"
+                   placeholder="RUH" data-i18n-placeholder="flights.originPlaceholder"
+                   autocomplete="off" required>
+          </div>
+          <div class="col-md-3 col-6">
+            <label class="form-label fw-semibold" for="fl-to" data-i18n="flights.destination">To (IATA)</label>
+            <input type="text" class="form-control text-uppercase" id="fl-to" maxlength="3"
+                   placeholder="DXB" data-i18n-placeholder="flights.destinationPlaceholder"
+                   autocomplete="off" required>
+          </div>
+          <div class="col-md-3 col-6">
+            <label class="form-label fw-semibold" for="fl-depart" data-i18n="flights.depart">Departure</label>
+            <input type="date" class="form-control" id="fl-depart" required>
+          </div>
+          <div class="col-md-3 col-6">
+            <label class="form-label fw-semibold" for="fl-return" data-i18n="flights.return">Return (optional)</label>
+            <input type="date" class="form-control" id="fl-return">
+          </div>
+
+          <div class="col-md-4 col-6">
+            <label class="form-label fw-semibold" for="fl-cabin" data-i18n="flights.cabin">Cabin class</label>
+            <select class="form-select" id="fl-cabin">
+              <option value="ECONOMY" data-i18n="flights.cabin.economy">Economy</option>
+              <option value="PREMIUM_ECONOMY" data-i18n="flights.cabin.premium">Premium Economy</option>
+              <option value="BUSINESS" data-i18n="flights.cabin.business">Business</option>
+              <option value="FIRST" data-i18n="flights.cabin.first">First</option>
+            </select>
+          </div>
+          <div class="col-md-4 col-6">
+            <label class="form-label fw-semibold" for="fl-pax" data-i18n="flights.passengers">Passengers</label>
+            <select class="form-select" id="fl-pax">
+              <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+              <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+              <option value="7">7</option><option value="8">8</option><option value="9">9</option>
+            </select>
+          </div>
+          <div class="col-md-4 d-flex align-items-end">
+            <button type="submit" id="fl-submit" class="btn-blue w-100 py-2" style="justify-content:center;">
+              <i class="fas fa-magnifying-glass me-2" aria-hidden="true"></i>
+              <span data-i18n="flights.search">Search flights</span>
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <div id="flights-msg" class="form-msg mt-3" style="display:none;" role="alert" aria-live="polite"></div>
+    </div>
+
+    <!-- RESULTS -->
+    <div id="flights-results" style="display:none;">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h2 class="h5 fw-bold mb-0" style="font-family: var(--ff-head);" data-i18n="flights.results">Available flights</h2>
+        <span id="flights-count" style="font-size:.82rem;color:var(--text-muted);"></span>
+      </div>
+      <div id="flights-list"></div>
+    </div>
+
+    <div id="flights-empty" class="glass-card p-5 text-center" style="display:none; background: var(--bg-1); border: 1px dashed var(--border); border-radius: 20px;">
+      <i class="fas fa-plane-slash mb-3" style="font-size:2rem;color:var(--text-muted);opacity:.6;" aria-hidden="true"></i>
+      <h2 class="h6 fw-bold" style="color:var(--text-h);" data-i18n="flights.empty.title">No fares returned</h2>
+      <p class="mb-0" style="color:var(--text-muted);font-size:.88rem;" data-i18n="flights.empty.desc">
+        Try different dates or a nearby airport. Our consultants can also source fares that are not published online.
+      </p>
+    </div>
+
+    <div class="glass-card p-4 mt-4" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 18px;">
+      <p class="mb-0" style="font-size:.8rem;color:var(--text-muted);" data-i18n="flights.disclaimer">
+        Fares are quoted live by the airline reservation system and can change until ticketing. Danah confirms the final price with you before any payment is taken.
+      </p>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============================================================
+     BOOK FLIGHT MODAL
+============================================================ -->
+<div id="book-flight-modal" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(11,20,38,.55); backdrop-filter:blur(4px); padding:20px; overflow-y:auto;"
+     role="dialog" aria-modal="true" aria-labelledby="book-flight-title">
+  <div class="glass-card" style="max-width:560px; margin:50px auto; padding:28px; background:var(--bg-1); border:1px solid var(--border); border-radius:20px;">
+    <div class="d-flex justify-content-between align-items-start mb-3">
+      <h2 class="h5 fw-bold mb-0" id="book-flight-title" style="font-family:var(--ff-head);" data-i18n="flights.modal.title">Request this flight</h2>
+      <button type="button" id="book-flight-close" class="btn-outline" style="padding:4px 10px;" aria-label="Close">
+        <i class="fas fa-times" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <div id="book-flight-summary" class="mb-3 p-3" style="background:var(--bg-2);border:1px dashed var(--border);border-radius:12px;font-size:.85rem;"></div>
+
+    <form id="book-flight-form" novalidate>
+      <div class="row g-3">
+        <div class="col-sm-6">
+          <label class="form-label fw-semibold" for="bf-name" data-i18n="flights.modal.name">Full name</label>
+          <input type="text" class="form-control" id="bf-name" maxlength="120" autocomplete="name" required>
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label fw-semibold" for="bf-phone" data-i18n="flights.modal.phone">Mobile number</label>
+          <input type="tel" class="form-control" id="bf-phone" maxlength="20" autocomplete="tel"
+                 placeholder="+966 5X XXX XXXX" data-i18n-placeholder="profile.phonePlaceholder" required>
+        </div>
+        <div class="col-12">
+          <label class="form-label fw-semibold" for="bf-email" data-i18n="flights.modal.email">Email address</label>
+          <input type="email" class="form-control" id="bf-email" maxlength="120" autocomplete="email" required>
+        </div>
+        <div class="col-12">
+          <label class="form-label fw-semibold" for="bf-notes" data-i18n="flights.modal.notes">Notes (optional)</label>
+          <textarea class="form-control" id="bf-notes" rows="2" maxlength="400"
+                    placeholder="Seat preference, baggage, special assistance…" data-i18n-placeholder="flights.modal.notesPlaceholder"></textarea>
+        </div>
+      </div>
+
+      <div id="book-flight-msg" class="form-msg mt-3" style="display:none;" role="alert" aria-live="polite"></div>
+
+      <div class="d-flex justify-content-end gap-2 mt-3">
+        <button type="button" id="book-flight-cancel" class="btn-outline" style="padding:8px 18px;">
+          <span data-i18n="profile.cancel">Cancel</span>
+        </button>
+        <button type="submit" id="book-flight-submit" class="btn-blue" style="padding:8px 18px;">
+          <i class="fas fa-paper-plane me-2" aria-hidden="true"></i>
+          <span data-i18n="flights.modal.submit">Send request</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<style>
+  .flight-card {
+    background: var(--bg-1); border: 1px solid var(--border); border-radius: 18px;
+    padding: 20px; margin-bottom: 14px; transition: transform .2s ease, border-color .2s ease;
+  }
+  .flight-card:hover { transform: translateY(-2px); border-color: rgba(59,130,246,.35); }
+  .flight-time { font-family: var(--ff-head); font-size: 1.25rem; font-weight: 900; color: var(--text-h); line-height: 1.1; }
+  .flight-iata { font-size: .72rem; color: var(--text-muted); font-weight: 700; letter-spacing: .5px; }
+  .flight-line { flex: 1; position: relative; margin: 0 12px; min-width: 60px; }
+  .flight-line::before { content: ""; position: absolute; top: 50%; left: 0; right: 0; height: 1px; background: var(--border); }
+  .flight-price { font-family: var(--ff-head); font-size: 1.2rem; font-weight: 900; color: var(--blue); }
+  .flight-chip { display:inline-flex; align-items:center; gap:5px; font-size:.68rem; font-weight:800;
+                 padding:3px 10px; border-radius:99px; background: rgba(59,130,246,.1); color: var(--blue); }
+  .flight-stops { font-size:.7rem; font-weight:800; color: var(--text-muted); }
+</style>

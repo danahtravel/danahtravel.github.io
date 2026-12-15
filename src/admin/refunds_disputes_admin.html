@@ -1,0 +1,163 @@
+---
+layout: admin/base.njk
+title: Danah | Refunds & Disputes
+description: Cancellation penalty calculator, credit note issuance and the refund queue.
+permalink: /admin/refunds_disputes_admin/
+pageScript: /admin/js/refunds-disputes-page.js
+---
+
+<div class="page-head">
+  <div>
+    <div class="breadcrumb">
+      <span data-i18n="admin.breadcrumb.admin">Admin</span><span class="sep">/</span>
+      <span data-i18n="admin.dept.finance">Finance &amp; Ledger</span><span class="sep">/</span>
+      <span class="current" data-i18n="admin.sidebar.refundsDisputes">Refunds &amp; Disputes</span>
+    </div>
+    <h1 data-i18n="admin.refunds.title">Refunds &amp; Disputes</h1>
+    <div style="font-size:.8rem;color:var(--text-muted);" data-i18n="admin.refunds.subtitle">Cancellation penalties, credit notes and the refund approval queue.</div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <button class="btn-outline" id="refunds-refresh" style="padding:8px 16px;font-size:.8rem;">
+      <i class="fas fa-rotate"></i> <span data-i18n="admin.refunds.refresh">Refresh</span>
+    </button>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-xl-3 col-sm-6">
+    <div class="kpi-card k-amber">
+      <div class="kpi-label" data-i18n="admin.refunds.kpiPending">Pending refunds</div>
+      <div class="kpi-value" id="refunds-kpi-pending">0</div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-sm-6">
+    <div class="kpi-card k-blue">
+      <div class="kpi-label" data-i18n="admin.refunds.kpiRequested">Amount requested</div>
+      <div class="kpi-value" id="refunds-kpi-amount">SAR 0</div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-sm-6">
+    <div class="kpi-card k-green">
+      <div class="kpi-label" data-i18n="admin.refunds.kpiApproved">Approved</div>
+      <div class="kpi-value" id="refunds-kpi-approved">0</div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-sm-6">
+    <div class="kpi-card k-red">
+      <div class="kpi-label" data-i18n="admin.refunds.kpiDisputed">In dispute</div>
+      <div class="kpi-value" id="refunds-kpi-disputed">0</div>
+    </div>
+  </div>
+</div>
+
+<!-- CALCULATOR -->
+<div class="ops-card">
+  <div class="ops-head">
+    <div class="section-head" data-i18n="admin.refunds.calcTitle">Cancellation penalty calculator</div>
+    <span class="status-badge blue" data-i18n="admin.refunds.calcBadge">ZATCA-aligned tiers</span>
+  </div>
+  <div style="padding:20px 24px;">
+    <div class="row g-3 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label" for="calc-amount" data-i18n="admin.refunds.bookingAmount">Booking amount (SAR)</label>
+        <input type="number" min="0" step="0.01" id="calc-amount" class="form-control" placeholder="4500">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label" for="calc-days" data-i18n="admin.refunds.daysBefore">Days before departure</label>
+        <input type="number" min="0" id="calc-days" class="form-control" placeholder="10">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label" for="calc-type" data-i18n="admin.refunds.serviceType">Service type</label>
+        <select id="calc-type" class="form-select">
+          <option value="flight" data-i18n="admin.pricing.catFlight">Flight</option>
+          <option value="hotel" data-i18n="admin.pricing.catHotel">Hotel</option>
+          <option value="package" data-i18n="admin.pricing.catPackage">Package</option>
+          <option value="umrah" data-i18n="admin.pricing.catUmrah">Umrah &amp; Ziyarah</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <button type="button" class="btn-blue w-100" id="calc-run">
+          <i class="fas fa-calculator"></i> <span data-i18n="admin.refunds.calculate">Calculate</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="row g-3" style="margin-top:18px;">
+      <div class="col-md-3 col-6">
+        <div class="kpi-label" data-i18n="admin.refunds.penaltyPct">Penalty rate</div>
+        <div class="kpi-value" id="calc-pct" style="font-size:1.4rem;">—</div>
+      </div>
+      <div class="col-md-3 col-6">
+        <div class="kpi-label" data-i18n="admin.refunds.penaltyAmount">Penalty</div>
+        <div class="kpi-value" id="calc-penalty" style="font-size:1.4rem;">SAR 0</div>
+      </div>
+      <div class="col-md-3 col-6">
+        <div class="kpi-label" data-i18n="admin.refunds.vatOnPenalty">VAT (15%)</div>
+        <div class="kpi-value" id="calc-vat" style="font-size:1.4rem;">SAR 0</div>
+      </div>
+      <div class="col-md-3 col-6">
+        <div class="kpi-label" data-i18n="admin.refunds.refundable">Refundable to client</div>
+        <div class="kpi-value" id="calc-refund" style="font-size:1.4rem;color:var(--green);">SAR 0</div>
+      </div>
+    </div>
+    <p style="font-size:.75rem;color:var(--text-muted);margin:14px 0 0;" data-i18n="admin.refunds.calcNote">Tiers: 30+ days 10% · 14–29 days 25% · 7–13 days 50% · under 7 days 100%. VAT is charged on the penalty, not the refund.</p>
+  </div>
+</div>
+
+<!-- REFUND QUEUE -->
+<div class="ops-card">
+  <div class="ops-head">
+    <div class="tab-strip" id="refund-tabs">
+      <button class="t-tab on" data-status="all" onclick="refundsSetStatus(this,'all')" data-i18n="admin.refunds.all">All</button>
+      <button class="t-tab" data-status="pending" onclick="refundsSetStatus(this,'pending')" data-i18n="admin.refunds.pending">Pending</button>
+      <button class="t-tab" data-status="approved" onclick="refundsSetStatus(this,'approved')" data-i18n="admin.refunds.approved">Approved</button>
+      <button class="t-tab" data-status="disputed" onclick="refundsSetStatus(this,'disputed')" data-i18n="admin.refunds.disputed">Disputed</button>
+    </div>
+    <div class="filter-bar">
+      <input type="text" class="filter-select" id="refund-search" placeholder="Search client or booking" style="width:240px;">
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table-admin">
+      <thead>
+        <tr>
+          <th data-i18n="admin.refunds.client">Client</th>
+          <th data-i18n="admin.refunds.booking">Booking</th>
+          <th data-i18n="admin.refunds.amount">Amount</th>
+          <th data-i18n="admin.refunds.reason">Reason</th>
+          <th data-i18n="admin.refunds.status">Status</th>
+          <th data-i18n="admin.refunds.actions">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="refund-table-body">
+        <tr><td colspan="6" class="text-center py-5" data-i18n="admin.refunds.loading">Loading refund queue…</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- CREDIT NOTE MODAL -->
+<div class="modal fade" id="creditNoteModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border:none;border-radius:16px;overflow:hidden;">
+      <div class="modal-header" style="background:var(--bg-2);border-bottom:1px solid var(--border);">
+        <h5 class="modal-title fw-bold" data-i18n="admin.refunds.creditNote">Issue credit note</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:.85rem;color:var(--text-muted);" id="credit-note-subject">—</p>
+        <label class="form-label" for="credit-note-amount" data-i18n="admin.refunds.creditAmount">Credit amount (SAR)</label>
+        <input type="number" min="0" step="0.01" id="credit-note-amount" class="form-control">
+        <label class="form-label" style="margin-top:12px;" for="credit-note-note" data-i18n="admin.refunds.creditNoteText">Note</label>
+        <textarea id="credit-note-note" class="form-control" rows="3" data-i18n-placeholder="admin.refunds.creditNotePlaceholder" placeholder="Credit valid for 12 months against future bookings."></textarea>
+      </div>
+      <div class="modal-footer" style="border-top:1px solid var(--border);">
+        <button type="button" class="btn-outline" data-bs-dismiss="modal" data-i18n="admin.refunds.cancel">Cancel</button>
+        <button type="button" class="btn-blue" id="credit-note-issue">
+          <i class="fas fa-file-invoice"></i> <span data-i18n="admin.refunds.issue">Issue credit note</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

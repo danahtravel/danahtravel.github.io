@@ -1,0 +1,158 @@
+---
+layout: base.njk
+title: Travel Guides & Journal | Danah Travel & Tourism
+description: Travel guides, visa checklists and destination inspiration from Danah Travel in Riyadh.
+pageScript: /assets/js/blog-page.js
+includeHomepageScript: false
+---
+
+<!-- ============================================================
+     BLOG / TRAVEL GUIDES
+     Reads published `cms_content` entries (type: guide) and
+     links readers to /post_1/.
+============================================================ -->
+<section class="section-py bg-2" style="min-height: 100vh; padding-top: calc(var(--nav-h) + 40px);">
+  <div class="container-xl">
+
+    <div class="text-center mb-4 reveal">
+      <span class="tag mb-2"><i class="fas fa-newspaper" aria-hidden="true"></i> <span data-i18n="blog.hero.tag">Travel Journal</span></span>
+      <h1 class="sec-title mb-2" style="font-size: 2.2rem;" data-i18n="blog.hero.title">Guides, tips &amp; travel inspiration</h1>
+      <p class="mx-auto mb-0" style="max-width: 680px; color: var(--text-muted); font-size: .95rem; line-height: 1.75;" data-i18n="blog.hero.sub">
+        Practical guides from our Riyadh team — visa checklists, Umrah advice, seasonal escapes and destination ideas.
+      </p>
+    </div>
+
+    <!-- SEARCH -->
+    <div class="glass-card p-3 mb-4" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 16px;">
+      <div class="row g-2 align-items-center">
+        <div class="col-md-8">
+          <label class="visually-hidden" for="blog-search" data-i18n="blog.searchLabel">Search guides</label>
+          <div class="input-group">
+            <span class="input-group-text" style="background: var(--bg-2); border-color: var(--border); color: var(--text-muted);">
+              <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+            </span>
+            <input type="search" id="blog-search" class="form-control"
+                   placeholder="Search guides, destinations or topics…"
+                   data-i18n-placeholder="blog.searchPlaceholder">
+          </div>
+        </div>
+        <div class="col-md-4 text-md-end">
+          <span id="blog-count" style="font-size: .8rem; color: var(--text-muted);"></span>
+        </div>
+      </div>
+    </div>
+
+    <div id="blog-loading" class="text-center py-3 mb-3">
+      <div class="spinner-border spinner-border-sm me-2" style="color: var(--blue);" role="status" aria-hidden="true"></div>
+      <span style="color: var(--text-muted); font-size: .84rem;" data-i18n="blog.loading">Loading guides…</span>
+    </div>
+
+    <!-- Dynamic CMS guides -->
+    <div id="blog-grid" class="row g-4"></div>
+
+    <!-- Static fallback guides -->
+    <div id="blog-fallback" class="row g-4">
+      <div class="col-md-6 col-lg-3 blog-col">
+        <article class="glass-card blog-card h-100">
+          <div class="blog-media"><i class="fas fa-kaaba" aria-hidden="true"></i></div>
+          <div class="p-4 d-flex flex-column flex-grow-1 text-start">
+            <span class="blog-tag" data-i18n="blog.fb1.tag">Umrah</span>
+            <h3 class="h6 fw-bold mt-2 mb-1" style="color: var(--text-h);" data-i18n="blog.fb1.title">Travelling from Riyadh to Makkah by road</h3>
+            <p class="mb-3" style="font-size: .83rem; color: var(--text-muted);" data-i18n="blog.fb1.desc">A practical guide to the route, miqat and convoy timings.</p>
+            <a href="/post_1/" class="btn-outline mt-auto" style="justify-content: center; padding: 8px 12px; font-size: .8rem;">
+              <span data-i18n="blog.read">Read the guide</span>
+            </a>
+          </div>
+        </article>
+      </div>
+      <div class="col-md-6 col-lg-3 blog-col">
+        <article class="glass-card blog-card h-100">
+          <div class="blog-media"><i class="fas fa-passport" aria-hidden="true"></i></div>
+          <div class="p-4 d-flex flex-column flex-grow-1 text-start">
+            <span class="blog-tag" data-i18n="blog.fb2.tag">Visas</span>
+            <h3 class="h6 fw-bold mt-2 mb-1" style="color: var(--text-h);" data-i18n="blog.fb2.title">Schengen visa checklist for Saudi residents</h3>
+            <p class="mb-3" style="font-size: .83rem; color: var(--text-muted);" data-i18n="blog.fb2.desc">Documents, timelines and appointment tips from our visa desk.</p>
+            <a href="/post_1/" class="btn-outline mt-auto" style="justify-content: center; padding: 8px 12px; font-size: .8rem;">
+              <span data-i18n="blog.read">Read the guide</span>
+            </a>
+          </div>
+        </article>
+      </div>
+      <div class="col-md-6 col-lg-3 blog-col">
+        <article class="glass-card blog-card h-100">
+          <div class="blog-media"><i class="fas fa-mountain-sun" aria-hidden="true"></i></div>
+          <div class="p-4 d-flex flex-column flex-grow-1 text-start">
+            <span class="blog-tag" data-i18n="blog.fb3.tag">Saudi Arabia</span>
+            <h3 class="h6 fw-bold mt-2 mb-1" style="color: var(--text-h);" data-i18n="blog.fb3.title">48 hours in AlUla: what not to miss</h3>
+            <p class="mb-3" style="font-size: .83rem; color: var(--text-muted);" data-i18n="blog.fb3.desc">Heritage sites, stargazing and the best time to visit.</p>
+            <a href="/post_1/" class="btn-outline mt-auto" style="justify-content: center; padding: 8px 12px; font-size: .8rem;">
+              <span data-i18n="blog.read">Read the guide</span>
+            </a>
+          </div>
+        </article>
+      </div>
+      <div class="col-md-6 col-lg-3 blog-col">
+        <article class="glass-card blog-card h-100">
+          <div class="blog-media"><i class="fas fa-umbrella-beach" aria-hidden="true"></i></div>
+          <div class="p-4 d-flex flex-column flex-grow-1 text-start">
+            <span class="blog-tag" data-i18n="blog.fb4.tag">GCC Getaways</span>
+            <h3 class="h6 fw-bold mt-2 mb-1" style="color: var(--text-h);" data-i18n="blog.fb4.title">Best weekend escapes from Riyadh</h3>
+            <p class="mb-3" style="font-size: .83rem; color: var(--text-muted);" data-i18n="blog.fb4.desc">Short flights and road trips for families and couples.</p>
+            <a href="/post_1/" class="btn-outline mt-auto" style="justify-content: center; padding: 8px 12px; font-size: .8rem;">
+              <span data-i18n="blog.read">Read the guide</span>
+            </a>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <div id="blog-empty" class="glass-card p-5 text-center mt-4" style="display: none; background: var(--bg-1); border: 1px dashed var(--border); border-radius: 18px;">
+      <i class="fas fa-book-open mb-3" style="font-size: 1.8rem; color: var(--text-muted); opacity: .55;" aria-hidden="true"></i>
+      <p class="mb-0" style="color: var(--text-muted); font-size: .88rem;" data-i18n="blog.empty">No guides match your search. Try another keyword.</p>
+    </div>
+
+    <!-- CTA -->
+    <div class="glass-card p-4 p-md-5 text-center mt-5 reveal" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 22px;">
+      <h2 class="h4 fw-bold mb-2" style="font-family: var(--ff-head); color: var(--text-h);" data-i18n="blog.cta.title">Ready to turn inspiration into a trip?</h2>
+      <p class="mb-4 mx-auto" style="max-width: 560px; color: var(--text-muted); font-size: .88rem;" data-i18n="blog.cta.sub">
+        Browse our packages or ask a Danah advisor to plan something bespoke.
+      </p>
+      <div class="d-flex flex-wrap justify-content-center gap-2">
+        <a href="/packages_pricing/" class="btn-blue px-4 py-2" style="justify-content: center;">
+          <i class="fas fa-box-open me-2" aria-hidden="true"></i>
+          <span data-i18n="blog.cta.btn">Browse packages</span>
+        </a>
+        <a href="/custom_trip/" class="btn-outline px-4 py-2" style="justify-content: center;">
+          <i class="fas fa-route me-2" aria-hidden="true"></i>
+          <span data-i18n="blog.cta.custom">Plan a custom trip</span>
+        </a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<style>
+  .blog-card {
+    background: var(--bg-1); border: 1px solid var(--border); border-radius: 20px;
+    overflow: hidden; display: flex; flex-direction: column;
+    transition: transform .2s ease, border-color .2s ease;
+  }
+  .blog-card:hover { transform: translateY(-3px); border-color: rgba(59,130,246,.35); }
+  .blog-media {
+    height: 150px; background: linear-gradient(135deg, #0B1426, #1A3A8A);
+    display: flex; align-items: center; justify-content: center;
+    color: rgba(255,255,255,.6); font-size: 1.9rem; overflow: hidden;
+  }
+  .blog-media img { width: 100%; height: 100%; object-fit: cover; }
+  .blog-tag {
+    display: inline-flex; align-self: flex-start; align-items: center;
+    font-size: .65rem; font-weight: 800; text-transform: uppercase; letter-spacing: .4px;
+    padding: 3px 10px; border-radius: 99px;
+    background: rgba(59,130,246,.12); color: var(--blue);
+  }
+  .blog-excerpt {
+    font-size: .83rem; color: var(--text-muted); line-height: 1.6;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  }
+</style>

@@ -1,0 +1,75 @@
+---
+layout: admin/base.njk
+title: Danah | Access & Role Control
+permalink: /admin/users/
+pageScript: /admin/js/user-management.js
+---
+<style>
+  .admin-cloak {
+    opacity: 0;
+    pointer-events: none;
+    visibility: hidden;
+  }
+  .admin-reveal {
+    opacity: 1;
+    pointer-events: auto;
+    visibility: visible;
+    transition: opacity 0.2s ease-in;
+  }
+</style>
+
+<section id="admin-main-content" class="admin-cloak">
+  <!-- Page Header -->
+  <div class="page-head">
+    <div>
+      <div class="breadcrumb">
+        <span data-i18n="admin.breadcrumb.home">Danah</span><span class="sep">/</span>
+        <span data-i18n="admin.breadcrumb.admin">Admin</span><span class="sep">/</span>
+        <span class="current" data-i18n="admin.sidebar.access">Access Control</span>
+      </div>
+      <h1 data-i18n="admin.users.title">User & Access Management</h1>
+      <div style="font-size:.8rem;color:var(--text-muted);">Manage platform roles, grant administrator privileges, and control account status.</div>
+    </div>
+  </div>
+
+  <!-- User Management Card -->
+  <div class="ops-card">
+    <div class="ops-head">
+      <div class="tab-strip" id="role-tabs">
+        <!-- TAB STRIP -->
+        <button class="t-tab on" data-action="filter-role" data-role="all">
+          <span data-i18n="admin.users.tabs.all">All Users</span> <span class="t-count" id="count-all">0</span>
+        </button>
+        <button class="t-tab" data-action="filter-role" data-role="admin">
+          <span data-i18n="admin.users.tabs.admins">Admins</span> <span class="t-count" id="count-admin">0</span>
+        </button>
+        <button class="t-tab" data-action="filter-role" data-role="user">
+          <span data-i18n="admin.users.tabs.clients">Clients</span> <span class="t-count" id="count-user">0</span>
+        </button>
+      </div>
+
+      <div class="filter-bar">
+        <input type="text" id="user-search-input" class="filter-select" style="width:220px;" placeholder="Search name, email, UID...">
+        <button class="notif-btn" title="Refresh Users" data-action="refresh-users"><i class="fas fa-rotate"></i></button>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table-admin">
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th>User ID (UID)</th>
+            <th>Joined Date</th>
+            <th class="text-end">Access Control Actions</th>
+          </tr>
+        </thead>
+        <tbody id="users-table-body">
+          <tr><td colspan="6" class="text-center py-4">Loading users...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>

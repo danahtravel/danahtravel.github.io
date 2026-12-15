@@ -1,0 +1,142 @@
+---
+layout: base.njk
+title: My Bookings | Danah Travel & Tourism
+description: Manage your Danah Travel bookings — upcoming trips, completed journeys, cancellations, and requests.
+pageScript: /assets/js/my-bookings-client.js
+includeHomepageScript: false
+---
+
+<!-- ============================================================
+     TRAVELER PORTAL — MY BOOKINGS
+     Authenticated route. Guard: /login/?redirect=/my_bookings/
+============================================================ -->
+<section class="section-py bg-2" style="min-height: 100vh; padding-top: calc(var(--nav-h) + 40px);">
+  <div class="container-xl">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+      <div>
+        <span class="tag mb-2"><i class="fas fa-ticket" aria-hidden="true"></i> <span data-i18n="portal.tag">Traveler Portal</span></span>
+        <h1 class="sec-title mb-1" style="font-size: 2rem;" data-i18n="mybookings.title">My Bookings</h1>
+        <p class="mb-0" style="color: var(--text-muted); font-size: .9rem;" data-i18n="mybookings.sub">Every trip you have booked with Danah, in one place.</p>
+      </div>
+      <a href="/packages_pricing/" class="btn-blue" style="padding: 10px 20px; font-size: .82rem;">
+        <i class="fas fa-plus me-1" aria-hidden="true"></i>
+        <span data-i18n="mybookings.newBooking">New Booking</span>
+      </a>
+    </div>
+
+    <nav class="d-flex flex-wrap gap-2 mb-4" aria-label="Traveler portal">
+      <a href="/my_bookings/" class="btn-blue" style="padding:8px 16px;font-size:.8rem;"><i class="fas fa-ticket me-1" aria-hidden="true"></i><span data-i18n="portal.nav.bookings">Bookings</span></a>
+      <a href="/document_vault/" class="btn-outline" style="padding:8px 16px;font-size:.8rem;"><i class="fas fa-shield-halved me-1" aria-hidden="true"></i><span data-i18n="portal.nav.vault">Documents</span></a>
+      <a href="/loyalty_rewards/" class="btn-outline" style="padding:8px 16px;font-size:.8rem;"><i class="fas fa-coins me-1" aria-hidden="true"></i><span data-i18n="portal.nav.rewards">Rewards</span></a>
+      <a href="/profile_settings/" class="btn-outline" style="padding:8px 16px;font-size:.8rem;"><i class="fas fa-user-gear me-1" aria-hidden="true"></i><span data-i18n="portal.nav.profile">Profile</span></a>
+    </nav>
+
+    <div id="bookings-msg" class="form-msg mb-4" style="display:none;" role="alert" aria-live="polite"></div>
+
+    <!-- TABS -->
+    <div class="d-flex flex-wrap gap-2 mb-4" role="tablist" aria-label="Booking status">
+      <button class="btn-outline tab-btn is-active" data-tab="upcoming" role="tab" aria-selected="true" type="button" id="tab-upcoming">
+        <i class="fas fa-plane-departure me-1" aria-hidden="true"></i><span data-i18n="mybookings.tab.upcoming">Upcoming</span>
+        <span class="tab-count" id="count-upcoming">0</span>
+      </button>
+      <button class="btn-outline tab-btn" data-tab="completed" role="tab" aria-selected="false" type="button" id="tab-completed">
+        <i class="fas fa-circle-check me-1" aria-hidden="true"></i><span data-i18n="mybookings.tab.completed">Completed</span>
+        <span class="tab-count" id="count-completed">0</span>
+      </button>
+      <button class="btn-outline tab-btn" data-tab="cancelled" role="tab" aria-selected="false" type="button" id="tab-cancelled">
+        <i class="fas fa-ban me-1" aria-hidden="true"></i><span data-i18n="mybookings.tab.cancelled">Cancelled</span>
+        <span class="tab-count" id="count-cancelled">0</span>
+      </button>
+    </div>
+
+    <!-- LIST -->
+    <div id="bookings-list">
+      <div class="glass-card p-5 text-center" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 20px;">
+        <div class="spinner-border mb-3" style="color: var(--blue);" role="status" aria-hidden="true"></div>
+        <p class="mb-0" style="color: var(--text-muted);" data-i18n="mybookings.loading">Loading your bookings…</p>
+      </div>
+    </div>
+
+    <!-- EMPTY STATE -->
+    <div id="bookings-empty" class="glass-card p-5 text-center" style="display:none; background: var(--bg-1); border: 1px dashed var(--border); border-radius: 20px;">
+      <i class="fas fa-suitcase-rolling mb-3" style="font-size: 2.2rem; color: var(--text-muted); opacity:.6;" aria-hidden="true"></i>
+      <h2 class="h5 fw-bold" style="color: var(--text-h);" data-i18n="mybookings.empty.title">Nothing here yet</h2>
+      <p style="color: var(--text-muted);" data-i18n="mybookings.empty.desc">When a booking lands in this tab, it will appear here.</p>
+      <a href="/packages_pricing/" class="btn-blue mt-2" style="justify-content:center;">
+        <i class="fas fa-box-open me-2" aria-hidden="true"></i><span data-i18n="mybookings.browse">Browse packages</span>
+      </a>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============================================================
+     CANCELLATION REQUEST MODAL
+============================================================ -->
+<div id="cancel-modal" style="display:none; position:fixed; inset:0; z-index:9999; background: rgba(11,20,38,.55); backdrop-filter: blur(4px); padding: 20px; overflow-y:auto;" role="dialog" aria-modal="true" aria-labelledby="cancel-modal-title">
+  <div class="glass-card" style="max-width: 520px; margin: 60px auto; padding: 28px; background: var(--bg-1); border: 1px solid var(--border); border-radius: 20px;">
+    <div class="d-flex justify-content-between align-items-start mb-3">
+      <h2 class="h5 fw-bold mb-0" id="cancel-modal-title" style="font-family: var(--ff-head);" data-i18n="mybookings.cancel.title">Request a cancellation</h2>
+      <button type="button" id="cancel-modal-close" class="btn-outline" style="padding: 4px 10px;" aria-label="Close">
+        <i class="fas fa-times" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <p style="font-size: .85rem; color: var(--text-muted);" data-i18n="mybookings.cancel.desc">
+      Send a cancellation request to our concierge. Nothing is cancelled automatically — a consultant will confirm the fare rules and any refund with you.
+    </p>
+
+    <div class="mb-3 p-3" style="background: var(--bg-2); border: 1px dashed var(--border); border-radius: 12px; font-size: .85rem;">
+      <div class="d-flex justify-content-between gap-3 mb-1">
+        <span style="color: var(--text-muted);" data-i18n="mybookings.bookingRef">Booking reference</span>
+        <strong id="cancel-ref" style="color: var(--text-h); word-break: break-all;">—</strong>
+      </div>
+      <div class="d-flex justify-content-between gap-3">
+        <span style="color: var(--text-muted);" data-i18n="mybookings.trip">Trip</span>
+        <strong id="cancel-trip" class="text-end" style="color: var(--text-h);">—</strong>
+      </div>
+    </div>
+
+    <form id="cancel-form" novalidate>
+      <label class="form-label fw-semibold" for="cancel-reason" data-i18n="mybookings.cancel.reasonLabel">Reason (optional)</label>
+      <textarea class="form-control mb-3" id="cancel-reason" rows="3" maxlength="500"
+                placeholder="Tell us why you need to cancel…" data-i18n-placeholder="mybookings.cancel.reasonPlaceholder"></textarea>
+
+      <div id="cancel-msg" class="form-msg mb-3" style="display:none;" role="alert" aria-live="polite"></div>
+
+      <div class="d-flex justify-content-end gap-2">
+        <button type="button" id="cancel-modal-dismiss" class="btn-outline" style="padding: 8px 18px;">
+          <span data-i18n="mybookings.cancel.keep">Keep booking</span>
+        </button>
+        <button type="submit" id="cancel-submit" class="btn-blue" style="padding: 8px 18px;">
+          <i class="fas fa-paper-plane me-2" aria-hidden="true"></i>
+          <span data-i18n="mybookings.cancel.submit">Send request</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<style>
+  .tab-btn { padding: 8px 16px; font-size: .82rem; display: inline-flex; align-items: center; gap: 4px; }
+  .tab-btn.is-active { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .tab-count {
+    background: rgba(255,255,255,.22); border-radius: 99px; padding: 0 7px;
+    font-size: .7rem; font-weight: 800; margin-inline-start: 4px;
+  }
+  .booking-card {
+    background: var(--bg-1); border: 1px solid var(--border); border-radius: 18px;
+    padding: 22px; margin-bottom: 16px; transition: transform .2s ease, border-color .2s ease;
+  }
+  .booking-card:hover { transform: translateY(-2px); border-color: rgba(59,130,246,.35); }
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 6px; font-size: .72rem; font-weight: 800;
+    padding: 4px 12px; border-radius: 99px; text-transform: uppercase; letter-spacing: .4px;
+  }
+  .status-pill.good   { background: rgba(16,185,129,.12); color: #059669; }
+  .status-pill.warn   { background: rgba(245,158,11,.14); color: #B45309; }
+  .status-pill.danger { background: rgba(239,68,68,.12); color: #DC2626; }
+  .status-pill.info   { background: rgba(59,130,246,.12); color: var(--blue); }
+  .status-pill.gray   { background: rgba(100,116,139,.12); color: #475569; }
+</style>

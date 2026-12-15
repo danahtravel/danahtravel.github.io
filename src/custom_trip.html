@@ -1,0 +1,312 @@
+---
+layout: base.njk
+title: Custom Trips | Danah Travel & Tourism
+description: Build a bespoke VIP, honeymoon or multi-leg itinerary with Danah Travel's Riyadh travel designers.
+pageScript: /assets/js/custom-trip-page.js
+includeHomepageScript: false
+---
+
+<!-- ============================================================
+     CUSTOM TRIP BUILDER
+     Writes to Firestore `custom_quotes` with status: 'new'
+     → surfaces in /admin/itinerary_builder_admin/
+============================================================ -->
+<section class="section-py bg-2" style="min-height: 100vh; padding-top: calc(var(--nav-h) + 40px);">
+  <div class="container-xl">
+
+    <div class="text-center mb-5 reveal">
+      <span class="tag mb-2"><i class="fas fa-route" aria-hidden="true"></i> <span data-i18n="customtrip.hero.tag">Custom Trips</span></span>
+      <h1 class="sec-title mb-2" style="font-size: 2.2rem;" data-i18n="customtrip.hero.title">Build your bespoke journey</h1>
+      <p class="mx-auto mb-4" style="max-width: 680px; color: var(--text-muted); font-size: .95rem; line-height: 1.75;" data-i18n="customtrip.hero.sub">
+        VIP escapes, honeymoons and multi-leg routes designed around your dates, your pace and your budget by a dedicated Danah travel designer.
+      </p>
+      <div class="d-flex flex-wrap justify-content-center gap-2">
+        <span class="ctrip-chip"><i class="fas fa-crown" aria-hidden="true"></i> <span data-i18n="customtrip.hero.b1">VIP &amp; honeymoon specialists</span></span>
+        <span class="ctrip-chip"><i class="fas fa-route" aria-hidden="true"></i> <span data-i18n="customtrip.hero.b2">Multi-leg routing</span></span>
+        <span class="ctrip-chip"><i class="fas fa-clock" aria-hidden="true"></i> <span data-i18n="customtrip.hero.b3">Response within 24 hours</span></span>
+        <span class="ctrip-chip"><i class="fas fa-user-tie" aria-hidden="true"></i> <span data-i18n="customtrip.hero.b4">A specialist, not a chatbot</span></span>
+      </div>
+    </div>
+
+    <div class="row g-4 align-items-start">
+      <!-- BUILDER FORM -->
+      <div class="col-lg-8 reveal-left">
+        <div class="glass-card p-4 p-md-5" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 22px;">
+          <div class="mb-4">
+            <h2 class="h4 fw-bold mb-1" style="font-family: var(--ff-head); color: var(--text-h);" data-i18n="customtrip.form.title">Tell us about your trip</h2>
+            <p class="mb-0" style="font-size: .88rem; color: var(--text-muted);" data-i18n="customtrip.form.sub">
+              Choose a style, add your route and share your contact details. We will come back with a tailored plan and quote.
+            </p>
+          </div>
+
+          <form id="custom-trip-form" novalidate>
+            <!-- TRAVEL STYLE -->
+            <div class="mb-4">
+              <div class="form-label fw-bold mb-2" data-i18n="customtrip.styles.title">Choose your travel style</div>
+              <div class="ctrip-styles" role="radiogroup" aria-label="Travel style">
+                <label class="ctrip-style is-selected">
+                  <input type="radio" class="ctrip-radio" name="trip-style" value="VIP" checked>
+                  <span class="ctrip-style-icon" aria-hidden="true"><i class="fas fa-crown"></i></span>
+                  <span class="ctrip-style-copy">
+                    <span class="ctrip-style-name" data-i18n="customtrip.style.vip">VIP &amp; Luxury</span>
+                    <span class="ctrip-style-desc" data-i18n="customtrip.style.vipDesc">First-class flights, five-star suites and private concierge.</span>
+                  </span>
+                </label>
+                <label class="ctrip-style">
+                  <input type="radio" class="ctrip-radio" name="trip-style" value="Honeymoon">
+                  <span class="ctrip-style-icon" aria-hidden="true"><i class="fas fa-heart"></i></span>
+                  <span class="ctrip-style-copy">
+                    <span class="ctrip-style-name" data-i18n="customtrip.style.honeymoon">Honeymoon</span>
+                    <span class="ctrip-style-desc" data-i18n="customtrip.style.honeymoonDesc">Romantic resorts, private dinners and celebration touches.</span>
+                  </span>
+                </label>
+                <label class="ctrip-style">
+                  <input type="radio" class="ctrip-radio" name="trip-style" value="Family">
+                  <span class="ctrip-style-icon" aria-hidden="true"><i class="fas fa-people-roof"></i></span>
+                  <span class="ctrip-style-copy">
+                    <span class="ctrip-style-name" data-i18n="customtrip.style.family">Family Escape</span>
+                    <span class="ctrip-style-desc" data-i18n="customtrip.style.familyDesc">Flexible pacing, connecting rooms and activities for every age.</span>
+                  </span>
+                </label>
+                <label class="ctrip-style">
+                  <input type="radio" class="ctrip-radio" name="trip-style" value="Multi-City">
+                  <span class="ctrip-style-icon" aria-hidden="true"><i class="fas fa-map-location-dot"></i></span>
+                  <span class="ctrip-style-copy">
+                    <span class="ctrip-style-name" data-i18n="customtrip.style.multileg">Multi-City / Multi-Leg</span>
+                    <span class="ctrip-style-desc" data-i18n="customtrip.style.multilegDesc">Several stops in one seamless itinerary and ticket.</span>
+                  </span>
+                </label>
+                <label class="ctrip-style">
+                  <input type="radio" class="ctrip-radio" name="trip-style" value="Corporate">
+                  <span class="ctrip-style-icon" aria-hidden="true"><i class="fas fa-briefcase"></i></span>
+                  <span class="ctrip-style-copy">
+                    <span class="ctrip-style-name" data-i18n="customtrip.style.corporate">Corporate &amp; Incentive</span>
+                    <span class="ctrip-style-desc" data-i18n="customtrip.style.corporateDesc">Team offsites, incentive travel and delegation logistics.</span>
+                  </span>
+                </label>
+                <label class="ctrip-style">
+                  <input type="radio" class="ctrip-radio" name="trip-style" value="Bespoke">
+                  <span class="ctrip-style-icon" aria-hidden="true"><i class="fas fa-wand-magic-sparkles"></i></span>
+                  <span class="ctrip-style-copy">
+                    <span class="ctrip-style-name" data-i18n="customtrip.style.bespoke">Fully Bespoke</span>
+                    <span class="ctrip-style-desc" data-i18n="customtrip.style.bespokeDesc">Something different — tell us the idea and we will shape it.</span>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <!-- CONTACT + PREFERENCES -->
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold" for="ctrip-name" data-i18n="customtrip.form.fullName">Full name</label>
+                <input type="text" class="form-control" id="ctrip-name" maxlength="120" autocomplete="name"
+                       placeholder="e.g. Sara Al-Mutairi" data-i18n-placeholder="customtrip.form.fullNamePh" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold" for="ctrip-email" data-i18n="customtrip.form.email">Email address</label>
+                <input type="email" class="form-control" id="ctrip-email" maxlength="120" autocomplete="email"
+                       placeholder="you@example.com" data-i18n-placeholder="customtrip.form.emailPh" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold" for="ctrip-phone" data-i18n="customtrip.form.phone">Phone number</label>
+                <input type="tel" class="form-control" id="ctrip-phone" maxlength="24" autocomplete="tel"
+                       placeholder="+966 5X XXX XXXX" data-i18n-placeholder="customtrip.form.phonePh" required>
+              </div>
+              <div class="col-md-3 col-6">
+                <label class="form-label fw-semibold" for="ctrip-pax" data-i18n="customtrip.form.pax">Travellers</label>
+                <input type="number" class="form-control" id="ctrip-pax" min="1" max="40" value="2">
+              </div>
+              <div class="col-md-3 col-6">
+                <label class="form-label fw-semibold" for="ctrip-cabin" data-i18n="customtrip.form.cabin">Cabin class</label>
+                <select class="form-select" id="ctrip-cabin">
+                  <option value="Economy" data-i18n="customtrip.cabin.economy">Economy</option>
+                  <option value="Premium Economy" data-i18n="customtrip.cabin.premium">Premium Economy</option>
+                  <option value="Business" data-i18n="customtrip.cabin.business">Business</option>
+                  <option value="First" data-i18n="customtrip.cabin.first">First</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-semibold" for="ctrip-start" data-i18n="customtrip.form.startDate">Preferred start date</label>
+                <input type="date" class="form-control" id="ctrip-start">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-semibold" for="ctrip-nights" data-i18n="customtrip.form.nights">Nights</label>
+                <input type="number" class="form-control" id="ctrip-nights" min="1" max="60" placeholder="7" data-i18n-placeholder="customtrip.form.nightsPh">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-semibold" for="ctrip-budget" data-i18n="customtrip.form.budget">Budget per person (SAR)</label>
+                <input type="number" class="form-control" id="ctrip-budget" min="0" step="100" placeholder="Optional" data-i18n-placeholder="customtrip.form.budgetPh">
+              </div>
+            </div>
+
+            <!-- ITINERARY LEGS -->
+            <div class="mt-4">
+              <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                <div>
+                  <div class="form-label fw-bold mb-1" data-i18n="customtrip.form.legsTitle">Itinerary legs</div>
+                  <p class="mb-0" style="font-size: .78rem; color: var(--text-muted);" data-i18n="customtrip.form.legsSub">
+                    Add each flight or stop on your route. Leave the fare blank if you want us to price it.
+                  </p>
+                </div>
+                <button type="button" id="ctrip-add-leg" class="btn-outline" style="padding: 7px 14px; font-size: .8rem;">
+                  <i class="fas fa-plus me-1" aria-hidden="true"></i>
+                  <span data-i18n="customtrip.leg.add">Add another leg</span>
+                </button>
+              </div>
+              <div id="ctrip-legs" class="d-grid gap-2"></div>
+            </div>
+
+            <!-- EXPERIENCES -->
+            <div class="mt-4">
+              <div class="form-label fw-bold mb-2" data-i18n="customtrip.form.servicesTitle">Experiences &amp; inclusions</div>
+              <div class="row g-2">
+                <div class="col-md-6">
+                  <label class="ctrip-check"><input type="checkbox" name="trip-service" value="Private airport transfers"><i class="fas fa-car" aria-hidden="true"></i><span data-i18n="customtrip.svc.transfers">Private airport transfers</span></label>
+                </div>
+                <div class="col-md-6">
+                  <label class="ctrip-check"><input type="checkbox" name="trip-service" value="Luxury hotel or suite upgrade"><i class="fas fa-bed" aria-hidden="true"></i><span data-i18n="customtrip.svc.hotel">Luxury hotel / suite upgrade</span></label>
+                </div>
+                <div class="col-md-6">
+                  <label class="ctrip-check"><input type="checkbox" name="trip-service" value="Private guided tours"><i class="fas fa-map-location-dot" aria-hidden="true"></i><span data-i18n="customtrip.svc.tours">Private guided tours</span></label>
+                </div>
+                <div class="col-md-6">
+                  <label class="ctrip-check"><input type="checkbox" name="trip-service" value="Visa processing"><i class="fas fa-passport" aria-hidden="true"></i><span data-i18n="customtrip.svc.visa">Visa processing</span></label>
+                </div>
+                <div class="col-md-6">
+                  <label class="ctrip-check"><input type="checkbox" name="trip-service" value="Photography session"><i class="fas fa-camera" aria-hidden="true"></i><span data-i18n="customtrip.svc.photography">Photography session</span></label>
+                </div>
+                <div class="col-md-6">
+                  <label class="ctrip-check"><input type="checkbox" name="trip-service" value="Honeymoon and celebration setup"><i class="fas fa-wine-glass" aria-hidden="true"></i><span data-i18n="customtrip.svc.celebration">Honeymoon &amp; celebration setup</span></label>
+                </div>
+                <div class="col-md-6">
+                  <label class="ctrip-check"><input type="checkbox" name="trip-service" value="Airport lounge access"><i class="fas fa-couch" aria-hidden="true"></i><span data-i18n="customtrip.svc.lounge">Airport lounge access</span></label>
+                </div>
+              </div>
+            </div>
+
+            <!-- NOTES -->
+            <div class="mt-4">
+              <label class="form-label fw-semibold" for="ctrip-notes" data-i18n="customtrip.form.notes">Anything else we should know?</label>
+              <textarea class="form-control" id="ctrip-notes" rows="3" maxlength="800"
+                        placeholder="Special dates, preferred hotels, dietary needs, must-see places…" data-i18n-placeholder="customtrip.form.notesPh"></textarea>
+            </div>
+
+            <div id="ctrip-msg" class="form-msg mt-3" style="display: none;" role="alert" aria-live="polite"></div>
+
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mt-4">
+              <p class="mb-0" style="font-size: .75rem; color: var(--text-muted); max-width: 480px;" data-i18n="customtrip.form.privacy">
+                Your details are only used to prepare your quote and are stored securely.
+              </p>
+              <button type="submit" id="ctrip-submit" class="btn-blue px-4 py-2" style="justify-content: center;">
+                <i class="fas fa-paper-plane me-2" aria-hidden="true"></i>
+                <span id="ctrip-submit-label" data-i18n="customtrip.form.submit">Request my bespoke quote</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- SIDEBAR: HOW IT WORKS -->
+      <div class="col-lg-4 reveal-right">
+        <div class="glass-card p-4" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 22px;">
+          <h2 class="h5 fw-bold mb-3" style="font-family: var(--ff-head); color: var(--text-h);" data-i18n="customtrip.steps.title">From idea to itinerary</h2>
+
+          <div class="ctrip-step">
+            <div class="ctrip-step-num">1</div>
+            <div>
+              <div class="ctrip-step-title" data-i18n="customtrip.steps.s1.title">Share your vision</div>
+              <p class="mb-0" style="font-size: .8rem; color: var(--text-muted);" data-i18n="customtrip.steps.s1.desc">Tell us your dates, style and route — even if it is just a rough idea.</p>
+            </div>
+          </div>
+          <div class="ctrip-step">
+            <div class="ctrip-step-num">2</div>
+            <div>
+              <div class="ctrip-step-title" data-i18n="customtrip.steps.s2.title">Travel designer assigned</div>
+              <p class="mb-0" style="font-size: .8rem; color: var(--text-muted);" data-i18n="customtrip.steps.s2.desc">A dedicated specialist reviews availability across airlines and hotels.</p>
+            </div>
+          </div>
+          <div class="ctrip-step">
+            <div class="ctrip-step-num">3</div>
+            <div>
+              <div class="ctrip-step-title" data-i18n="customtrip.steps.s3.title">Tailored proposal</div>
+              <p class="mb-0" style="font-size: .8rem; color: var(--text-muted);" data-i18n="customtrip.steps.s3.desc">You receive a clear day-by-day plan with transparent pricing.</p>
+            </div>
+          </div>
+          <div class="ctrip-step">
+            <div class="ctrip-step-num">4</div>
+            <div>
+              <div class="ctrip-step-title" data-i18n="customtrip.steps.s4.title">Confirm &amp; relax</div>
+              <p class="mb-0" style="font-size: .8rem; color: var(--text-muted);" data-i18n="customtrip.steps.s4.desc">Approve the quote, pay securely, and we handle the rest end to end.</p>
+            </div>
+          </div>
+
+          <a href="/visa_services/" class="btn-outline w-100 mt-3" style="justify-content: center;">
+            <i class="fas fa-passport me-2" aria-hidden="true"></i>
+            <span data-i18n="customtrip.side.visa">Need a visa too?</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<style>
+  .ctrip-chip {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: var(--bg-1); border: 1px solid var(--border);
+    color: var(--text-p); font-size: .76rem; font-weight: 700;
+    padding: 7px 14px; border-radius: 99px;
+  }
+  .ctrip-chip i { color: var(--blue); }
+  .ctrip-styles {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+  }
+  @media (max-width: 575px) { .ctrip-styles { grid-template-columns: 1fr; } }
+  .ctrip-style {
+    position: relative; display: flex; align-items: flex-start; gap: 11px;
+    padding: 12px 14px; cursor: pointer;
+    background: var(--bg-2); border: 1px solid var(--border); border-radius: 14px;
+    transition: border-color .2s ease, background .2s ease;
+  }
+  .ctrip-style:hover { border-color: var(--blue); }
+  .ctrip-style.is-selected { border-color: var(--blue); background: rgba(59,130,246,.07); }
+  .ctrip-style:focus-within { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .ctrip-radio {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+  .ctrip-style-icon {
+    flex: 0 0 34px; width: 34px; height: 34px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(59,130,246,.12); color: var(--blue); font-size: .88rem;
+  }
+  .ctrip-style-copy { display: flex; flex-direction: column; gap: 2px; }
+  .ctrip-style-name { font-weight: 700; font-size: .86rem; color: var(--text-h); }
+  .ctrip-style-desc { font-size: .74rem; color: var(--text-muted); line-height: 1.45; }
+
+  .ctrip-leg {
+    background: var(--bg-2); border: 1px solid var(--border);
+    border-radius: 14px; padding: 12px;
+  }
+  .ctrip-leg .form-label { font-size: .72rem; color: var(--text-muted); margin-bottom: 4px; }
+
+  .ctrip-check {
+    display: flex; align-items: center; gap: 9px;
+    background: var(--bg-2); border: 1px solid var(--border);
+    border-radius: 11px; padding: 9px 12px; cursor: pointer;
+    font-size: .82rem; font-weight: 600; color: var(--text-p);
+  }
+  .ctrip-check input { accent-color: var(--blue); width: 16px; height: 16px; flex-shrink: 0; }
+  .ctrip-check i { color: var(--blue); width: 16px; text-align: center; }
+
+  .ctrip-step { display: flex; gap: 12px; padding: 11px 0; border-bottom: 1px dashed var(--border); }
+  .ctrip-step:last-of-type { border-bottom: none; }
+  .ctrip-step-num {
+    flex: 0 0 28px; width: 28px; height: 28px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(59,130,246,.12); color: var(--blue);
+    font-size: .78rem; font-weight: 800;
+  }
+  .ctrip-step-title { font-size: .86rem; font-weight: 700; color: var(--text-h); margin-bottom: 2px; }
+</style>

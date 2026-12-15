@@ -1,0 +1,151 @@
+---
+layout: admin/base.njk
+title: Danah | Umrah & Ziyarah Groups
+description: Manage KSA Umrah and Ziyarah group departures, Nusuk permits, hotel assignments and transport manifests.
+permalink: /admin/umrah_groups_admin/
+pageScript: /admin/js/umrah-groups-admin-page.js
+---
+
+<div class="page-head">
+  <div>
+    <div class="breadcrumb">
+      <span data-i18n="admin.breadcrumb.admin">Admin</span><span class="sep">/</span>
+      <span data-i18n="admin.dept.bookings">Bookings &amp; Fulfillment</span><span class="sep">/</span>
+      <span class="current" data-i18n="admin.sidebar.umrahGroups">Umrah &amp; Ziyarah</span>
+    </div>
+    <h1 data-i18n="admin.umrah.title">Umrah &amp; Ziyarah Groups</h1>
+    <div style="font-size:.8rem;color:var(--text-muted);" data-i18n="admin.umrah.subtitle">KSA group departures, Nusuk permits, hotel assignments and transport manifests.</div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <button class="btn-outline" id="btn-refresh-umrah" style="padding:8px 16px;font-size:.8rem;">
+      <i class="fas fa-rotate"></i> <span data-i18n="admin.umrah.refresh">Refresh</span>
+    </button>
+    <button class="btn-blue" id="btn-add-group" style="padding:8px 16px;font-size:.8rem;">
+      <i class="fas fa-plus"></i> <span data-i18n="admin.umrah.addGroup">Add Departure</span>
+    </button>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-xl-3 col-sm-6">
+    <div class="kpi-card k-blue">
+      <div class="kpi-label" data-i18n="admin.umrah.groups">Active groups</div>
+      <div class="kpi-value" id="umrah-kpi-groups">0</div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-sm-6">
+    <div class="kpi-card k-blue">
+      <div class="kpi-label" data-i18n="admin.umrah.pilgrimTotal">Pilgrims booked</div>
+      <div class="kpi-value" id="umrah-kpi-pilgrims">0</div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-sm-6">
+    <div class="kpi-card k-green">
+      <div class="kpi-label" data-i18n="admin.umrah.permitsIssued">Permits issued</div>
+      <div class="kpi-value" id="umrah-kpi-issued">0</div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-sm-6">
+    <div class="kpi-card k-amber">
+      <div class="kpi-label" data-i18n="admin.umrah.pendingPermits">Permits outstanding</div>
+      <div class="kpi-value" id="umrah-kpi-outstanding">0</div>
+    </div>
+  </div>
+</div>
+
+<div class="ops-card">
+  <div class="ops-head">
+    <div class="section-head" data-i18n="admin.umrah.departures">Departures</div>
+  </div>
+  <div class="table-responsive">
+    <table class="table-admin">
+      <thead>
+        <tr>
+          <th data-i18n="admin.umrah.group">Group / Departure</th>
+          <th data-i18n="admin.umrah.departure">Departure</th>
+          <th data-i18n="admin.umrah.pilgrims">Pilgrims</th>
+          <th data-i18n="admin.umrah.nusuk">Nusuk Permits</th>
+          <th data-i18n="admin.umrah.makkahHotel">Makkah Hotel</th>
+          <th data-i18n="admin.umrah.madinahHotel">Madinah Hotel</th>
+          <th data-i18n="admin.umrah.transport">Transport</th>
+          <th data-i18n="admin.umrah.manifest">Manifest</th>
+        </tr>
+      </thead>
+      <tbody id="umrah-table-body">
+        <tr><td colspan="8" class="text-center py-5" data-i18n="admin.umrah.loading">Loading Umrah groups…</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal fade" id="umrahGroupModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content" style="border:none;border-radius:16px;overflow:hidden;">
+      <div class="modal-header" style="background:var(--bg-2);border-bottom:1px solid var(--border);">
+        <h5 class="modal-title fw-bold" data-i18n="admin.umrah.addGroup">Add Departure</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form id="umrah-group-form">
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label" for="umrah-group-name" data-i18n="admin.umrah.group">Group / Departure</label>
+              <input type="text" id="umrah-group-name" class="form-control" placeholder="Ramadan Umrah Group A" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label" for="umrah-departure" data-i18n="admin.umrah.departure">Departure</label>
+              <input type="date" id="umrah-departure" class="form-control" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label" for="umrah-return" data-i18n="admin.umrah.return">Return</label>
+              <input type="date" id="umrah-return" class="form-control">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label" for="umrah-pilgrims" data-i18n="admin.umrah.pilgrims">Pilgrims</label>
+              <input type="number" min="0" id="umrah-pilgrims" class="form-control" placeholder="40" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label" for="umrah-permits" data-i18n="admin.umrah.nusuk">Nusuk Permits</label>
+              <input type="number" min="0" id="umrah-permits" class="form-control" placeholder="0">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label" for="umrah-makkah" data-i18n="admin.umrah.makkahHotel">Makkah Hotel</label>
+              <input type="text" id="umrah-makkah" class="form-control" placeholder="Swissotel Makkah">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label" for="umrah-madinah" data-i18n="admin.umrah.madinahHotel">Madinah Hotel</label>
+              <input type="text" id="umrah-madinah" class="form-control" placeholder="Anwar Al Madinah Mövenpick">
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="umrah-transport" data-i18n="admin.umrah.transport">Transport</label>
+              <input type="text" id="umrah-transport" class="form-control" placeholder="SAR 12:00 Jeddah → Makkah · Bus 4">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer" style="border-top:1px solid var(--border);">
+          <button type="button" class="btn-outline" data-bs-dismiss="modal" data-i18n="admin.umrah.cancel">Cancel</button>
+          <button type="submit" class="btn-blue">
+            <i class="fas fa-save"></i> <span data-i18n="admin.umrah.save">Save Departure</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="umrahManifestModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content" style="border:none;border-radius:16px;overflow:hidden;">
+      <div class="modal-header" style="background:var(--bg-2);border-bottom:1px solid var(--border);">
+        <h5 class="modal-title fw-bold" data-i18n="admin.umrah.manifestTitle">Transport Manifest</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div id="umrah-manifest-body" class="table-responsive"></div>
+      </div>
+      <div class="modal-footer" style="border-top:1px solid var(--border);">
+        <button type="button" class="btn-outline" data-bs-dismiss="modal" data-i18n="admin.umrah.close">Close</button>
+      </div>
+    </div>
+  </div>
+</div>

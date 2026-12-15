@@ -1,0 +1,133 @@
+---
+layout: admin/base.njk
+title: Danah | Points & Rewards Management
+permalink: /admin/reward_admin/
+pageScript: /admin/js/reward-admin-page.js
+---
+
+      
+      <!-- PAGE HEADER -->
+      <div class="page-head">
+        <div>
+          <h1 data-i18n="admin.rewards.title">Danah Points & Rewards</h1>
+          <div class="breadcrumb">
+            <span>Admin</span> <span class="sep">/</span> 
+            <span>Loyalty</span> <span class="sep">/</span> 
+            <span class="current">Rewards Management</span>
+          </div>
+        </div>
+        <div class="page-actions">
+          <button class="btn-blue" id="btn-open-adjust-modal">
+            <i class="fas fa-coins"></i> Adjust User Points
+          </button>
+        </div>
+      </div>
+
+      <!-- OVERVIEW STATS -->
+      <div class="row g-3 mb-4">
+        <div class="col-xl-4 col-sm-6">
+          <div class="kpi-card k-green">
+            <div class="kpi-label">Total Points Circulating</div>
+            <div class="kpi-value" id="kpi-total-points">0</div>
+            <div class="kpi-sub">Across all registered users</div>
+          </div>
+        </div>
+        <div class="col-xl-4 col-sm-6">
+          <div class="kpi-card k-blue">
+            <div class="kpi-label">Total Transactions</div>
+            <div class="kpi-value" id="kpi-total-tx">0</div>
+            <div class="kpi-sub">Reward audit entries</div>
+          </div>
+        </div>
+        <div class="col-xl-4 col-sm-6">
+          <div class="kpi-card k-amber">
+            <div class="kpi-label">Active Earners</div>
+            <div class="kpi-value" id="kpi-active-earners">0</div>
+            <div class="kpi-sub">Users with balance > 0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- USERS POINTS TABLE & TRANSACTIONS LOG -->
+      <div class="row g-3">
+        <div class="col-xl-6 col-12">
+          <div class="ops-card mb-4">
+            <div class="ops-head">
+              <div class="section-head">User Balances</div>
+            </div>
+            <div class="table-responsive">
+              <table class="table-admin">
+                <thead>
+                  <tr>
+                    <th>User Name</th>
+                    <th>Email</th>
+                    <th>Points</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="users-points-tbody">
+                  <tr><td colspan="4" class="text-center py-4">Loading users...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-xl-6 col-12">
+          <div class="ops-card mb-4">
+            <div class="ops-head">
+              <div class="section-head">Reward Transactions Log</div>
+            </div>
+            <div class="table-responsive">
+              <table class="table-admin">
+                <thead>
+                  <tr>
+                    <th>UID / Source</th>
+                    <th>Type</th>
+                    <th>Points</th>
+                    <th>Timestamp</th>
+                  </tr>
+                </thead>
+                <tbody id="rewards-tx-tbody">
+                  <tr><td colspan="4" class="text-center py-4">Loading transactions...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+<!-- ADJUST POINTS MODAL -->
+<div id="adjust-points-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:1050; align-items:center; justify-content:center;">
+  <div class="card-base" style="width:100%; max-width:450px; padding:24px; background:var(--bg-card); position:relative;">
+    <h4 class="mb-3">Manual Points Adjustment</h4>
+    <form id="adjust-points-form">
+      <div class="form-group mb-3">
+        <label class="form-label">Select User</label>
+        <select class="form-control" id="adj-user-uid" required>
+          <option value="">-- Choose User --</option>
+        </select>
+      </div>
+      <div class="form-group mb-3">
+        <label class="form-label">Action Type</label>
+        <select class="form-control" id="adj-type" required>
+          <option value="EARN">EARN (Add Points)</option>
+          <option value="REDEEM">REDEEM (Deduct Points)</option>
+        </select>
+      </div>
+      <div class="form-group mb-3">
+        <label class="form-label">Points Amount</label>
+        <input type="number" class="form-control" id="adj-points" min="1" required placeholder="e.g. 100">
+      </div>
+      <div class="form-group mb-4">
+        <label class="form-label">Source / Reason</label>
+        <input type="text" class="form-control" id="adj-source" required placeholder="e.g. Admin Bonus">
+      </div>
+      <div class="d-flex justify-content-end gap-2">
+        <button type="button" class="btn-outline" id="btn-close-modal">Cancel</button>
+        <button type="submit" class="btn-blue">Execute Adjustment</button>
+      </div>
+    </form>
+  </div>
+</div>

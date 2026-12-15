@@ -1,0 +1,83 @@
+---
+layout: admin/base.njk
+title: Danah | Inventory Management
+permalink: /admin/packages_admin/
+pageScript: /admin/js/packages-admin-page.js
+---
+
+      <div class="search-bar" style="max-width: 360px;">
+        <i class="fas fa-search"></i>
+        <input type="text" id="inventory-search" placeholder="Search inventory...">
+      </div>
+      <div class="page-head">
+        <div>
+          <h1 data-i18n="admin.inventory.title">Inventory Management</h1>
+          <div class="breadcrumb">
+            <span data-i18n="admin.breadcrumb.admin">Admin</span><span class="sep">/</span>
+            <span class="current" data-i18n="admin.sidebar.inventory">Inventory</span>
+          </div>
+        </div>
+        <button class="btn-blue" id="btn-add-inventory"><i class="fas fa-plus"></i> <span data-i18n="admin.inventory.addBtn">Add New Item</span></button>
+      </div>
+
+      <!-- Add / Edit Form (hidden by default) -->
+      <div id="inventory-form-card" class="card-base mb-4" style="display: none; padding: 24px;">
+        <h5 id="form-title" data-i18n="admin.inventory.formTitle">Add Inventory Item</h5>
+        <form id="inventory-form" novalidate>
+          <input type="hidden" id="inv-edit-id">
+          <div class="row g-3">
+            <div class="col-md-6"><label class="form-label" data-i18n="admin.catalog.titleEn">Title (English)</label><input type="text" id="inv-title" class="form-control" placeholder="Riyadh → Dubai — Saudia"></div>
+            <div class="col-md-6"><label class="form-label" data-i18n="admin.catalog.titleAr">Title (Arabic)</label><input type="text" id="inv-title-ar" class="form-control" placeholder="الرياض ← دبي — الخطوط السعودية"></div>
+            <div class="col-md-4"><label class="form-label" data-i18n="admin.inventory.type">Type</label><select id="inv-type" class="form-select"><option value="flight" data-i18n="admin.inventory.flight">Flight</option><option value="package" data-i18n="admin.inventory.package">Package</option></select></div>
+            <div class="col-md-4"><label class="form-label" data-i18n="admin.catalog.category">Category</label><select id="inv-category" class="form-select"><option value="flight" data-i18n="admin.catalog.flight">Flight</option><option value="package" data-i18n="admin.catalog.package">Package</option><option value="hotel" data-i18n="admin.catalog.hotel">Hotel</option><option value="umrah" data-i18n="admin.catalog.umrah">Umrah</option><option value="offer" data-i18n="admin.catalog.offer">Offer</option></select></div>
+            <div class="col-md-4"><label class="form-label" data-i18n="admin.inventory.status">Status</label><select id="inv-status" class="form-select"><option value="active" data-i18n="admin.inventory.active">Active</option><option value="inactive" data-i18n="admin.inventory.inactive">Inactive</option></select></div>
+            <div class="col-md-4"><label class="form-label" data-i18n="admin.inventory.airline">Airline</label><input type="text" id="inv-airline" class="form-control" placeholder="Saudia"></div>
+            <div class="col-md-4"><label class="form-label" data-i18n="admin.catalog.airlineCode">Airline Code (IATA)</label><input type="text" id="inv-airline-code" class="form-control" placeholder="SV" maxlength="3"></div>
+            <div class="col-md-4"><label class="form-label" data-i18n="admin.inventory.flightNumber">Flight Number</label><input type="text" id="inv-flight" class="form-control" placeholder="SV1234"></div>
+            <div class="col-md-6"><label class="form-label" data-i18n="admin.inventory.origin">Origin</label><input type="text" id="inv-origin" class="form-control" placeholder="RUH" maxlength="3"></div>
+            <div class="col-md-6"><label class="form-label" data-i18n="admin.inventory.destination">Destination</label><input type="text" id="inv-destination" class="form-control" placeholder="DXB" maxlength="3"></div>
+            <div class="col-md-6"><label class="form-label" data-i18n="admin.catalog.destination">Destination</label><input type="text" id="inv-destination-name" class="form-control" placeholder="Dubai, UAE"></div>
+            <div class="col-md-6"><label class="form-label" data-i18n="admin.catalog.duration">Duration</label><input type="text" id="inv-duration" class="form-control" placeholder="1h 50m"></div>
+            <div class="col-md-6"><label class="form-label" data-i18n="admin.inventory.departure">Departure (ISO)</label><input type="text" id="inv-departure" class="form-control" placeholder="2026-08-15T09:00:00Z"></div>
+            <div class="col-md-6"><label class="form-label" data-i18n="admin.inventory.arrival">Arrival (ISO)</label><input type="text" id="inv-arrival" class="form-control" placeholder="2026-08-15T11:45:00Z"></div>
+            <div class="col-md-4"><label class="form-label" data-i18n="admin.inventory.baseFare">Base Fare (SAR)</label><input type="number" step="0.01" id="inv-basefare" class="form-control" placeholder="3750.00"></div>
+            <div class="col-md-4"><label class="form-label" data-i18n="admin.inventory.tax">Tax (SAR)</label><input type="number" step="0.01" id="inv-tax" class="form-control" placeholder="562.50"></div>
+            <div class="col-md-4"><label class="form-label" data-i18n="admin.inventory.total">Total (SAR)</label><input type="number" step="0.01" id="inv-total" class="form-control" placeholder="4312.50"></div>
+            <div class="col-md-6"><label class="form-label" data-i18n="admin.catalog.image">Image URL</label><input type="text" id="inv-image" class="form-control" placeholder="/media/images/resources/resources-1.jpg"></div>
+            <div class="col-md-6"><label class="form-label" data-i18n="admin.inventory.logo">Airline Logo URL</label><input type="text" id="inv-logo" class="form-control" placeholder="/media/images/logos/airlines/Logo_of_Saudia.svg"></div>
+            <div class="col-md-12">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="inv-featured">
+                <label class="form-check-label" for="inv-featured" data-i18n="admin.catalog.featured">Featured</label>
+              </div>
+            </div>
+          </div>
+          <div class="d-flex justify-content-end gap-2 mt-3">
+            <button type="button" id="btn-cancel-inventory" class="btn-outline" data-i18n="admin.inventory.cancel">Cancel</button>
+            <button type="submit" class="btn-blue"><i class="fas fa-save me-1"></i> <span data-i18n="admin.inventory.save">Save</span></button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Inventory Table -->
+      <div class="ops-card">
+        <div class="table-responsive">
+          <table class="table-admin">
+            <thead>
+              <tr>
+                <th data-i18n="admin.inventory.id">ID</th>
+                <th data-i18n="admin.inventory.type">Type</th>
+                <th data-i18n="admin.inventory.route">Route</th>
+                <th data-i18n="admin.inventory.airline">Airline</th>
+                <th data-i18n="admin.inventory.flight">Flight</th>
+                <th data-i18n="admin.inventory.status">Status</th>
+                <th data-i18n="admin.inventory.fare">Fare</th>
+                <th data-i18n="admin.inventory.actions">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="inventory-tbody">
+              <tr><td colspan="8" class="text-center py-5">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>

@@ -1,0 +1,8 @@
+.gcloudignore
+.git
+.gitignore
+node_modules
+*.log
+.firebase
+.eslintrc.json
+firebase-debug.log

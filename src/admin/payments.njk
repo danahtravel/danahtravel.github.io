@@ -1,0 +1,75 @@
+---
+layout: admin/base.njk
+title: Danah | Payment & Transactions Command
+description: Moyasar payment gateway captures, pending checkouts and the transaction ledger.
+permalink: /admin/payments/
+pageScript: /admin/js/payment-admin-page.js
+---
+
+<div class="page-head">
+  <div>
+    <div class="breadcrumb">
+      <span data-i18n="admin.breadcrumb.admin">Admin</span><span class="sep">/</span>
+      <span data-i18n="admin.dept.finance">Finance &amp; Ledger</span><span class="sep">/</span>
+      <span class="current" data-i18n="admin.sidebar.payments">Payments Ledger</span>
+    </div>
+    <h1 data-i18n="admin.payments.title">Payment Gateway &amp; Ledger Control</h1>
+    <div style="font-size:.8rem;color:var(--text-muted);" data-i18n="admin.payments.subtitle">Moyasar captures, pending checkouts and the transaction ledger.</div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <button class="btn-blue" id="btn-refresh-payments" style="padding:8px 16px;font-size:.8rem;">
+      <i class="fas fa-rotate"></i> <span data-i18n="admin.payments.refresh">Refresh Ledger</span>
+    </button>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-xl-4 col-sm-6">
+    <div class="kpi-card k-green">
+      <div class="kpi-label" data-i18n="admin.payments.captured">Captured Revenue</div>
+      <div class="kpi-value" id="kpi-captured-val">SAR 0.00</div>
+      <div class="kpi-sub" data-i18n="admin.payments.capturedSub">Verified Moyasar captures</div>
+    </div>
+  </div>
+  <div class="col-xl-4 col-sm-6">
+    <div class="kpi-card k-amber">
+      <div class="kpi-label" data-i18n="admin.payments.pending">Pending Checkouts</div>
+      <div class="kpi-value" id="kpi-pending-count">0</div>
+      <div class="kpi-sub" data-i18n="admin.payments.pendingSub">Active gateway sessions</div>
+    </div>
+  </div>
+  <div class="col-xl-4 col-sm-12">
+    <div class="kpi-card k-blue">
+      <div class="kpi-label" data-i18n="admin.payments.totalTx">Total Transactions</div>
+      <div class="kpi-value" id="kpi-total-tx">0</div>
+      <div class="kpi-sub" data-i18n="admin.payments.totalTxSub">Gateway audit log entries</div>
+    </div>
+  </div>
+</div>
+
+<div class="ops-card">
+  <div class="ops-head">
+    <div class="tab-strip" id="payment-status-tabs">
+      <button class="t-tab on" data-status="all" data-i18n="admin.payments.all">All Logs</button>
+      <button class="t-tab" data-status="CAPTURED" data-i18n="admin.payments.capturedTab">Captured</button>
+      <button class="t-tab" data-status="PENDING" data-i18n="admin.payments.pendingTab">Pending</button>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="table-admin">
+      <thead>
+        <tr>
+          <th data-i18n="admin.payments.orderRef">Order Reference</th>
+          <th data-i18n="admin.payments.clientUid">Client UID</th>
+          <th data-i18n="admin.payments.amount">Amount</th>
+          <th data-i18n="admin.payments.status">Gateway Status</th>
+          <th data-i18n="admin.payments.createdAt">Created At</th>
+          <th class="text-end" data-i18n="admin.payments.actions">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="payments-tbody">
+        <tr><td colspan="6" class="text-center py-5" data-i18n="admin.payments.loading">Scanning transaction ledger…</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>

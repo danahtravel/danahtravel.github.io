@@ -1,0 +1,148 @@
+---
+layout: admin/base.njk
+title: Danah | B2B Agents & Partners
+description: Sub-agent and corporate travel partner accounts, credit limits, wallets and commission tiers.
+permalink: /admin/b2b_agents_admin/
+pageScript: /admin/js/b2b-agents-page.js
+---
+
+<div class="page-head">
+  <div>
+    <div class="breadcrumb">
+      <span data-i18n="admin.breadcrumb.admin">Admin</span><span class="sep">/</span>
+      <span data-i18n="admin.dept.b2b">B2B &amp; Support</span><span class="sep">/</span>
+      <span class="current" data-i18n="admin.sidebar.b2bAgents">B2B Agents</span>
+    </div>
+    <h1 data-i18n="admin.b2b.title">B2B Agents &amp; Partners</h1>
+    <div style="font-size:.8rem;color:var(--text-muted);" data-i18n="admin.b2b.subtitle">Sub-agent and corporate travel partner accounts with credit limits, wallets and commission tiers.</div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <button class="btn-outline" id="b2b-refresh" style="padding:8px 16px;font-size:.8rem;">
+      <i class="fas fa-rotate"></i> <span data-i18n="admin.b2b.refresh">Refresh</span>
+    </button>
+    <button class="btn-blue" id="b2b-add-toggle" style="padding:8px 16px;font-size:.8rem;">
+      <i class="fas fa-plus"></i> <span data-i18n="admin.b2b.addAgent">Add agent</span>
+    </button>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-xl-3 col-sm-6">
+    <div class="kpi-card k-blue">
+      <div class="kpi-label" data-i18n="admin.b2b.kpiAgents">Active accounts</div>
+      <div class="kpi-value" id="b2b-kpi-agents">0</div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-sm-6">
+    <div class="kpi-card k-amber">
+      <div class="kpi-label" data-i18n="admin.b2b.kpiCredit">Total credit granted</div>
+      <div class="kpi-value" id="b2b-kpi-credit">SAR 0</div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-sm-6">
+    <div class="kpi-card k-green">
+      <div class="kpi-label" data-i18n="admin.b2b.kpiWallet">Wallet balances</div>
+      <div class="kpi-value" id="b2b-kpi-wallet">SAR 0</div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-sm-6">
+    <div class="kpi-card k-blue">
+      <div class="kpi-label" data-i18n="admin.b2b.kpiCommission">Avg. commission</div>
+      <div class="kpi-value" id="b2b-kpi-commission">0%</div>
+    </div>
+  </div>
+</div>
+
+<!-- NEW AGENT FORM -->
+<div class="ops-card" id="b2b-agent-form-card" style="display:none;">
+  <div class="ops-head">
+    <div class="section-head" data-i18n="admin.b2b.newAgent">New B2B account</div>
+  </div>
+  <form id="b2b-agent-form" class="row g-3 align-items-end" style="padding:20px 24px;">
+    <div class="col-md-3">
+      <label class="form-label" for="b2b-name" data-i18n="admin.b2b.name">Account name</label>
+      <input type="text" id="b2b-name" class="form-control" placeholder="Gulf Travel Partners" required>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label" for="b2b-type" data-i18n="admin.b2b.type">Type</label>
+      <select id="b2b-type" class="form-select">
+        <option value="sub-agent" data-i18n="admin.b2b.subAgent">Sub-agent</option>
+        <option value="corporate" data-i18n="admin.b2b.corporate">Corporate</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label" for="b2b-tier" data-i18n="admin.b2b.tier">Commission tier</label>
+      <select id="b2b-tier" class="form-select">
+        <option value="silver" data-i18n="admin.b2b.silver">Silver — 3%</option>
+        <option value="gold" data-i18n="admin.b2b.gold">Gold — 5%</option>
+        <option value="platinum" data-i18n="admin.b2b.platinum">Platinum — 7%</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label" for="b2b-credit" data-i18n="admin.b2b.creditLimit">Credit limit (SAR)</label>
+      <input type="number" min="0" step="0.01" id="b2b-credit" class="form-control" placeholder="50000">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label" for="b2b-email" data-i18n="admin.b2b.email">Contact email</label>
+      <input type="email" id="b2b-email" class="form-control" placeholder="ops@partner.sa">
+    </div>
+    <div class="col-md-1">
+      <button type="submit" class="btn-blue w-100"><i class="fas fa-save"></i></button>
+    </div>
+  </form>
+</div>
+
+<div class="ops-card">
+  <div class="ops-head">
+    <div class="section-head" data-i18n="admin.b2b.accounts">Partner accounts</div>
+    <div class="filter-bar">
+      <select class="filter-select" id="b2b-type-filter">
+        <option value="all" data-i18n="admin.b2b.allTypes">All types</option>
+        <option value="sub-agent" data-i18n="admin.b2b.subAgent">Sub-agent</option>
+        <option value="corporate" data-i18n="admin.b2b.corporate">Corporate</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table-admin">
+      <thead>
+        <tr>
+          <th data-i18n="admin.b2b.name">Account name</th>
+          <th data-i18n="admin.b2b.type">Type</th>
+          <th data-i18n="admin.b2b.tier">Commission tier</th>
+          <th data-i18n="admin.b2b.creditLimit">Credit limit (SAR)</th>
+          <th data-i18n="admin.b2b.wallet">Wallet balance</th>
+          <th data-i18n="admin.b2b.status">Status</th>
+          <th data-i18n="admin.b2b.actions">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="b2b-table-body">
+        <tr><td colspan="7" class="text-center py-5" data-i18n="admin.b2b.loading">Loading partner accounts…</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- TOP-UP MODAL -->
+<div class="modal fade" id="walletTopupModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border:none;border-radius:16px;overflow:hidden;">
+      <div class="modal-header" style="background:var(--bg-2);border-bottom:1px solid var(--border);">
+        <h5 class="modal-title fw-bold" data-i18n="admin.b2b.topupTitle">Top up wallet</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:.85rem;color:var(--text-muted);" id="topup-subject">—</p>
+        <label class="form-label" for="topup-amount" data-i18n="admin.b2b.topupAmount">Amount (SAR)</label>
+        <input type="number" min="0" step="0.01" id="topup-amount" class="form-control" placeholder="10000">
+      </div>
+      <div class="modal-footer" style="border-top:1px solid var(--border);">
+        <button type="button" class="btn-outline" data-bs-dismiss="modal" data-i18n="admin.b2b.cancel">Cancel</button>
+        <button type="button" class="btn-blue" id="topup-confirm">
+          <i class="fas fa-wallet"></i> <span data-i18n="admin.b2b.topupConfirm">Credit wallet</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

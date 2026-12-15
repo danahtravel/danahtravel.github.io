@@ -1,0 +1,105 @@
+---
+layout: admin/base.njk
+title: Danah | Support Tickets
+description: Customer and agent support conversations triaged by priority and status.
+permalink: /admin/support_tickets_admin/
+pageScript: /admin/js/support-tickets-page.js
+---
+
+<div class="page-head">
+  <div>
+    <div class="breadcrumb">
+      <span data-i18n="admin.breadcrumb.admin">Admin</span><span class="sep">/</span>
+      <span data-i18n="admin.dept.b2b">B2B &amp; Support</span><span class="sep">/</span>
+      <span class="current" data-i18n="admin.sidebar.supportTickets">Support Tickets</span>
+    </div>
+    <h1 data-i18n="admin.support.title">Support Tickets</h1>
+    <div style="font-size:.8rem;color:var(--text-muted);" data-i18n="admin.support.subtitle">Customer and agent conversations triaged by priority.</div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <button class="btn-outline" id="btn-refresh-tickets" style="padding:8px 16px;font-size:.8rem;">
+      <i class="fas fa-rotate"></i> <span data-i18n="admin.support.refresh">Refresh</span>
+    </button>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-xl-4 col-sm-6">
+    <div class="kpi-card k-blue">
+      <div class="kpi-label" data-i18n="admin.support.openCount">Open tickets</div>
+      <div class="kpi-value" id="support-kpi-open">0</div>
+    </div>
+  </div>
+  <div class="col-xl-4 col-sm-6">
+    <div class="kpi-card k-red">
+      <div class="kpi-label" data-i18n="admin.support.urgentCount">Urgent</div>
+      <div class="kpi-value" id="support-kpi-urgent">0</div>
+    </div>
+  </div>
+  <div class="col-xl-4 col-sm-12">
+    <div class="kpi-card k-green">
+      <div class="kpi-label" data-i18n="admin.support.resolvedCount">Resolved</div>
+      <div class="kpi-value" id="support-kpi-resolved">0</div>
+    </div>
+  </div>
+</div>
+
+<div class="ops-card">
+  <div class="ops-head">
+    <div class="tab-strip" id="support-status-tabs">
+      <button class="t-tab on" data-status="all" onclick="supportSetStatus(this,'all')"><span data-i18n="admin.support.all">All</span></button>
+      <button class="t-tab" data-status="open" onclick="supportSetStatus(this,'open')"><span data-i18n="admin.support.open">Open</span></button>
+      <button class="t-tab" data-status="pending" onclick="supportSetStatus(this,'pending')"><span data-i18n="admin.support.pending">Pending</span></button>
+      <button class="t-tab" data-status="resolved" onclick="supportSetStatus(this,'resolved')"><span data-i18n="admin.support.resolved">Resolved</span></button>
+    </div>
+    <div class="filter-bar">
+      <select class="filter-select" id="support-priority-filter">
+        <option value="all" data-i18n="admin.support.allPriorities">All priorities</option>
+        <option value="urgent" data-i18n="admin.support.urgent">Urgent</option>
+        <option value="high" data-i18n="admin.support.high">High</option>
+        <option value="normal" data-i18n="admin.support.normal">Normal</option>
+        <option value="low" data-i18n="admin.support.low">Low</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table-admin">
+      <thead>
+        <tr>
+          <th data-i18n="admin.support.subject">Subject</th>
+          <th data-i18n="admin.support.requester">Requester</th>
+          <th data-i18n="admin.support.priority">Priority</th>
+          <th data-i18n="admin.support.status">Status</th>
+          <th data-i18n="admin.support.updated">Updated</th>
+          <th data-i18n="admin.support.actions">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="support-table-body">
+        <tr><td colspan="6" class="text-center py-5" data-i18n="admin.support.loading">Loading tickets…</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal fade" id="ticketReplyModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content" style="border:none;border-radius:16px;overflow:hidden;">
+      <div class="modal-header" style="background:var(--bg-2);border-bottom:1px solid var(--border);">
+        <h5 class="modal-title fw-bold" data-i18n="admin.support.replyTitle">Reply to Ticket</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div id="ticket-thread" style="max-height:240px;overflow-y:auto;margin-bottom:16px;"></div>
+        <label class="form-label" for="ticket-reply-text" data-i18n="admin.support.message">Message</label>
+        <textarea id="ticket-reply-text" class="form-control" rows="4" placeholder="Write your reply…"></textarea>
+      </div>
+      <div class="modal-footer" style="border-top:1px solid var(--border);">
+        <button type="button" class="btn-outline" data-bs-dismiss="modal" data-i18n="admin.support.cancel">Cancel</button>
+        <button type="button" class="btn-blue" id="btn-send-reply">
+          <i class="fas fa-paper-plane"></i> <span data-i18n="admin.support.send">Send Reply</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

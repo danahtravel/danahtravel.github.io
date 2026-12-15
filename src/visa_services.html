@@ -1,0 +1,281 @@
+---
+layout: base.njk
+title: Visa Services | Danah Travel & Tourism
+description: GCC, Schengen and international visa requirements checker with online visa consultation from Danah Travel in Riyadh.
+pageScript: /assets/js/visa-services-page.js
+includeHomepageScript: false
+---
+
+<!-- ============================================================
+     VISA SERVICES — requirements checker + consultation request
+     Writes to Firestore `reservation_requests` with serviceType: 'visa'
+============================================================ -->
+<section class="section-py bg-2" style="min-height: 100vh; padding-top: calc(var(--nav-h) + 40px);">
+  <div class="container-xl">
+
+    <div class="text-center mb-5 reveal">
+      <span class="tag mb-2"><i class="fas fa-passport" aria-hidden="true"></i> <span data-i18n="visasvc.hero.tag">Visa Services</span></span>
+      <h1 class="sec-title mb-2" style="font-size: 2.2rem;" data-i18n="visasvc.hero.title">Visa services, handled end to end</h1>
+      <p class="mx-auto mb-4" style="max-width: 680px; color: var(--text-muted); font-size: .95rem; line-height: 1.75;" data-i18n="visasvc.hero.sub">
+        Check the requirements for GCC, Schengen and international destinations, then book a consultation with our Riyadh visa team.
+      </p>
+      <div class="d-flex flex-wrap justify-content-center gap-2">
+        <span class="visa-trust"><i class="fas fa-circle-check" aria-hidden="true"></i> <span data-i18n="visasvc.hero.badge1">98.4% approval rate</span></span>
+        <span class="visa-trust"><i class="fas fa-globe" aria-hidden="true"></i> <span data-i18n="visasvc.hero.badge2">60+ countries</span></span>
+        <span class="visa-trust"><i class="fas fa-clock" aria-hidden="true"></i> <span data-i18n="visasvc.hero.badge3">Document review in 24h</span></span>
+        <span class="visa-trust"><i class="fas fa-headset" aria-hidden="true"></i> <span data-i18n="visasvc.hero.badge4">Bilingual support</span></span>
+      </div>
+    </div>
+
+    <!-- REQUIREMENTS CHECKER -->
+    <div class="row g-4 align-items-stretch mb-5">
+      <div class="col-lg-5 reveal-left">
+        <div class="glass-card p-4 h-100" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 20px;">
+          <h2 class="h5 fw-bold mb-1" style="font-family: var(--ff-head); color: var(--text-h);" data-i18n="visasvc.checker.title">Visa requirements checker</h2>
+          <p class="mb-4" style="font-size: .85rem; color: var(--text-muted);" data-i18n="visasvc.checker.sub">
+            Pick your destination and purpose of travel to see the typical visa type, stay, processing time and document checklist.
+          </p>
+
+          <form id="visa-checker-form" novalidate>
+            <div class="mb-3">
+              <label class="form-label fw-semibold" for="visa-country" data-i18n="visasvc.checker.countryLabel">Destination</label>
+              <select id="visa-country" class="form-select" required>
+                <option value="" data-i18n="visasvc.checker.countryPlaceholder">Select a destination</option>
+              </select>
+            </div>
+            <div class="mb-4">
+              <label class="form-label fw-semibold" for="visa-purpose" data-i18n="visasvc.checker.purposeLabel">Purpose of travel</label>
+              <select id="visa-purpose" class="form-select">
+                <option value="tourism" data-i18n="visasvc.purpose.tourism">Tourism</option>
+                <option value="business" data-i18n="visasvc.purpose.business">Business</option>
+                <option value="transit" data-i18n="visasvc.purpose.transit">Transit</option>
+                <option value="study" data-i18n="visasvc.purpose.study">Study</option>
+              </select>
+            </div>
+            <button type="submit" class="btn-blue w-100 py-2" style="justify-content: center;">
+              <i class="fas fa-circle-check me-2" aria-hidden="true"></i>
+              <span data-i18n="visasvc.checker.btn">Check requirements</span>
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <div class="col-lg-7 reveal-right">
+        <div class="glass-card p-4 h-100" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 20px;">
+          <div id="visa-result-empty" class="text-center py-5">
+            <i class="fas fa-passport mb-3" style="font-size: 2rem; color: var(--text-muted); opacity: .55;" aria-hidden="true"></i>
+            <p class="mb-0" style="color: var(--text-muted); font-size: .9rem;" data-i18n="visasvc.result.empty">
+              Choose a destination and purpose to see the requirements.
+            </p>
+          </div>
+
+          <div id="visa-result" style="display: none;">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+              <div>
+                <span class="tag mb-2" id="visa-result-region"></span>
+                <h3 id="visa-result-country" class="h4 fw-bold mb-1" style="font-family: var(--ff-head); color: var(--text-h);"></h3>
+                <p id="visa-result-purpose" class="mb-0" style="font-size: .82rem; color: var(--text-muted);"></p>
+              </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-sm-6">
+                <div class="visa-fact">
+                  <div class="visa-fact-label" data-i18n="visasvc.result.visaType">Visa type</div>
+                  <div id="visa-result-visa-type" class="visa-fact-val"></div>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="visa-fact">
+                  <div class="visa-fact-label" data-i18n="visasvc.result.stay">Max stay</div>
+                  <div id="visa-result-stay" class="visa-fact-val"></div>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="visa-fact">
+                  <div class="visa-fact-label" data-i18n="visasvc.result.processing">Processing time</div>
+                  <div id="visa-result-processing" class="visa-fact-val"></div>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="visa-fact">
+                  <div class="visa-fact-label" data-i18n="visasvc.result.fee">Government fee</div>
+                  <div id="visa-result-fee" class="visa-fact-val"></div>
+                </div>
+              </div>
+            </div>
+
+            <h4 class="h6 fw-bold mb-2" style="color: var(--text-h);" data-i18n="visasvc.result.docs">Required documents</h4>
+            <ul id="visa-result-docs" class="visa-doc-list mb-3"></ul>
+
+            <div class="visa-note">
+              <div class="fw-bold mb-1" data-i18n="visasvc.result.notes">Danah notes</div>
+              <p id="visa-result-notes" class="mb-0" style="font-size: .84rem;"></p>
+            </div>
+
+            <button type="button" id="visa-apply-btn" class="btn-blue mt-3" style="justify-content: center;">
+              <i class="fas fa-paper-plane me-2" aria-hidden="true"></i>
+              <span data-i18n="visasvc.result.apply">Apply with this visa</span>
+            </button>
+
+            <p class="mt-3 mb-0" style="font-size: .75rem; color: var(--text-muted);" data-i18n="visasvc.result.disclaimer">
+              Requirements change frequently. Our visa team confirms the latest checklist before submission.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONSULTATION FORM -->
+    <div id="visa-consultation" class="glass-card p-4 p-md-5 mb-5 reveal" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 22px;">
+      <div class="mb-4">
+        <span class="tag mb-2"><i class="fas fa-file-signature" aria-hidden="true"></i> <span data-i18n="visasvc.form.tag">Visa consultation</span></span>
+        <h2 class="h4 fw-bold mb-1" style="font-family: var(--ff-head); color: var(--text-h);" data-i18n="visasvc.form.title">Start your visa consultation</h2>
+        <p class="mb-0" style="font-size: .88rem; color: var(--text-muted);" data-i18n="visasvc.form.sub">
+          Send us your travel details and a Danah visa specialist will review your case and contact you within 24 hours.
+        </p>
+      </div>
+
+      <form id="visa-form" novalidate>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold" for="visa-full-name" data-i18n="visasvc.form.fullName">Full name</label>
+            <input type="text" class="form-control" id="visa-full-name" maxlength="120" autocomplete="name"
+                   placeholder="e.g. Mohammed Al-Qahtani" data-i18n-placeholder="visasvc.form.fullNamePh" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold" for="visa-phone" data-i18n="visasvc.form.phone">Phone number</label>
+            <input type="tel" class="form-control" id="visa-phone" maxlength="24" autocomplete="tel"
+                   placeholder="+966 5X XXX XXXX" data-i18n-placeholder="visasvc.form.phonePh" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold" for="visa-email" data-i18n="visasvc.form.email">Email address</label>
+            <input type="email" class="form-control" id="visa-email" maxlength="120" autocomplete="email"
+                   placeholder="you@example.com" data-i18n-placeholder="visasvc.form.emailPh" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold" for="visa-nationality" data-i18n="visasvc.form.nationality">Nationality</label>
+            <input type="text" class="form-control" id="visa-nationality" maxlength="60" autocomplete="country-name"
+                   placeholder="e.g. Saudi" data-i18n-placeholder="visasvc.form.nationalityPh">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold" for="visa-destination" data-i18n="visasvc.form.destination">Destination country</label>
+            <input type="text" class="form-control" id="visa-destination" maxlength="80"
+                   placeholder="e.g. United Kingdom" data-i18n-placeholder="visasvc.form.destinationPh" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold" for="visa-visa-type" data-i18n="visasvc.form.visaType">Visa type</label>
+            <input type="text" class="form-control" id="visa-visa-type" maxlength="120"
+                   placeholder="e.g. Tourist visa" data-i18n-placeholder="visasvc.form.visaTypePh">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold" for="visa-travel-date" data-i18n="visasvc.form.travelDate">Intended travel date</label>
+            <input type="date" class="form-control" id="visa-travel-date">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold" for="visa-travellers" data-i18n="visasvc.form.travellers">Travellers</label>
+            <select class="form-select" id="visa-travellers">
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+              <option value="7+">7+</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold" for="visa-notes" data-i18n="visasvc.form.notes">Notes (optional)</label>
+            <textarea class="form-control" id="visa-notes" rows="3" maxlength="600"
+                      placeholder="Previous visas, travel history, special circumstances…" data-i18n-placeholder="visasvc.form.notesPh"></textarea>
+          </div>
+        </div>
+
+        <div id="visa-form-msg" class="form-msg mt-3" style="display: none;" role="alert" aria-live="polite"></div>
+
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mt-4">
+          <p class="mb-0" style="font-size: .75rem; color: var(--text-muted); max-width: 520px;" data-i18n="visasvc.form.privacy">
+            Your details are only used to prepare your visa consultation and are stored securely.
+          </p>
+          <button type="submit" id="visa-submit" class="btn-blue px-4 py-2" style="justify-content: center;">
+            <i class="fas fa-paper-plane me-2" aria-hidden="true"></i>
+            <span id="visa-submit-label" data-i18n="visasvc.form.submit">Request visa consultation</span>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- PROCESS -->
+    <div class="reveal">
+      <div class="text-center mb-4">
+        <h2 class="h4 fw-bold mb-1" style="font-family: var(--ff-head); color: var(--text-h);" data-i18n="visasvc.process.title">How we handle your visa</h2>
+      </div>
+      <div class="row g-4">
+        <div class="col-md-6 col-lg-3">
+          <div class="glass-card p-4 h-100" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 18px;">
+            <div class="visa-step-icon"><i class="fas fa-clipboard-check" aria-hidden="true"></i></div>
+            <h3 class="h6 fw-bold mt-3 mb-1" style="color: var(--text-h);" data-i18n="visasvc.process.s1.title">Eligibility check</h3>
+            <p class="mb-0" style="font-size: .84rem; color: var(--text-muted);" data-i18n="visasvc.process.s1.desc">We confirm the right visa category for your nationality, purpose and travel dates.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="glass-card p-4 h-100" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 18px;">
+            <div class="visa-step-icon"><i class="fas fa-folder-open" aria-hidden="true"></i></div>
+            <h3 class="h6 fw-bold mt-3 mb-1" style="color: var(--text-h);" data-i18n="visasvc.process.s2.title">Document collection</h3>
+            <p class="mb-0" style="font-size: .84rem; color: var(--text-muted);" data-i18n="visasvc.process.s2.desc">Our team reviews every paper, translation and photo against the latest embassy checklist.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="glass-card p-4 h-100" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 18px;">
+            <div class="visa-step-icon"><i class="fas fa-paper-plane" aria-hidden="true"></i></div>
+            <h3 class="h6 fw-bold mt-3 mb-1" style="color: var(--text-h);" data-i18n="visasvc.process.s3.title">Submission &amp; tracking</h3>
+            <p class="mb-0" style="font-size: .84rem; color: var(--text-muted);" data-i18n="visasvc.process.s3.desc">We submit the application and keep you updated at every stage until a decision is issued.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="glass-card p-4 h-100" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 18px;">
+            <div class="visa-step-icon"><i class="fas fa-passport" aria-hidden="true"></i></div>
+            <h3 class="h6 fw-bold mt-3 mb-1" style="color: var(--text-h);" data-i18n="visasvc.process.s4.title">Passport delivery</h3>
+            <p class="mb-0" style="font-size: .84rem; color: var(--text-muted);" data-i18n="visasvc.process.s4.desc">Collect your stamped passport from our Riyadh office or arrange secure courier delivery.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<style>
+  .visa-trust {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: var(--bg-1); border: 1px solid var(--border);
+    color: var(--text-p); font-size: .76rem; font-weight: 700;
+    padding: 7px 14px; border-radius: 99px;
+  }
+  .visa-trust i { color: var(--blue); }
+  .visa-fact {
+    background: var(--bg-2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px 14px; height: 100%;
+  }
+  .visa-fact-label {
+    font-size: .68rem; font-weight: 800; text-transform: uppercase;
+    letter-spacing: .5px; color: var(--text-muted); margin-bottom: 4px;
+  }
+  .visa-fact-val { font-size: .88rem; font-weight: 700; color: var(--text-h); line-height: 1.45; }
+  .visa-doc-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 7px; }
+  .visa-doc-list li {
+    display: flex; align-items: flex-start; gap: 9px;
+    font-size: .85rem; color: var(--text-p); line-height: 1.5;
+  }
+  .visa-doc-list li i { color: #059669; margin-top: 3px; font-size: .78rem; flex-shrink: 0; }
+  .visa-note {
+    background: rgba(59,130,246,.07); border: 1px solid rgba(59,130,246,.22);
+    border-radius: 12px; padding: 12px 14px; color: var(--text-p);
+  }
+  .visa-step-icon {
+    width: 44px; height: 44px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(59,130,246,.12); color: var(--blue); font-size: 1.1rem;
+  }
+  [dir="rtl"] .visa-doc-list li { text-align: start; }
+</style>

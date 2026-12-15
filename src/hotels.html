@@ -1,0 +1,106 @@
+---
+layout: base.njk
+title: Hotels | Danah Travel & Tourism
+description: Browse hotels across Saudi Arabia and beyond. Filter by city, star rating, and nightly budget.
+pageScript: /assets/js/hotels-search-page.js
+includeHomepageScript: false
+---
+
+<!-- ============================================================
+     HOTELS — CATALOG & FILTERS (Firestore `hotels` + hotel products)
+============================================================ -->
+<section class="section-py bg-2" style="min-height: 100vh; padding-top: calc(var(--nav-h) + 40px);">
+  <div class="container-xl">
+
+    <div class="text-center mb-4">
+      <span class="tag mb-2"><i class="fas fa-bed" aria-hidden="true"></i> <span data-i18n="hotels.tag">Where you sleep matters</span></span>
+      <h1 class="sec-title mb-2" style="font-size: 2rem;" data-i18n="hotels.title">Hotels &amp; stays</h1>
+      <p class="mx-auto mb-0" style="max-width: 640px; color: var(--text-muted); font-size: .92rem;" data-i18n="hotels.sub">
+        Handpicked properties in Makkah, Madinah, Riyadh, Jeddah and beyond — from smart city stays to five-star suites.
+      </p>
+    </div>
+
+    <!-- FILTER BAR -->
+    <div class="glass-card p-4 mb-4" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 20px;">
+      <div class="row g-3 align-items-end">
+        <div class="col-lg-4 col-md-6">
+          <label class="form-label fw-semibold" for="ht-city" data-i18n="hotels.filter.city">City</label>
+          <select class="form-select" id="ht-city">
+            <option value="" data-i18n="hotels.filter.allCities">All cities</option>
+          </select>
+        </div>
+        <div class="col-lg-3 col-md-6">
+          <label class="form-label fw-semibold" for="ht-stars" data-i18n="hotels.filter.stars">Minimum rating</label>
+          <select class="form-select" id="ht-stars">
+            <option value="0" data-i18n="hotels.filter.anyStars">Any rating</option>
+            <option value="3">3★ +</option>
+            <option value="4">4★ +</option>
+            <option value="5">5★</option>
+          </select>
+        </div>
+        <div class="col-lg-3 col-md-6">
+          <label class="form-label fw-semibold" for="ht-price" data-i18n="hotels.filter.budget">Max price per night</label>
+          <select class="form-select" id="ht-price">
+            <option value="0" data-i18n="hotels.filter.anyPrice">Any budget</option>
+            <option value="400">≤ 400</option>
+            <option value="800">≤ 800</option>
+            <option value="1500">≤ 1,500</option>
+            <option value="3000">≤ 3,000</option>
+          </select>
+        </div>
+        <div class="col-lg-2 col-md-6">
+          <button type="button" id="ht-reset" class="btn-outline w-100" style="padding:10px;">
+            <i class="fas fa-rotate-left me-1" aria-hidden="true"></i>
+            <span data-i18n="hotels.filter.reset">Reset</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="hotels-msg" class="form-msg mb-4" style="display:none;" role="alert" aria-live="polite"></div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <h2 class="h5 fw-bold mb-0" style="font-family: var(--ff-head);" data-i18n="hotels.results">Available stays</h2>
+      <span id="hotels-count" style="font-size:.82rem;color:var(--text-muted);"></span>
+    </div>
+
+    <div id="hotels-grid" class="row g-4">
+      <div class="col-12 text-center p-5">
+        <div class="spinner-border mb-3" style="color: var(--blue);" role="status" aria-hidden="true"></div>
+        <p class="mb-0" style="color: var(--text-muted);" data-i18n="hotels.loading">Loading our hotel catalogue…</p>
+      </div>
+    </div>
+
+    <div id="hotels-empty" class="glass-card p-5 text-center mt-3" style="display:none; background: var(--bg-1); border: 1px dashed var(--border); border-radius: 20px;">
+      <i class="fas fa-hotel mb-3" style="font-size:2rem;color:var(--text-muted);opacity:.6;" aria-hidden="true"></i>
+      <h2 class="h6 fw-bold" style="color:var(--text-h);" data-i18n="hotels.empty.title">No stays match those filters</h2>
+      <p class="mb-0" style="color:var(--text-muted);font-size:.88rem;" data-i18n="hotels.empty.desc">
+        Widen your budget or pick another city — or let our concierge source a property for you.
+      </p>
+    </div>
+
+  </div>
+</section>
+
+<style>
+  .hotel-card {
+    background: var(--bg-1); border: 1px solid var(--border); border-radius: 18px;
+    overflow: hidden; height: 100%; display: flex; flex-direction: column;
+    transition: transform .2s ease, border-color .2s ease;
+  }
+  .hotel-card:hover { transform: translateY(-2px); border-color: rgba(59,130,246,.35); }
+  .hotel-media {
+    height: 170px; background: linear-gradient(135deg, #0B1426, #1A3A8A);
+    display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,.55);
+    font-size: 2rem; position: relative; overflow: hidden;
+  }
+  .hotel-media img { width: 100%; height: 100%; object-fit: cover; }
+  .hotel-stars { color: var(--amber); font-size: .78rem; letter-spacing: 1px; }
+  .hotel-pill {
+    display:inline-flex; align-items:center; gap:5px; font-size:.66rem; font-weight:800;
+    padding:3px 10px; border-radius:99px; text-transform:uppercase; letter-spacing:.4px;
+  }
+  .hotel-pill.instant { background: rgba(16,185,129,.12); color:#059669; }
+  .hotel-pill.request { background: rgba(245,158,11,.14); color:#B45309; }
+  .hotel-price { font-family: var(--ff-head); font-size: 1.1rem; font-weight: 900; color: var(--blue); }
+</style>

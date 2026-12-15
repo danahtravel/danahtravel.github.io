@@ -1,0 +1,161 @@
+---
+layout: admin/base.njk
+title: Danah | Itinerary & Quote Builder
+description: Build bespoke VIP and multi-leg itineraries, price them, and convert quotes into booking requests.
+permalink: /admin/itinerary_builder_admin/
+pageScript: /admin/js/itinerary-builder-page.js
+---
+
+<div class="page-head">
+  <div>
+    <div class="breadcrumb">
+      <span data-i18n="admin.breadcrumb.admin">Admin</span><span class="sep">/</span>
+      <span data-i18n="admin.dept.bookings">Bookings &amp; Fulfillment</span><span class="sep">/</span>
+      <span class="current" data-i18n="admin.sidebar.itineraryBuilder">Itinerary Builder</span>
+    </div>
+    <h1 data-i18n="admin.itinerary.title">Itinerary &amp; Quote Builder</h1>
+    <div style="font-size:.8rem;color:var(--text-muted);" data-i18n="admin.itinerary.subtitle">Bespoke VIP and multi-leg itineraries priced and converted into booking requests.</div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <button class="btn-outline" id="itin-refresh" style="padding:8px 16px;font-size:.8rem;">
+      <i class="fas fa-rotate"></i> <span data-i18n="admin.itinerary.refresh">Refresh</span>
+    </button>
+    <button class="btn-blue" id="itin-new" style="padding:8px 16px;font-size:.8rem;">
+      <i class="fas fa-plus"></i> <span data-i18n="admin.itinerary.newQuote">New quote</span>
+    </button>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-xl-3 col-sm-6">
+    <div class="kpi-card k-blue">
+      <div class="kpi-label" data-i18n="admin.itinerary.kpiTotal">Total quotes</div>
+      <div class="kpi-value" id="itin-kpi-total">0</div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-sm-6">
+    <div class="kpi-card k-amber">
+      <div class="kpi-label" data-i18n="admin.itinerary.kpiDraft">Draft quotes</div>
+      <div class="kpi-value" id="itin-kpi-draft">0</div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-sm-6">
+    <div class="kpi-card k-green">
+      <div class="kpi-label" data-i18n="admin.itinerary.kpiConverted">Converted</div>
+      <div class="kpi-value" id="itin-kpi-converted">0</div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-sm-6">
+    <div class="kpi-card k-blue">
+      <div class="kpi-label" data-i18n="admin.itinerary.kpiValue">Quoted value</div>
+      <div class="kpi-value" id="itin-kpi-value">SAR 0</div>
+    </div>
+  </div>
+</div>
+
+<!-- BUILDER -->
+<div class="ops-card" id="itin-builder-card">
+  <div class="ops-head">
+    <div class="section-head" data-i18n="admin.itinerary.builder">Quote builder</div>
+    <span class="status-badge blue" data-i18n="admin.itinerary.builderBadge">Multi-leg · VIP / bespoke</span>
+  </div>
+
+  <form id="itin-form" style="padding:20px 24px;">
+    <div class="row g-3">
+      <div class="col-md-3">
+        <label class="form-label" for="itin-client-name" data-i18n="admin.itinerary.clientName">Client name</label>
+        <input type="text" id="itin-client-name" class="form-control" placeholder="HRH Private Office" required>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label" for="itin-client-email" data-i18n="admin.itinerary.clientEmail">Client email</label>
+        <input type="email" id="itin-client-email" class="form-control" placeholder="office@example.sa">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label" for="itin-tier" data-i18n="admin.itinerary.tier">Tier</label>
+        <select id="itin-tier" class="form-select">
+          <option value="vip" data-i18n="admin.itinerary.vip">VIP</option>
+          <option value="bespoke" data-i18n="admin.itinerary.bespoke">Bespoke</option>
+          <option value="corporate" data-i18n="admin.itinerary.corporate">Corporate</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label" for="itin-pax" data-i18n="admin.itinerary.pax">Pax</label>
+        <input type="number" min="1" value="2" id="itin-pax" class="form-control">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label" for="itin-markup" data-i18n="admin.itinerary.markup">Markup %</label>
+        <input type="number" min="0" step="0.1" value="12" id="itin-markup" class="form-control">
+      </div>
+    </div>
+
+    <div style="display:flex;align-items:center;justify-content:space-between;margin:22px 0 10px;">
+      <div class="section-head" data-i18n="admin.itinerary.legs">Flight legs</div>
+      <button type="button" class="btn-outline" id="itin-add-leg" style="padding:6px 14px;font-size:.78rem;">
+        <i class="fas fa-plus"></i> <span data-i18n="admin.itinerary.addLeg">Add leg</span>
+      </button>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table-admin">
+        <thead>
+          <tr>
+            <th data-i18n="admin.itinerary.leg">Leg</th>
+            <th data-i18n="admin.itinerary.from">From</th>
+            <th data-i18n="admin.itinerary.to">To</th>
+            <th data-i18n="admin.itinerary.carrier">Carrier</th>
+            <th data-i18n="admin.itinerary.date">Date</th>
+            <th data-i18n="admin.itinerary.fare">Fare (SAR)</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="itin-legs-body"></tbody>
+      </table>
+    </div>
+
+    <div class="row g-3" style="margin-top:20px;">
+      <div class="col-md-6">
+        <label class="form-label" for="itin-services" data-i18n="admin.itinerary.services">Hotels &amp; services</label>
+        <textarea id="itin-services" class="form-control" rows="3" placeholder="Ritz Riyadh 3 nights, private transfers, meet &amp; greet"></textarea>
+      </div>
+      <div class="col-md-6">
+        <div style="display:flex;gap:18px;flex-wrap:wrap;font-size:.85rem;">
+          <div><span class="kpi-label" data-i18n="admin.itinerary.subtotal">Subtotal</span><div id="itin-subtotal" style="font-weight:700;">SAR 0</div></div>
+          <div><span class="kpi-label" data-i18n="admin.itinerary.markupValue">Markup</span><div id="itin-markup-val" style="font-weight:700;">SAR 0</div></div>
+          <div><span class="kpi-label" data-i18n="admin.itinerary.vat">VAT 15%</span><div id="itin-vat" style="font-weight:700;">SAR 0</div></div>
+          <div><span class="kpi-label" data-i18n="admin.itinerary.total">Total</span><div id="itin-total" style="font-weight:900;color:var(--blue);">SAR 0</div></div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:16px;justify-content:flex-end;">
+          <button type="button" class="btn-outline" id="itin-reset" data-i18n="admin.itinerary.reset">Reset</button>
+          <button type="submit" class="btn-blue">
+            <i class="fas fa-save"></i> <span data-i18n="admin.itinerary.saveQuote">Save quote</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- SAVED QUOTES -->
+<div class="ops-card">
+  <div class="ops-head">
+    <div class="section-head" data-i18n="admin.itinerary.saved">Saved quotes</div>
+    <span class="status-badge blue" id="itin-row-count">0</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table-admin">
+      <thead>
+        <tr>
+          <th data-i18n="admin.itinerary.client">Client</th>
+          <th data-i18n="admin.itinerary.tier">Tier</th>
+          <th data-i18n="admin.itinerary.legsCol">Legs</th>
+          <th data-i18n="admin.itinerary.total">Total</th>
+          <th data-i18n="admin.itinerary.status">Status</th>
+          <th data-i18n="admin.itinerary.actions">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="itin-quotes-body">
+        <tr><td colspan="6" class="text-center py-5" data-i18n="admin.itinerary.loading">Loading saved quotes…</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>

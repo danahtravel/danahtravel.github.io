@@ -1,0 +1,213 @@
+---
+layout: base.njk
+title: Product Room & Package Explorer | Danah Travel & Tourism
+description: Explore live travel packages, flight tickets, hotels, Umrah journeys, and seasonal offers from Danah Travel.
+pageScript: /assets/js/product-room-page.js
+includeHomepageScript: false
+---
+
+<style>
+  .room-toolbar {
+    background: var(--bg-1);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: 0 4px 18px rgba(2, 8, 23, .04);
+  }
+  .room-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .room-pill {
+    border: 1px solid var(--border);
+    background: var(--bg-2);
+    color: var(--text-p);
+    font-size: .8rem;
+    font-weight: 700;
+    padding: 8px 16px;
+    border-radius: 99px;
+    cursor: pointer;
+    transition: all .2s ease;
+  }
+  .room-pill:hover { border-color: var(--blue); color: var(--blue); }
+  .room-pill.is-active { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .room-filters { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 12px; }
+  .room-field-label {
+    display: block; font-size: .72rem; font-weight: 800;
+    text-transform: uppercase; letter-spacing: .6px;
+    color: var(--text-muted); margin-bottom: 5px;
+  }
+  .room-card {
+    display: flex; flex-direction: column; height: 100%;
+    background: var(--bg-1); border: 1px solid var(--border);
+    border-radius: 18px; overflow: hidden;
+    box-shadow: 0 4px 18px rgba(2, 8, 23, .04);
+    transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+  }
+  .room-card:hover { transform: translateY(-4px); border-color: var(--blue); box-shadow: 0 14px 30px rgba(2, 8, 23, .1); }
+  .room-card-media { position: relative; height: 180px; overflow: hidden; background: var(--bg-2); }
+  .room-card-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .room-badge {
+    position: absolute; top: 12px; inset-inline-start: 12px;
+    background: rgba(15, 23, 42, .74); color: #fff;
+    font-size: .68rem; font-weight: 700; letter-spacing: .4px;
+    padding: 4px 10px; border-radius: 99px;
+  }
+  .room-featured {
+    position: absolute; top: 12px; inset-inline-end: 12px;
+    background: var(--amber); color: #1F2937;
+    font-size: .66rem; font-weight: 800; padding: 4px 9px; border-radius: 99px;
+  }
+  .room-card-body { display: flex; flex-direction: column; flex: 1 1 auto; padding: 18px; gap: 8px; }
+  .room-card-title { font-family: var(--ff-head); font-size: 1.06rem; font-weight: 800; color: var(--text-h); margin: 0; line-height: 1.35; }
+  .room-card-meta { display: flex; flex-wrap: wrap; gap: 10px; font-size: .76rem; color: var(--text-muted); font-weight: 600; }
+  .room-airline {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: .76rem; font-weight: 700; color: var(--text-p);
+  }
+  .room-airline img { height: 22px; width: auto; max-width: 82px; object-fit: contain; }
+  .room-price-row { margin-top: 2px; }
+  .room-price { font-family: var(--ff-head); font-size: 1.35rem; font-weight: 900; color: var(--blue); }
+  .room-vat-note { font-size: .68rem; color: var(--text-muted); }
+  .room-card-actions { display: grid; gap: 8px; margin-top: auto; padding-top: 10px; }
+  .room-card-actions-row { display: flex; gap: 8px; }
+  .room-card-actions a,
+  .room-card-actions button {
+    flex: 1 1 0;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 9px 10px; font-size: .78rem; font-weight: 700;
+    border-radius: 10px; text-decoration: none; cursor: pointer;
+  }
+  .room-quick-spec {
+    width: 100%;
+    background: var(--bg-2); border: 1px solid var(--border);
+    color: var(--text-p);
+  }
+  .room-quick-spec:hover { border-color: var(--blue); color: var(--blue); }
+  .room-empty {
+    text-align: center; color: var(--text-muted);
+    padding: 34px 18px; border: 1px dashed var(--border);
+    border-radius: 16px; background: var(--bg-1);
+  }
+  .room-modal { position: fixed; inset: 0; z-index: 2100; display: flex; align-items: center; justify-content: center; padding: 18px; }
+  .room-modal[hidden] { display: none !important; }
+  .room-modal-backdrop { position: absolute; inset: 0; background: rgba(2, 8, 23, .64); backdrop-filter: blur(3px); }
+  .room-modal-dialog {
+    position: relative; z-index: 1;
+    width: 100%; max-width: 760px; max-height: 90vh; overflow-y: auto;
+    background: var(--bg-1); border: 1px solid var(--border);
+    border-radius: 20px; padding: 24px;
+    box-shadow: 0 28px 70px rgba(2, 8, 23, .3);
+  }
+  .room-modal-close {
+    position: absolute; top: 14px; inset-inline-end: 14px;
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 1px solid var(--border); background: var(--bg-2);
+    color: var(--text-p); cursor: pointer; z-index: 2;
+  }
+  .room-modal-close:hover { border-color: var(--blue); color: var(--blue); }
+  .room-modal-hero { height: 190px; border-radius: 14px; overflow: hidden; background: var(--bg-2); margin-bottom: 16px; }
+  .room-modal-hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .room-spec-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 14px 0; }
+  .room-spec-item { padding: 10px 12px; border-radius: 10px; background: var(--bg-2); border: 1px solid var(--border); }
+  .room-spec-label { font-size: .66rem; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; color: var(--text-muted); }
+  .room-spec-value { font-size: .86rem; font-weight: 700; color: var(--text-h); margin-top: 2px; }
+  .room-modal-price { display: grid; gap: 8px; padding: 14px 16px; border-radius: 12px; background: var(--bg-2); border: 1px solid var(--border); font-size: .86rem; }
+  .room-modal-price-row { display: flex; justify-content: space-between; gap: 12px; color: var(--text-p); }
+  .room-modal-price-row.total { padding-top: 10px; border-top: 1px dashed var(--border); font-weight: 800; color: var(--text-h); }
+  .room-modal-price-row.total strong { color: var(--blue); }
+  .room-highlights { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  .room-highlights li { display: flex; gap: 8px; align-items: flex-start; font-size: .85rem; color: var(--text-p); }
+  .room-highlights li i { color: var(--green); margin-top: 3px; }
+  .room-modal-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+  .room-modal-actions a { flex: 1 1 160px; justify-content: center; text-align: center; padding: 11px 16px; border-radius: 11px; text-decoration: none; }
+  @media (max-width: 767.98px) {
+    .room-filters { grid-template-columns: 1fr; }
+    .room-spec-grid { grid-template-columns: 1fr; }
+  }
+</style>
+
+<section class="section-py bg-2" style="min-height: 100vh; padding-top: calc(var(--nav-h) + 40px);">
+  <div class="container-xl">
+
+    <div class="sec-header text-center mb-4">
+      <span class="tag reveal"><i class="fas fa-box-open" aria-hidden="true"></i> <span data-i18n="room.tag">Live Catalog</span></span>
+      <h1 class="sec-title reveal d1" data-i18n="room.title">Product Room &amp; Package Explorer</h1>
+      <p class="sec-sub reveal d2 mx-auto" data-i18n="room.sub">Browse live packages, flights, hotels, Umrah journeys, and seasonal offers — all priced with 15% VAT included.</p>
+    </div>
+
+    <div class="room-toolbar mb-4 reveal">
+      <div class="room-pills" role="group" aria-label="Filter by category" data-i18n-aria-label="room.filterLabel">
+        <button type="button" class="room-pill is-active" data-filter="all" data-i18n="room.cat.all">All</button>
+        <button type="button" class="room-pill" data-filter="package" data-i18n="room.cat.package">Packages</button>
+        <button type="button" class="room-pill" data-filter="flight" data-i18n="room.cat.flight">Flights</button>
+        <button type="button" class="room-pill" data-filter="hotel" data-i18n="room.cat.hotel">Hotels</button>
+        <button type="button" class="room-pill" data-filter="umrah" data-i18n="room.cat.umrah">Umrah</button>
+        <button type="button" class="room-pill" data-filter="offer" data-i18n="room.cat.offer">Offers</button>
+      </div>
+
+      <div class="room-filters">
+        <div>
+          <label class="room-field-label" for="room-search" data-i18n="room.searchLabel">Search destinations</label>
+          <div class="position-relative">
+            <i class="fas fa-magnifying-glass position-absolute" style="inset-inline-start: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: .8rem;" aria-hidden="true"></i>
+            <input type="search" id="room-search" class="form-control" style="padding-inline-start: 34px;" autocomplete="off"
+                   placeholder="Search destination, title, or airline…" data-i18n-placeholder="room.searchPlaceholder">
+          </div>
+        </div>
+        <div>
+          <label class="room-field-label" for="room-budget" data-i18n="room.budgetLabel">Max budget (SAR)</label>
+          <input type="number" id="room-budget" class="form-control" min="0" step="100"
+                 placeholder="Any budget" data-i18n-placeholder="room.budgetPlaceholder">
+        </div>
+        <div>
+          <label class="room-field-label" for="room-sort" data-i18n="room.sortLabel">Sort results</label>
+          <select id="room-sort" class="form-select">
+            <option value="featured" data-i18n="room.sort.featured">Featured first</option>
+            <option value="priceAsc" data-i18n="room.sort.priceAsc">Price: low to high</option>
+            <option value="priceDesc" data-i18n="room.sort.priceDesc">Price: high to low</option>
+            <option value="duration" data-i18n="room.sort.duration">Shortest duration</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3" style="gap: 12px;">
+      <p class="mb-0" id="room-summary" style="font-size: .85rem; font-weight: 700; color: var(--text-muted);" aria-live="polite"></p>
+      <a href="/packages_pricing/" class="small fw-semibold" style="color: var(--blue); text-decoration: none;">
+        <i class="fas fa-tags me-1" aria-hidden="true"></i>
+        <span data-i18n="room.compareLink">Compare pricing plans</span>
+      </a>
+    </div>
+
+    <div id="room-grid" class="row g-4" aria-live="polite">
+      <div class="col-12">
+        <div class="room-empty">
+          <i class="fas fa-spinner fa-spin me-2" aria-hidden="true"></i>
+          <span data-i18n="room.loading">Loading live catalog…</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="room-empty" style="display: none;" class="mt-2">
+      <div class="room-empty">
+        <i class="fas fa-plane-circle-xmark mb-3" style="font-size: 1.8rem; color: var(--amber);" aria-hidden="true"></i>
+        <h2 class="h5 fw-bold" style="color: var(--text-h);" data-i18n="room.empty.title">No matching trips found</h2>
+        <p style="font-size: .88rem;" data-i18n="room.empty.desc">Try a different destination, category, or budget.</p>
+        <button type="button" id="room-reset" class="btn-blue" style="padding: 10px 22px; justify-content: center;">
+          <i class="fas fa-rotate-left me-2" aria-hidden="true"></i>
+          <span data-i18n="room.empty.reset">Reset filters</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- QUICK-SPEC MODAL -->
+<div id="room-modal" class="room-modal" hidden role="dialog" aria-modal="true" aria-labelledby="room-modal-title" data-i18n-aria-label="room.modal.title">
+  <div class="room-modal-backdrop" data-room-modal-close></div>
+  <div class="room-modal-dialog" role="document">
+    <button type="button" id="room-modal-close" class="room-modal-close" aria-label="Close quick specifications" data-i18n-aria-label="room.modal.close">
+      <i class="fas fa-times" aria-hidden="true"></i>
+    </button>
+    <div id="room-modal-body"></div>
+  </div>
+</div>

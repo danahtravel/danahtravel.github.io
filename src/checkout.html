@@ -1,0 +1,301 @@
+---
+layout: base.njk
+title: Secure Checkout | Danah Travel & Tourism
+description: Review your package and pay securely through the single active SNB ePay gateway.
+pageScript: /assets/js/checkout-client.js
+includeHomepageScript: false
+---
+
+<style>
+  .gateway-selector { display: grid; gap: 10px; }
+  .gateway-option {
+    position: relative;
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px;
+    background: var(--bg-1);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    transition: border-color .2s ease, background .2s ease, box-shadow .2s ease;
+  }
+  .gateway-option.is-selected { border-color: var(--blue); background: var(--blue-xlight); box-shadow: 0 4px 14px rgba(59, 130, 246, .10); }
+  .gateway-mark {
+    flex: 0 0 34px; width: 34px; height: 34px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(59, 130, 246, .12); color: var(--blue); font-size: .9rem;
+  }
+  .gateway-copy { display: flex; flex-direction: column; line-height: 1.3; flex: 1 1 auto; }
+  .gateway-name { font-weight: 700; font-size: .9rem; color: var(--text-h); }
+  .gateway-desc { font-size: .75rem; color: var(--text-muted); }
+  .gateway-note { font-size: .72rem; color: var(--text-muted); margin: 8px 0 0; }
+  .gateway-single { display: grid; gap: 10px; }
+
+  .payment-badges {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px 14px;
+    background: var(--bg-1);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .payment-badges img { height: 20px; width: auto; max-width: 96px; object-fit: contain; display: block; }
+  .payment-badges .badge-snb { height: 24px; max-width: 108px; }
+
+  .checkout-ack {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    margin: 14px 0 12px;
+    background: var(--bg-1);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-size: .78rem;
+    line-height: 1.65;
+    color: var(--text-p);
+    cursor: pointer;
+  }
+  .checkout-ack .form-check-input { margin-top: 3px; flex-shrink: 0; }
+  .checkout-ack a { color: var(--blue-dark); font-weight: 700; text-decoration: underline; }
+  .checkout-ack.is-invalid { border-color: var(--red); box-shadow: 0 0 0 3px rgba(239, 68, 68, .10); }
+  .checkout-sla { font-size: .74rem; color: var(--text-muted); line-height: 1.6; margin: 10px 0 0; }
+  .checkout-disclaimer { font-size: .7rem; color: var(--text-muted); line-height: 1.55; margin: 12px 0 0; }
+</style>
+
+<!-- ============================================================
+     PRODUCTION CHECKOUT — SINGLE ACTIVE GATEWAY (SNB ePay)
+     Entry: /checkout/?cartId=<id>&collection=products&qty=2
+     The browser never sends an amount — the backend prices the
+     order from Firestore (zero-trust). Only the single gateway
+     returned by GET /api/payments/config is rendered (Clause 8-12).
+============================================================ -->
+<section id="checkout" class="section-py bg-2" style="min-height: 100vh; padding-top: 140px;">
+  <div class="container-xl">
+
+    <div class="sec-header text-center mb-5">
+      <span class="tag reveal"><i class="fas fa-lock" aria-hidden="true"></i> <span data-i18n="checkout.page.tag">Secure Checkout</span></span>
+      <h1 class="sec-title reveal d1" data-i18n="checkout.page.title">Complete Your Booking</h1>
+      <p class="text-muted reveal d2 mx-auto" style="max-width: 680px;" data-i18n="checkout.page.sub">
+        Review your package, confirm the number of travellers, then pay securely in SAR through SNB ePay (Saudi National Bank) on a hosted payment page.
+      </p>
+    </div>
+
+    <!-- Missing / malformed entry link -->
+    <div id="checkout-missing" class="row justify-content-center mb-4" style="display: none;">
+      <div class="col-lg-7">
+        <div class="glass-card p-4 text-center" style="background: var(--bg-2); border: 1px solid var(--border); border-radius: 20px;">
+          <i class="fas fa-triangle-exclamation mb-3" style="font-size: 2rem; color: var(--amber);" aria-hidden="true"></i>
+          <h2 class="h5 fw-bold" data-i18n="checkout.missing.title">No package selected</h2>
+          <p class="text-muted mb-3" data-i18n="checkout.missing.desc">
+            This checkout link is missing a package reference. Please choose a package first and try again.
+          </p>
+          <a href="/packages_pricing/" class="btn-blue" style="justify-content: center;">
+            <i class="fas fa-box-open me-2" aria-hidden="true"></i>
+            <span data-i18n="checkout.missing.cta">Browse packages</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div id="checkout-body" class="row g-4 justify-content-center">
+
+      <!-- LEFT: PACKAGE SUMMARY -->
+      <div class="col-lg-7 reveal-left">
+        <div class="glass-card p-4 h-100" style="background: var(--bg-2); border: 1px solid var(--border); border-radius: 20px;">
+          <h2 class="h5 fw-bold mb-4" style="font-family: var(--ff-head);">
+            <i class="fas fa-suitcase-rolling me-2" style="color: var(--blue);" aria-hidden="true"></i>
+            <span data-i18n="checkout.packageDetails">Package Details</span>
+          </h2>
+
+          <div id="package-loading" class="text-center py-5">
+            <div class="spinner-border mb-3" style="color: var(--blue);" role="status" aria-hidden="true"></div>
+            <p class="text-muted mb-0" data-i18n="checkout.loading">Loading package details…</p>
+          </div>
+
+          <div id="package-card" style="display: none;">
+            <div class="d-flex align-items-start gap-3 mb-4">
+              <img id="package-image" src="/media/images/logos/logo.svg" alt=""
+                   style="width: 88px; height: 88px; object-fit: cover; border-radius: 14px; border: 1px solid var(--border); background: var(--bg-1); padding: 6px;">
+              <div class="flex-grow-1">
+                <h3 id="package-title" class="h5 fw-bold mb-1" style="font-family: var(--ff-head); color: var(--text-h);">—</h3>
+                <p id="package-meta" class="mb-0 small" style="color: var(--text-muted);">—</p>
+              </div>
+            </div>
+
+            <ul class="price-list" style="padding: 0; list-style: none;">
+              <li class="mb-2"><i class="fas fa-shield-halved me-2" style="color: var(--blue);" aria-hidden="true"></i>
+                <span data-i18n="checkout.bullet.price">Amount verified server-side against our Firestore catalogue</span></li>
+              <li class="mb-2"><i class="fas fa-credit-card me-2" style="color: var(--blue);" aria-hidden="true"></i>
+                <span data-i18n="checkout.bullet.gateway">Single active gateway: SNB ePay (Saudi National Bank) Hosted Checkout with mada, Visa and Mastercard</span></li>
+              <li class="mb-2"><i class="fas fa-envelope-circle-check me-2" style="color: var(--blue);" aria-hidden="true"></i>
+                <span data-i18n="checkout.bullet.receipt">Invoice and booking confirmation sent to your registered email</span></li>
+              <li><i class="fas fa-headset me-2" style="color: var(--blue);" aria-hidden="true"></i>
+                <span data-i18n="checkout.bullet.support">Danah concierge support around the clock — inquiries answered within 7 business days</span></li>
+            </ul>
+
+            <p class="checkout-sla" data-i18n="checkout.fulfillmentNote">
+              E-ticket / hotel voucher delivery: issued instantly to within 24 hours after payment confirmation. All prices and settlements are in Saudi Riyals (SAR) with no extra gateway surcharge.
+            </p>
+          </div>
+
+          <div id="package-fallback" style="display: none;">
+            <div class="p-3 rounded" style="background: rgba(245,158,11,.08); border: 1px dashed var(--amber);">
+              <p class="mb-0 small" style="color: var(--text-p);" data-i18n="checkout.unavailable">
+                Package details could not be loaded in this browser. You can still continue — the final amount is calculated and verified on our servers before the invoice is created.
+              </p>
+            </div>
+          </div>
+
+          <div class="mt-4">
+            <a href="/packages_pricing/" class="small fw-semibold" style="color: var(--blue); text-decoration: none;">
+              <i class="fas fa-arrow-left me-1" aria-hidden="true"></i>
+              <span data-i18n="checkout.backToPackages">Back to packages</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: ORDER SUMMARY + PAY -->
+      <div class="col-lg-5 reveal-right">
+        <div class="booking-wrap p-4" style="background: var(--bg-2); border: 1px solid var(--border); border-radius: 20px;">
+          <h2 class="h5 fw-bold mb-4 pb-3" style="font-family: var(--ff-head); border-bottom: 1px solid var(--border);">
+            <span data-i18n="checkout.summaryTitle">Order Summary</span>
+          </h2>
+
+          <div class="d-flex justify-content-between align-items-start mb-3" style="gap: 16px; font-size: .9rem;">
+            <span style="color: var(--text-p);" data-i18n="checkout.packageLabel">Package</span>
+            <span id="summary-package" class="fw-semibold text-end" style="color: var(--text-h); max-width: 60%;">—</span>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center mb-3" style="font-size: .9rem;">
+            <span style="color: var(--text-p);" data-i18n="checkout.unitPrice">Price per passenger</span>
+            <span id="summary-unit" class="fw-semibold" style="color: var(--text-h);">—</span>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <label for="passenger-qty" class="mb-0" style="color: var(--text-p); font-size: .9rem;" data-i18n="checkout.passengers">Passengers</label>
+            <select id="passenger-qty" class="form-select w-auto" aria-label="Number of passengers"
+                    style="background: var(--bg-1); border: 1px solid var(--border); color: var(--text-h); font-weight: 600; cursor: pointer;">
+              <option value="1" data-i18n="checkout.pax.1">1 passenger</option>
+              <option value="2" data-i18n="checkout.pax.2">2 passengers</option>
+              <option value="3" data-i18n="checkout.pax.3">3 passengers</option>
+              <option value="4" data-i18n="checkout.pax.4">4 passengers</option>
+              <option value="5" data-i18n="checkout.pax.5">5 passengers</option>
+              <option value="6" data-i18n="checkout.pax.6">6 passengers</option>
+              <option value="7" data-i18n="checkout.pax.7">7 passengers</option>
+              <option value="8" data-i18n="checkout.pax.8">8 passengers</option>
+              <option value="9" data-i18n="checkout.pax.9">9 passengers</option>
+              <option value="10" data-i18n="checkout.pax.10">10 passengers</option>
+            </select>
+          </div>
+
+          <div class="d-flex justify-content-between mt-4 pt-3" style="border-top: 1px dashed var(--border); font-size: 1.15rem;">
+            <span class="fw-bold" style="color: var(--text-h);" data-i18n="checkout.estimatedTotal">Estimated total</span>
+            <span id="summary-total" class="fw-bold" style="color: var(--blue);">—</span>
+          </div>
+
+          <p class="mt-2 mb-3" style="font-size: .75rem; color: var(--text-muted);" data-i18n="checkout.amountNote">
+            The final charge is recalculated and verified on our servers in SAR before your gateway creates the invoice. No minimum order amount applies to mada and no gateway surcharge is added.
+          </p>
+
+          <!-- SINGLE ACTIVE PAYMENT GATEWAY -->
+          <div class="mb-3">
+            <p id="gateway-label" class="mb-2" style="font-size: .9rem; color: var(--text-p);" data-i18n="checkout.gateway.title">Payment method</p>
+
+            <div id="gateway-single" class="gateway-single" role="group" aria-labelledby="gateway-label">
+              <div id="gateway-active-card" class="gateway-option is-selected" data-gateway="moyasar_psp" aria-live="polite">
+                <span class="gateway-mark" aria-hidden="true"><i class="fas fa-shield-halved" id="gateway-active-icon"></i></span>
+                <span class="gateway-copy">
+                  <span class="gateway-name" id="gateway-active-name" data-i18n="checkout.gateway.activeMoyasar">Moyasar — SNB ePay PSP</span>
+                  <span class="gateway-desc" id="gateway-active-desc" data-i18n="checkout.gateway.activeMoyasarDesc">mada · Visa · Mastercard · 3-D Secure 2 · SAR</span>
+                </span>
+              </div>
+
+              <div class="payment-badges" id="checkout-payment-badges" role="group" aria-label="Supported payment methods" data-i18n-aria-label="checkout.badgesAria">
+                <img src="/media/images/logos/pay-mada.svg.png" alt="mada" title="mada" loading="lazy">
+                <img src="/media/images/logos/pay-visa.svg" alt="Visa" title="Visa" loading="lazy">
+                <img src="/media/images/logos/pay-mastercard.svg" alt="Mastercard" title="Mastercard" loading="lazy">
+                <img class="badge-snb" src="/media/images/logos/pay-snb.svg" alt="SNB ePay — Saudi National Bank" title="SNB ePay — Saudi National Bank" data-i18n-alt="checkout.badge.snb" loading="lazy">
+              </div>
+
+              <p class="gateway-note" data-i18n="checkout.gateway.singleNote">
+                One payment gateway is active at a time. Payments are processed in SAR on the gateway's hosted page — Danah never sees or stores your card number or CVV.
+              </p>
+            </div>
+          </div>
+
+          <!-- MANDATORY PRE-PAYMENT ACKNOWLEDGMENT (Clauses 2-7 & 6-1) -->
+          <label class="checkout-ack" id="checkout-ack-label" for="checkout-ack-check">
+            <input type="checkbox" id="checkout-ack-check" class="form-check-input" required aria-describedby="checkout-ack-desc">
+            <span id="checkout-ack-desc" data-i18n-html="checkout.ack.label">
+              I have read and agree to the <a href="/payment_policy/" target="_blank" rel="noopener">Payment Policy</a> and <a href="/refund-policy/" target="_blank" rel="noopener">Cancellation &amp; Refund Policy</a>. I understand that my e-ticket/voucher is issued instantly to within 24 hours after payment confirmation, and that refunds are processed only to the original payment card through the payment gateway.
+            </span>
+          </label>
+
+          <button id="pay-btn" type="button" class="btn-blue w-100 py-3" disabled
+                  style="justify-content: center; font-size: 1.05rem; border-radius: 12px;">
+            <i class="fas fa-lock me-2" aria-hidden="true"></i>
+            <span id="pay-btn-label" data-i18n="checkout.payBtn">Continue to secure payment</span>
+          </button>
+
+          <div id="checkout-msg" class="form-msg mt-3" style="display: none;" role="alert" aria-live="polite"></div>
+
+          <div class="text-center mt-4">
+            <p class="mb-2" style="font-size: .75rem; color: var(--text-muted);">
+              <i class="fas fa-shield-halved me-1" aria-hidden="true"></i>
+              <span data-i18n="checkout.secureByMoyasar">Payments processed securely by SNB ePay (Saudi National Bank) via hosted checkout</span>
+            </p>
+            <div class="payment-badges" style="justify-content: center;">
+              <img src="/media/images/logos/pay-mada.svg.png" alt="mada" title="mada" loading="lazy">
+              <img src="/media/images/logos/pay-visa.svg" alt="Visa" title="Visa" loading="lazy">
+              <img src="/media/images/logos/pay-mastercard.svg" alt="Mastercard" title="Mastercard" loading="lazy">
+              <img class="badge-snb" src="/media/images/logos/pay-snb.svg" alt="SNB ePay — Saudi National Bank" title="SNB ePay — Saudi National Bank" loading="lazy">
+            </div>
+            <p class="checkout-disclaimer" data-i18n="checkout.snbDisclaimer">
+              Saudi National Bank (SNB) acts solely as the electronic payment gateway provider and does not endorse or guarantee travel products or services.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WHAT HAPPENS NEXT -->
+    <div id="checkout-trust" class="row mt-5 pt-4 reveal" style="border-top: 1px solid var(--border);">
+      <div class="col-12">
+        <h2 class="h5 text-center mb-4" style="font-family: var(--ff-head);" data-i18n="checkout.trust.title">What happens after you pay?</h2>
+      </div>
+
+      <div class="col-md-4 mb-4">
+        <div class="glass-card p-4 text-center h-100" style="background: var(--bg-2); border: 1px solid var(--border); border-radius: 20px;">
+          <div style="width: 48px; height: 48px; border-radius: 50%; background: rgba(59,130,246,.1); color: var(--blue); display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; font-size: 1.4rem;">
+            <i class="fas fa-lock" aria-hidden="true"></i>
+          </div>
+          <h3 class="h6 fw-bold" style="font-family: var(--ff-head);" data-i18n="checkout.trust.gateway.title">1. Hosted payment</h3>
+          <p class="mb-0" style="font-size: .85rem; color: var(--text-muted);" data-i18n="checkout.trust.gateway.desc">You complete the payment on SNB ePay's hosted page with 3-D Secure 2. Danah never sees or stores your card details (PCI DSS SAQ-A).</p>
+        </div>
+      </div>
+
+      <div class="col-md-4 mb-4">
+        <div class="glass-card p-4 text-center h-100" style="background: var(--bg-2); border: 1px solid var(--border); border-radius: 20px;">
+          <div style="width: 48px; height: 48px; border-radius: 50%; background: rgba(16,185,129,.1); color: #10b981; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; font-size: 1.4rem;">
+            <i class="fas fa-server" aria-hidden="true"></i>
+          </div>
+          <h3 class="h6 fw-bold" style="font-family: var(--ff-head);" data-i18n="checkout.trust.verify.title">2. Ledger verification</h3>
+          <p class="mb-0" style="font-size: .85rem; color: var(--text-muted);" data-i18n="checkout.trust.verify.desc">Our backend verifies the transaction directly with the gateway before any booking is marked as paid.</p>
+        </div>
+      </div>
+
+      <div class="col-md-4 mb-4">
+        <div class="glass-card p-4 text-center h-100" style="background: var(--bg-2); border: 1px solid var(--border); border-radius: 20px;">
+          <div style="width: 48px; height: 48px; border-radius: 50%; background: rgba(245,158,11,.1); color: var(--amber); display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; font-size: 1.4rem;">
+            <i class="fas fa-ticket" aria-hidden="true"></i>
+          </div>
+          <h3 class="h6 fw-bold" style="font-family: var(--ff-head);" data-i18n="checkout.trust.ticket.title">3. Confirmation</h3>
+          <p class="mb-0" style="font-size: .85rem; color: var(--text-muted);" data-i18n="checkout.trust.ticket.desc">Your e-ticket or voucher is issued instantly to within 24 hours, and your invoice and booking confirmation appear in your account and arrive by email.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>

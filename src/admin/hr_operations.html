@@ -1,0 +1,95 @@
+---
+layout: admin/base.njk
+title: Danah | HR & Staff Operations
+permalink: /admin/hr_operations/
+pageScript: /admin/js/hr-operations-page.js
+---
+
+      
+      <div class="page-head">
+        <div>
+          <!-- SUGGESTED SOLUTION -->
+			<h1 data-i18n="admin.hr.title">HR Operations & Task Command</h1>
+			<div class="breadcrumb">
+			  <span data-i18n="admin.breadcrumb.admin">Admin</span> <span class="sep">/</span> 
+			  <span data-i18n="admin.breadcrumb.hr">HR</span> <span class="sep">/</span> 
+			  <span class="current" data-i18n="admin.breadcrumb.cmd">Command Center</span>
+			</div>
+        </div>
+      </div>
+
+      <!-- TABS FOR HR SECTORS -->
+      <div class="tab-strip mb-4" id="hr-tabs">
+		  <button class="t-tab on" data-target="panel-tasks" data-i18n="admin.hr.tabs.dispatch">Support & Booking Dispatch</button>
+		  <button class="t-tab" data-target="panel-audit" data-i18n="admin.hr.tabs.audit">Immutable Audit Trail</button>
+		  <button class="t-tab" data-target="panel-ats" data-i18n="admin.hr.tabs.candidates">Candidate Pipeline</button>
+	  </div>
+
+      <!-- PANEL 1: TASKS & DISPATCH -->
+      <div class="hr-panel" id="panel-tasks">
+        <div class="ops-card">
+          <div class="ops-head"><div class="section-head">Unassigned & Active Workloads</div></div>
+          <div class="table-responsive">
+            <table class="table-admin">
+              <thead>
+                <tr>
+                  <th>Type / ID</th>
+                  <th>Client / Contact</th>
+                  <th>Assigned Staff</th>
+                  <th>Status</th>
+                  <th class="text-end">Command Action</th>
+                </tr>
+              </thead>
+              <tbody id="tasks-tbody">
+                <tr><td colspan="5" class="text-center py-4">Loading operational queue...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL 2: AUDIT TRAIL -->
+      <div class="hr-panel" id="panel-audit" style="display:none;">
+        <div class="ops-card">
+          <div class="ops-head"><div class="section-head">Staff Telemetry & Action Ledger</div></div>
+          <div class="table-responsive">
+            <table class="table-admin">
+              <thead>
+                <tr>
+                  <th>Actor</th>
+                  <th>Action</th>
+                  <th>Target Resource</th>
+                  <th>Timestamp</th>
+                </tr>
+              </thead>
+              <tbody id="audit-tbody">
+                <tr><td colspan="4" class="text-center py-4">Loading telemetry logs...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL 3: ATS / CANDIDATES -->
+      <div class="hr-panel" id="panel-ats" style="display:none;">
+        <div class="ops-card">
+          <div class="ops-head"><div class="section-head">Incoming Freelancer & Staff Applications</div></div>
+          <div class="table-responsive">
+            <table class="table-admin">
+              <thead>
+                <tr>
+                  <th>Applicant Name</th>
+                  <th>Email</th>
+                  <th>Category</th>
+                  <th>Status</th>
+                  <th class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="ats-tbody">
+                <tr><td colspan="5" class="text-center py-4">Loading candidate pipeline...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+

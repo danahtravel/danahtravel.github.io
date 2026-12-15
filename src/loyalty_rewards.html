@@ -1,0 +1,161 @@
+---
+layout: base.njk
+title: Danah Rewards | Danah Travel & Tourism
+description: Track your Danah Points balance, tier progress, and redeem vouchers for flights, lounges, and hotel upgrades.
+pageScript: /assets/js/loyalty-rewards-client.js
+includeHomepageScript: false
+---
+
+<!-- ============================================================
+     TRAVELER PORTAL — DANAH REWARDS
+     Reads users/{uid}.danahpoints and rewards_transactions.
+     Redemptions are logged as requests that /admin/reward_admin/
+     issues and settles.
+============================================================ -->
+<section class="section-py bg-2" style="min-height: 100vh; padding-top: calc(var(--nav-h) + 40px);">
+  <div class="container-xl">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+      <div>
+        <span class="tag mb-2"><i class="fas fa-coins" aria-hidden="true"></i> <span data-i18n="portal.tag">Traveler Portal</span></span>
+        <h1 class="sec-title mb-1" style="font-size: 2rem;" data-i18n="loyalty.title">Danah Rewards</h1>
+        <p class="mb-0" style="color: var(--text-muted); font-size: .9rem;" data-i18n="loyalty.sub">
+          Earn points on every booking and turn them into real travel perks.
+        </p>
+      </div>
+      <a href="/my_bookings/" class="btn-outline" style="padding: 10px 20px; font-size: .82rem;">
+        <i class="fas fa-arrow-left me-1" aria-hidden="true"></i>
+        <span data-i18n="portal.nav.bookings">Bookings</span>
+      </a>
+    </div>
+
+    <nav class="d-flex flex-wrap gap-2 mb-4" aria-label="Traveler portal">
+      <a href="/my_bookings/" class="btn-outline" style="padding:8px 16px;font-size:.8rem;"><i class="fas fa-ticket me-1" aria-hidden="true"></i><span data-i18n="portal.nav.bookings">Bookings</span></a>
+      <a href="/document_vault/" class="btn-outline" style="padding:8px 16px;font-size:.8rem;"><i class="fas fa-shield-halved me-1" aria-hidden="true"></i><span data-i18n="portal.nav.vault">Documents</span></a>
+      <a href="/loyalty_rewards/" class="btn-blue" style="padding:8px 16px;font-size:.8rem;"><i class="fas fa-coins me-1" aria-hidden="true"></i><span data-i18n="portal.nav.rewards">Rewards</span></a>
+      <a href="/profile_settings/" class="btn-outline" style="padding:8px 16px;font-size:.8rem;"><i class="fas fa-user-gear me-1" aria-hidden="true"></i><span data-i18n="portal.nav.profile">Profile</span></a>
+    </nav>
+
+    <div id="loyalty-alert" class="form-msg mb-4" style="display:none;" role="alert" aria-live="polite"></div>
+
+    <!-- BALANCE + TIER -->
+    <div class="row g-4 mb-4">
+      <div class="col-lg-4">
+        <div class="glass-card p-4 text-center h-100" style="background: linear-gradient(135deg, #0B1426, #1A3A8A); border: 1px solid var(--border); border-radius: 20px; color: #fff;">
+          <i class="fas fa-coins fa-2x mb-2" style="color: #FCD34D;" aria-hidden="true"></i>
+          <div style="font-size: .72rem; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; opacity: .8;" data-i18n="loyalty.balanceLabel">Your balance</div>
+          <div id="loyalty-balance" style="font-family: var(--ff-head); font-size: 2.6rem; font-weight: 900; line-height: 1.1;">0</div>
+          <div style="font-size: .8rem; opacity: .72;" data-i18n="loyalty.points">Danah Points</div>
+          <div class="mt-3">
+            <span id="loyalty-tier-badge" style="display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);padding:5px 14px;border-radius:99px;font-size:.75rem;font-weight:800;">
+              <i class="fas fa-crown" aria-hidden="true"></i> <span id="loyalty-tier-name">Explorer</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-8">
+        <div class="glass-card p-4 h-100" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 20px;">
+          <h2 class="h6 fw-bold mb-3" style="font-family: var(--ff-head);" data-i18n="loyalty.tierProgress">Tier progress</h2>
+
+          <div class="d-flex justify-content-between mb-2" style="font-size:.82rem;">
+            <span id="loyalty-tier-current" style="font-weight:700;color:var(--text-h);">Explorer</span>
+            <span id="loyalty-tier-next" style="font-weight:700;color:var(--text-muted);">Gold</span>
+          </div>
+
+          <div class="progress" style="height: 12px; border-radius: 99px; background: var(--bg-2);" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="loyalty-progress-wrap">
+            <div id="loyalty-progress" class="progress-bar" style="width: 0%; background: linear-gradient(90deg, var(--amber), #F97316); border-radius: 99px;"></div>
+          </div>
+
+          <p id="loyalty-next-note" class="mt-2 mb-0" style="font-size:.8rem;color:var(--text-muted);">—</p>
+
+          <div class="row g-3 mt-3">
+            <div class="col-4 text-center">
+              <div style="font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--text-muted);" data-i18n="loyalty.stat.earned">Earned</div>
+              <div id="loyalty-stat-earned" style="font-family:var(--ff-head);font-size:1.2rem;font-weight:900;color:var(--text-h);">0</div>
+            </div>
+            <div class="col-4 text-center">
+              <div style="font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--text-muted);" data-i18n="loyalty.stat.redeemed">Redeemed</div>
+              <div id="loyalty-stat-redeemed" style="font-family:var(--ff-head);font-size:1.2rem;font-weight:900;color:var(--text-h);">0</div>
+            </div>
+            <div class="col-4 text-center">
+              <div style="font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--text-muted);" data-i18n="loyalty.stat.tx">Activity</div>
+              <div id="loyalty-stat-tx" style="font-family:var(--ff-head);font-size:1.2rem;font-weight:900;color:var(--text-h);">0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VOUCHERS -->
+    <h2 class="h5 fw-bold mb-3" style="font-family: var(--ff-head);" data-i18n="loyalty.catalogue">Redeem your points</h2>
+    <div class="row g-4 mb-5" id="loyalty-catalogue">
+      <div class="col-md-4">
+        <div class="glass-card p-4 text-center h-100" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 20px;">
+          <i class="fas fa-plane-departure fa-2x mb-2" style="color: var(--blue);" aria-hidden="true"></i>
+          <h3 class="h6 fw-bold" style="color: var(--text-h);" data-i18n="loyalty.v1.title">10% Flight Discount</h3>
+          <p style="font-size:.8rem;color:var(--text-muted);" data-i18n="loyalty.v1.desc">Save on your next booking</p>
+          <div style="font-weight:800;color:var(--amber);margin-bottom:10px;" data-i18n="loyalty.v1.cost">2,500 points</div>
+          <button type="button" class="btn-blue w-100 redeem-btn" data-voucher="flight_discount" data-cost="2500" style="padding:8px;justify-content:center;">
+            <span data-i18n="loyalty.redeem">Redeem</span>
+          </button>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="glass-card p-4 text-center h-100" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 20px;">
+          <i class="fas fa-couch fa-2x mb-2" style="color:#7C3AED;" aria-hidden="true"></i>
+          <h3 class="h6 fw-bold" style="color: var(--text-h);" data-i18n="loyalty.v2.title">Airport Lounge Access</h3>
+          <p style="font-size:.8rem;color:var(--text-muted);" data-i18n="loyalty.v2.desc">Relax before your flight</p>
+          <div style="font-weight:800;color:var(--amber);margin-bottom:10px;" data-i18n="loyalty.v2.cost">4,000 points</div>
+          <button type="button" class="btn-blue w-100 redeem-btn" data-voucher="lounge_access" data-cost="4000" style="padding:8px;justify-content:center;">
+            <span data-i18n="loyalty.redeem">Redeem</span>
+          </button>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="glass-card p-4 text-center h-100" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 20px;">
+          <i class="fas fa-hotel fa-2x mb-2" style="color:var(--green);" aria-hidden="true"></i>
+          <h3 class="h6 fw-bold" style="color: var(--text-h);" data-i18n="loyalty.v3.title">Free Hotel Upgrade</h3>
+          <p style="font-size:.8rem;color:var(--text-muted);" data-i18n="loyalty.v3.desc">Upgrade to a suite</p>
+          <div style="font-weight:800;color:var(--amber);margin-bottom:10px;" data-i18n="loyalty.v3.cost">7,500 points</div>
+          <button type="button" class="btn-blue w-100 redeem-btn" data-voucher="hotel_upgrade" data-cost="7500" style="padding:8px;justify-content:center;">
+            <span data-i18n="loyalty.redeem">Redeem</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTORY -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2 class="h5 fw-bold mb-0" style="font-family: var(--ff-head);" data-i18n="loyalty.history">Points activity</h2>
+      <button type="button" id="loyalty-refresh" class="btn-outline" style="padding:6px 14px;font-size:.78rem;">
+        <i class="fas fa-rotate me-1" aria-hidden="true"></i><span data-i18n="loyalty.refresh">Refresh</span>
+      </button>
+    </div>
+
+    <div id="loyalty-history" class="glass-card p-4" style="background: var(--bg-1); border: 1px solid var(--border); border-radius: 20px;">
+      <div class="text-center py-4">
+        <div class="spinner-border mb-2" style="color: var(--blue);" role="status" aria-hidden="true"></div>
+        <p class="mb-0" style="color: var(--text-muted);font-size:.85rem;" data-i18n="loyalty.loading">Loading your activity…</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<style>
+  .tx-row {
+    display:flex; align-items:center; justify-content:space-between; gap:14px;
+    padding: 12px 4px; border-bottom: 1px solid var(--border);
+  }
+  .tx-row:last-child { border-bottom: none; }
+  .tx-badge {
+    width: 38px; height: 38px; border-radius: 50%; display:flex; align-items:center; justify-content:center;
+    font-size: .9rem; flex: 0 0 auto;
+  }
+  .tx-badge.earn   { background: rgba(16,185,129,.12); color: #059669; }
+  .tx-badge.redeem { background: rgba(245,158,11,.14); color: #B45309; }
+  .tx-points { font-weight: 900; font-family: var(--ff-head); }
+  .tx-points.earn { color: #059669; }
+  .tx-points.redeem { color: #B45309; }
+</style>

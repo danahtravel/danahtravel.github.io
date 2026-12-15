@@ -1,0 +1,243 @@
+---
+layout: base.njk
+title: E-Ticket &amp; Voucher | Danah Travel & Tourism
+description: Your printable Danah Travel e-ticket, itinerary voucher, and booking reference.
+pageScript: /assets/js/e-ticket-voucher-page.js
+includeHomepageScript: false
+---
+
+<!-- ============================================================
+     E-TICKET / ITINERARY VOUCHER  (?ref= or ?id=)
+     Authenticated: Itineraries & payments are owner-readable only.
+============================================================ -->
+<section class="section-py bg-2" style="min-height: 100vh; padding-top: calc(var(--nav-h) + 32px);">
+  <div class="container-xl">
+
+    <!-- LOADING -->
+    <div id="et-loading" class="text-center py-5">
+      <div class="spinner-border mb-3" style="color: var(--blue);" role="status" aria-hidden="true"></div>
+      <p class="mb-0" style="color: var(--text-muted);" data-i18n="eticket.loading">Preparing your e-ticket…</p>
+    </div>
+
+    <!-- NOT FOUND -->
+    <div id="et-missing" style="display:none;">
+      <div class="glass-card p-5 text-center mx-auto" style="max-width:560px;background:var(--bg-1);border:1px solid var(--border);border-radius:20px;">
+        <i class="fas fa-ticket-slash mb-3" style="font-size:2rem;color:var(--amber);" aria-hidden="true"></i>
+        <h1 class="h5 fw-bold" style="color:var(--text-h);" data-i18n="eticket.missing.title">Booking not found</h1>
+        <p style="color:var(--text-muted);font-size:.9rem;" data-i18n="eticket.missing.desc">
+          We could not match this reference to a booking on your account. Check the link, or open the booking from your dashboard.
+        </p>
+        <div class="d-flex flex-wrap gap-2 justify-content-center">
+          <a href="/my_bookings/" class="btn-blue" style="justify-content:center;">
+            <i class="fas fa-ticket me-2" aria-hidden="true"></i>
+            <span data-i18n="status.btn.bookings">My Bookings</span>
+          </a>
+          <a href="/booking_lookup/" class="btn-outline">
+            <i class="fas fa-magnifying-glass me-2" aria-hidden="true"></i>
+            <span data-i18n="lookup.title">Manage my booking</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- VOUCHER -->
+    <div id="et-voucher" style="display:none;">
+
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 no-print">
+        <a href="/my_bookings/" class="small fw-semibold" style="color:var(--blue);text-decoration:none;">
+          <i class="fas fa-arrow-left me-1" aria-hidden="true"></i>
+          <span data-i18n="status.btn.bookings">My Bookings</span>
+        </a>
+        <button type="button" id="et-print" class="btn-blue" style="padding:8px 20px;font-size:.82rem;">
+          <i class="fas fa-print me-2" aria-hidden="true"></i>
+          <span data-i18n="eticket.print">Print / Save as PDF</span>
+        </button>
+      </div>
+
+      <article id="et-sheet" class="voucher-sheet">
+
+        <!-- HEADER -->
+        <header class="voucher-head">
+          <div>
+            <div style="font-family:var(--ff-head);font-size:1.5rem;font-weight:900;color:#0B1426;letter-spacing:-.5px;">
+              DAN<em style="color:var(--blue);font-style:normal;">AH</em>
+            </div>
+            <div style="font-size:.72rem;color:#64748B;font-weight:700;text-transform:uppercase;letter-spacing:1.4px;">
+              <span data-i18n="eticket.docType">E-Ticket &amp; Itinerary Voucher</span>
+            </div>
+          </div>
+          <div class="text-end">
+            <div style="font-size:.66rem;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:#94A3B8;" data-i18n="mybookings.bookingRef">Booking reference</div>
+            <div id="et-ref" style="font-family:var(--ff-head);font-size:1.1rem;font-weight:900;color:var(--blue);word-break:break-all;">—</div>
+            <div id="et-status" class="voucher-status">—</div>
+          </div>
+        </header>
+
+        <!-- BARCODE -->
+        <div class="voucher-barcode-wrap">
+          <div id="et-barcode" class="voucher-barcode" role="img" aria-label="Booking barcode"></div>
+          <div id="et-barcode-text" class="voucher-barcode-text">—</div>
+        </div>
+
+        <!-- TRIP -->
+        <section class="voucher-block">
+          <h2 class="voucher-h" data-i18n="eticket.trip">Trip details</h2>
+          <div class="voucher-grid">
+            <div>
+              <div class="voucher-k" data-i18n="eticket.route">Route</div>
+              <div class="voucher-v" id="et-route">—</div>
+            </div>
+            <div>
+              <div class="voucher-k" data-i18n="eticket.airline">Airline</div>
+              <div class="voucher-v" id="et-airline">—</div>
+            </div>
+            <div>
+              <div class="voucher-k" data-i18n="eticket.flightNo">Flight number</div>
+              <div class="voucher-v" id="et-flightno">—</div>
+            </div>
+            <div>
+              <div class="voucher-k" data-i18n="eticket.cabin">Cabin class</div>
+              <div class="voucher-v" id="et-cabin">—</div>
+            </div>
+            <div>
+              <div class="voucher-k" data-i18n="eticket.date">Departure date</div>
+              <div class="voucher-v" id="et-date">—</div>
+            </div>
+            <div>
+              <div class="voucher-k" data-i18n="eticket.destination">Destination</div>
+              <div class="voucher-v" id="et-destination">—</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PASSENGERS -->
+        <section class="voucher-block">
+          <h2 class="voucher-h" data-i18n="eticket.manifest">Passenger manifest</h2>
+          <table class="voucher-table">
+            <thead>
+              <tr>
+                <th data-i18n="eticket.passenger">Passenger</th>
+                <th data-i18n="eticket.type">Type</th>
+                <th data-i18n="eticket.document">Document</th>
+              </tr>
+            </thead>
+            <tbody id="et-manifest">
+              <tr><td colspan="3" style="color:#94A3B8;">—</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- PAYMENT -->
+        <section class="voucher-block">
+          <h2 class="voucher-h" data-i18n="eticket.payment">Payment</h2>
+          <div class="voucher-grid">
+            <div>
+              <div class="voucher-k" data-i18n="status.amountLabel">Amount</div>
+              <div class="voucher-v" id="et-amount">—</div>
+            </div>
+            <div>
+              <div class="voucher-k" data-i18n="status.statusLabel">Gateway status</div>
+              <div class="voucher-v" id="et-gateway">—</div>
+            </div>
+            <div>
+              <div class="voucher-k" data-i18n="eticket.issued">Issued</div>
+              <div class="voucher-v" id="et-issued">—</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="voucher-foot">
+          <div>
+            <div style="font-weight:800;color:#0B1426;font-size:.78rem;">Danah Abdullah Al-Dera for Trading</div>
+            <div style="font-size:.72rem;color:#64748B;" data-i18n="footer.cr">Commercial Register: 7053951054</div>
+            <div style="font-size:.72rem;color:#64748B;" data-i18n="footer.cs">Customer Service: +966 56 153 0997</div>
+          </div>
+          <div class="text-end" style="font-size:.68rem;color:#94A3B8;max-width:240px;">
+            <span data-i18n="eticket.legal">Present this voucher and a valid passport at check-in. Fares are subject to the airline's conditions of carriage.</span>
+          </div>
+        </footer>
+
+      </article>
+    </div>
+
+  </div>
+</section>
+
+<style>
+  .voucher-sheet {
+    background: #fff; border-radius: 18px; overflow: hidden;
+    border: 1px solid var(--border);
+    box-shadow: 0 18px 44px -22px rgba(11,20,38,.35);
+    max-width: 860px; margin: 0 auto;
+  }
+  .voucher-head {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
+    padding: 24px 28px; border-bottom: 2px solid #0B1426;
+  }
+  .voucher-status {
+    display: inline-block; margin-top: 6px; font-size: .66rem; font-weight: 800;
+    text-transform: uppercase; letter-spacing: .5px; padding: 3px 10px; border-radius: 99px;
+    background: rgba(16,185,129,.12); color: #059669;
+  }
+  .voucher-status.warn { background: rgba(245,158,11,.14); color: #B45309; }
+  .voucher-status.danger { background: rgba(239,68,68,.12); color: #DC2626; }
+  .voucher-status.gray { background: rgba(100,116,139,.12); color: #475569; }
+
+  .voucher-barcode-wrap { padding: 22px 28px; text-align: center; border-bottom: 1px dashed #E2E8F0; }
+  .voucher-barcode { display: flex; align-items: flex-end; justify-content: center; height: 68px; gap: 0; }
+  .voucher-barcode .bar { background: #0B1426; height: 100%; }
+  .voucher-barcode .space { background: transparent; height: 100%; }
+  .voucher-barcode-text {
+    font-family: ui-monospace, "Courier New", monospace; font-size: .82rem;
+    letter-spacing: 3px; color: #0B1426; margin-top: 8px; font-weight: 700;
+  }
+
+  .voucher-block { padding: 20px 28px; border-bottom: 1px dashed #E2E8F0; }
+  .voucher-h {
+    font-family: var(--ff-head); font-size: .78rem; font-weight: 800;
+    text-transform: uppercase; letter-spacing: 1px; color: #94A3B8; margin: 0 0 12px;
+  }
+  .voucher-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px 20px; }
+  .voucher-k { font-size: .66rem; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; color: #94A3B8; }
+  .voucher-v { font-size: .88rem; font-weight: 700; color: #0B1426; word-break: break-word; }
+
+  .voucher-table { width: 100%; border-collapse: collapse; font-size: .84rem; }
+  .voucher-table th {
+    text-align: start; font-size: .66rem; text-transform: uppercase; letter-spacing: .5px;
+    color: #94A3B8; font-weight: 800; padding: 6px 8px; border-bottom: 1px solid #E2E8F0;
+  }
+  .voucher-table td { padding: 8px; border-bottom: 1px solid #F1F5F9; color: #334155; }
+  .voucher-table tr:last-child td { border-bottom: none; }
+
+  .voucher-foot {
+    display: flex; justify-content: space-between; gap: 20px;
+    padding: 20px 28px; background: #F8FAFC;
+  }
+
+  [dir="rtl"] .voucher-table th { text-align: right; }
+
+  @media (max-width: 640px) {
+    .voucher-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .voucher-head { flex-direction: column; }
+  }
+
+  /* ---------- PRINT ---------- */
+  @media print {
+    #nav, #footer, #sticky-cta, #btt, #cursor-dot, #cursor-ring,
+    #preloader, .page-overlay, .sidebar-drawer, .mobile-nav,
+    .no-print { display: none !important; }
+
+    body { background: #fff !important; }
+    main { padding: 0 !important; }
+    section { padding: 0 !important; min-height: auto !important; background: #fff !important; }
+    .container-xl { max-width: 100% !important; padding: 0 !important; }
+
+    .voucher-sheet {
+      border: none !important; border-radius: 0 !important; box-shadow: none !important;
+      max-width: 100% !important; margin: 0 !important;
+    }
+    .voucher-block, .voucher-head, .voucher-foot { break-inside: avoid; page-break-inside: avoid; }
+    @page { margin: 12mm; }
+  }
+</style>

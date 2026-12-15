@@ -1,209 +1,428 @@
 (function () {
-  'use strict';
-/* ============================================================
-   PACKAGES & PRICING PAGE — JavaScript
-============================================================ */
+'use strict';
 
-/* ---- DESTINATION DATA ---- */
-const destinations = [
-  // Gulf
-  { city:'Dubai', country:'UAE', flag:'🇦🇪', region:'gulf', flight:450, dur:'1h 45m', visa:'free', visaFee:0, pkg:1200, rating:4.9 },
-  { city:'Abu Dhabi', country:'UAE', flag:'🇦🇪', region:'gulf', flight:500, dur:'1h 55m', visa:'free', visaFee:0, pkg:1380, rating:4.8 },
-  { city:'Muscat', country:'Oman', flag:'🇴🇲', region:'gulf', flight:380, dur:'1h 30m', visa:'free', visaFee:0, pkg:1100, rating:4.7 },
-  { city:'Doha', country:'Qatar', flag:'🇶🇦', region:'gulf', flight:280, dur:'1h 10m', visa:'free', visaFee:0, pkg:950, rating:4.8 },
-  { city:'Kuwait City', country:'Kuwait', flag:'🇰🇼', region:'gulf', flight:320, dur:'1h 30m', visa:'free', visaFee:0, pkg:1000, rating:4.6 },
-  { city:'Amman', country:'Jordan', flag:'🇯🇴', region:'gulf', flight:450, dur:'1h 45m', visa:'free', visaFee:0, pkg:1250, rating:4.7 },
-  { city:'Cairo', country:'Egypt', flag:'🇪🇬', region:'gulf', flight:620, dur:'3h 00m', visa:'arrival', visaFee:180, pkg:1900, rating:4.6 },
-  // Europe
-  { city:'Istanbul', country:'Turkey', flag:'🇹🇷', region:'europe', flight:750, dur:'4h 30m', visa:'free', visaFee:0, pkg:2200, rating:4.9 },
-  { city:'London', country:'United Kingdom', flag:'🇬🇧', region:'europe', flight:1800, dur:'7h 30m', visa:'required', visaFee:550, pkg:4200, rating:4.8 },
-  { city:'Paris', country:'France', flag:'🇫🇷', region:'europe', flight:1900, dur:'7h 00m', visa:'required', visaFee:500, pkg:4500, rating:4.9 },
-  { city:'Rome', country:'Italy', flag:'🇮🇹', region:'europe', flight:1800, dur:'6h 45m', visa:'required', visaFee:500, pkg:4000, rating:4.8 },
-  { city:'Barcelona', country:'Spain', flag:'🇪🇸', region:'europe', flight:1850, dur:'7h 30m', visa:'required', visaFee:500, pkg:4200, rating:4.8 },
-  { city:'Athens', country:'Greece', flag:'🇬🇷', region:'europe', flight:1600, dur:'5h 00m', visa:'required', visaFee:500, pkg:3600, rating:4.7 },
-  { city:'Amsterdam', country:'Netherlands', flag:'🇳🇱', region:'europe', flight:1900, dur:'7h 30m', visa:'required', visaFee:500, pkg:4000, rating:4.7 },
-  { city:'Vienna', country:'Austria', flag:'🇦🇹', region:'europe', flight:1700, dur:'6h 30m', visa:'required', visaFee:500, pkg:3800, rating:4.7 },
-  // Asia
-  { city:'Bangkok', country:'Thailand', flag:'🇹🇭', region:'asia', flight:850, dur:'8h 30m', visa:'free', visaFee:0, pkg:2200, rating:4.8 },
-  { city:'Kuala Lumpur', country:'Malaysia', flag:'🇲🇾', region:'asia', flight:950, dur:'9h 00m', visa:'free', visaFee:0, pkg:2400, rating:4.7 },
-  { city:'Singapore', country:'Singapore', flag:'🇸🇬', region:'asia', flight:1100, dur:'9h 30m', visa:'free', visaFee:0, pkg:2800, rating:4.9 },
-  { city:'Bali', country:'Indonesia', flag:'🇮🇩', region:'asia', flight:1050, dur:'11h 00m', visa:'arrival', visaFee:0, pkg:2600, rating:4.9 },
-  { city:'Male', country:'Maldives', flag:'🇲🇻', region:'asia', flight:1400, dur:'5h 30m', visa:'arrival', visaFee:0, pkg:3800, rating:5.0 },
-  { city:'Tokyo', country:'Japan', flag:'🇯🇵', region:'asia', flight:1850, dur:'13h 00m', visa:'free', visaFee:0, pkg:4500, rating:4.9 },
-  { city:'Seoul', country:'South Korea', flag:'🇰🇷', region:'asia', flight:1750, dur:'12h 00m', visa:'free', visaFee:0, pkg:4200, rating:4.8 },
-  // Americas
-  { city:'New York', country:'USA', flag:'🇺🇸', region:'americas', flight:2600, dur:'16h 00m', visa:'required', visaFee:750, pkg:6500, rating:4.8 },
-  { city:'Miami', country:'USA', flag:'🇺🇸', region:'americas', flight:2700, dur:'17h 00m', visa:'required', visaFee:750, pkg:6800, rating:4.7 },
-  { city:'Toronto', country:'Canada', flag:'🇨🇦', region:'americas', flight:2500, dur:'15h 30m', visa:'required', visaFee:700, pkg:6200, rating:4.7 },
-  // Africa
-  { city:'Nairobi', country:'Kenya', flag:'🇰🇪', region:'africa', flight:1400, dur:'5h 00m', visa:'arrival', visaFee:300, pkg:3500, rating:4.7 },
-  { city:'Cape Town', country:'South Africa', flag:'🇿🇦', region:'africa', flight:1900, dur:'10h 00m', visa:'free', visaFee:0, pkg:4500, rating:4.8 },
+/* ============================================================
+   TOAST SYSTEM (required by all Add‑on buttons & alerts)
+============================================================ */
+const TICONS = { success:'fa-check-circle', warn:'fa-triangle-exclamation', error:'fa-xmark-circle', info:'fa-circle-info' };
+
+function showToast(type, title, msg, dur = 4500) {
+const container = document.getElementById('toast-container');
+if (!container) return;
+
+const toast = Object.assign(document.createElement('div'), {
+  className: 'toast-item',
+  innerHTML: `
+    <div style="width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.8rem;flex-shrink:0;
+      background:${type==='success'?'rgba(16,185,129,.1)':type==='warn'?'rgba(245,158,11,.1)':type==='error'?'rgba(239,68,68,.1)':'var(--blue-light)'};
+      color:${type==='success'?'var(--green)':type==='warn'?'var(--amber)':type==='error'?'var(--red)':'var(--blue)'}">
+      <i class="fas ${TICONS[type]}"></i></div>
+    <div style="flex:1;min-width:0;">
+      <div style="font-size:.835rem;font-weight:700;color:var(--text-h);margin-bottom:2px;">${title}</div>
+      <div style="font-size:.76rem;color:var(--text-muted);line-height:1.45;">${msg}</div>
+    </div>
+    <button onclick="this.closest('.toast-item').remove()" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:.75rem;padding:2px;margin-left:auto;align-self:flex-start;"><i class="fas fa-times"></i></button>`
+});
+Object.assign(toast.style, {
+  display:'flex', alignItems:'flex-start', gap:'11px',
+  background:'var(--bg-card)', border:'1px solid var(--border)',
+  borderRadius:'13px', padding:'13px 16px', boxShadow:'var(--shadow-lg)',
+  minWidth:'280px', maxWidth:'360px', pointerEvents:'all',
+  animation:'toast-in .32s ease both'
+});
+container.prepend(toast);
+setTimeout(() => {
+  toast.style.animation = 'toast-out .3s ease forwards';
+  setTimeout(() => toast.remove(), 320);
+}, dur);
+}
+window.showToast = showToast;
+
+if (!document.querySelector('#toast-styles')) {
+const style = document.createElement('style');
+style.id = 'toast-styles';
+style.textContent = `
+  @keyframes toast-in  { from { opacity:0; transform:translateX(26px) scale(.96); } to { opacity:1; transform:none; } }
+  @keyframes toast-out { to   { opacity:0; transform:translateX(26px) scale(.96); } }
+`;
+document.head.appendChild(style);
+}
+
+/* ============================================================
+   PRICE ALERT FORM HANDLER
+============================================================ */
+function submitAlert(e) {
+e.preventDefault();
+const dest = document.getElementById('alert-dest')?.value || 'any destination';
+showToast('success', 'Price Alert Set! 🔔', `You'll receive deal alerts for ${dest} to your email address.`);
+const form = document.getElementById('price-alert-form');
+if (form) form.reset();
+}
+window.submitAlert = submitAlert;
+
+/* ============================================================
+   LIVE BOOKING TICKER
+============================================================ */
+(function initLiveBookings() {
+const card = document.getElementById('live-flight-card');
+if (!card) return;
+
+const ui = {
+  route: document.getElementById('lf-route'),
+  airline: document.getElementById('lf-airline'),
+  status: document.getElementById('lf-status'),
+  time: document.getElementById('lf-time'),
+  dur: document.getElementById('lf-duration'),
+  date: document.getElementById('lf-date'),
+  icon: document.getElementById('lf-icon')
+};
+
+const feed = [
+  { en: { route: "Riyadh → Dubai", flight: "Emirates · EK 802", status: "Just Booked!", time: "08:45 AM", dur: "1h 50m", date: "Today" }, ar: { route: "الرياض ← دبي", flight: "طيران الإمارات · EK 802", status: "حُجز للتو!", time: "٠٨:٤٥ ص", dur: "١ س ٥٠ د", date: "اليوم" }, color: "var(--blue)", bg: "rgba(59,130,246,.1)", icon: "fa-ticket-alt" },
+  { en: { route: "Jeddah → London", flight: "Saudia · SV 109", status: "Confirmed", time: "01:20 PM", dur: "6h 15m", date: "Tomorrow" }, ar: { route: "جدة ← لندن", flight: "الخطوط السعودية · SV 109", status: "مؤكد", time: "٠١:٢٠ م", dur: "٦ س ١٥ د", date: "غداً" }, color: "var(--green)", bg: "rgba(16,185,129,.1)", icon: "fa-check-circle" },
+  { en: { route: "Dammam → Maldives", flight: "Qatar Airways · QR 045", status: "Processing", time: "03:15 AM", dur: "7h 45m", date: "Next Week" }, ar: { route: "الدمام ← المالديف", flight: "الخطوط القطريّة · QR 045", status: "جاري المعالجة", time: "٠٣:١٥ ص", dur: "٧ س ٤٥ د", date: "الأسبوع القادم" }, color: "var(--amber)", bg: "rgba(245,158,11,.1)", icon: "fa-hourglass-half" }
 ];
 
-let activeRegion = 'all';
-let searchQuery = '';
+let currentIndex = 0;
+function renderCard() {
+  const lang = document.documentElement.getAttribute('lang') || 'en';
+  const data = feed[currentIndex];
+  const text = data[lang];
+  ui.route.textContent = text.route;
+  ui.airline.textContent = text.flight;
+  ui.status.textContent = text.status;
+  ui.time.textContent = text.time;
+  ui.dur.textContent = text.dur;
+  ui.date.textContent = text.date;
+  ui.icon.className = `fas ${data.icon}`;
+  ui.status.style.color = data.color;
+  ui.status.style.background = data.bg;
+}
+setInterval(() => {
+  card.classList.add('fade-out');
+  setTimeout(() => {
+    currentIndex = (currentIndex + 1) % feed.length;
+    renderCard();
+    card.classList.remove('fade-out');
+  }, 400);
+}, 12000);
+window.addEventListener('danah-lang-change', renderCard);
+renderCard();
+})();
 
-function renderDestinations() {
-  const grid = document.getElementById('dest-grid');
-  const countLabel = document.getElementById('dest-count-label');
-  const q = searchQuery.toLowerCase();
+/* ============================================================
+   DYNAMIC FIRESTORE PRODUCTS GRID ENGINE (Patched to v10+ Modular SDK)
+============================================================ */
+import { collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
 
-  const filtered = destinations.filter(d => {
-    const matchesRegion = activeRegion === 'all' || d.region === activeRegion;
-    const matchesSearch = q === '' || d.city.toLowerCase().includes(q) || d.country.toLowerCase().includes(q);
-    return matchesRegion && matchesSearch;
-  });
+let cachedProducts = [];
 
-  countLabel.textContent = `Showing ${filtered.length} destination${filtered.length !== 1 ? 's' : ''}`;
+async function initDynamicDestinations() {
+  const grid = document.getElementById('packages-grid');
+  if (!grid) return;
 
-  const visaMap = {
-    free:     `<span class="visa-pill free"><i class="fas fa-check"></i> Visa-Free</span>`,
-    required: `<span class="visa-pill required"><i class="fas fa-passport"></i> Visa Required · SAR ${filtered[0]?.visaFee || 0}</span>`,
-    arrival:  `<span class="visa-pill arrival"><i class="fas fa-stamp"></i> Visa on Arrival</span>`,
-  };
+  grid.innerHTML = `<div class="col-12 text-center text-muted py-5">
+    <i class="fas fa-circle-notch fa-spin fa-3x mb-3 text-primary"></i><br>
+    <span class="fw-bold">Loading live packages from database...</span>
+  </div>`;
 
-  const stars = r => {
-    const full = Math.floor(r);
-    const half = r % 1 >= 0.5;
-    let html = '';
-    for (let i = 0; i < full; i++) html += '<i class="fas fa-star" style="color:#FCD34D;font-size:.7rem;"></i>';
-    if (half) html += '<i class="fas fa-star-half-stroke" style="color:#FCD34D;font-size:.7rem;"></i>';
-    return html;
-  };
+  try {
+    // Correct modular SDK syntax
+    const db = window.DanahFirebase.db;
+    const q = query(collection(db, "products"), where("status", "==", "active"));
+    const snapshot = await getDocs(collection(window.DanahFirebase.db, "products"));
 
-  const regionGrad = { gulf:'135deg,#0B2040,#0D3A6E', europe:'135deg,#0B2040,#1A2F5A', asia:'135deg,#082020,#0D3C35', americas:'135deg,#1A0B3E,#2D1160', africa:'135deg,#251200,#4A2200' };
+    cachedProducts = snapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    }));
 
-  grid.innerHTML = filtered.map((d, i) => {
-    const grad = regionGrad[d.region] || '135deg,#0B1426,#1D4ED8';
-    const visaHtml = d.visa === 'required'
-      ? `<span class="visa-pill required"><i class="fas fa-passport"></i> Visa Required · SAR ${d.visaFee}</span>`
-      : d.visa === 'arrival'
-      ? `<span class="visa-pill arrival"><i class="fas fa-stamp"></i> Visa on Arrival${d.visaFee > 0 ? ' · SAR '+d.visaFee : ' (Free)'}</span>`
-      : `<span class="visa-pill free"><i class="fas fa-check"></i> Visa-Free</span>`;
-    return `
-      <div class="dest-card" style="animation-delay:${i*40}ms;" onclick="showToast('info','${d.city}, ${d.country}','Package from SAR ${d.pkg.toLocaleString()} · Use the calculator above for a custom quote.')">
-        <div class="dest-card-top" style="background:linear-gradient(${grad});">
-          <div class="dest-rating">${stars(d.rating)} ${d.rating}</div>
-          <span class="dest-flag">${d.flag}</span>
-          <div class="dest-city">${d.city}</div>
-          <div class="dest-country">${d.country}</div>
-        </div>
-        <div class="dest-card-body">
-          <div class="dest-stat-row">
-            <div class="dest-stat">
-              <div class="ds-val">SAR ${d.flight.toLocaleString()}</div>
-              <div class="ds-lbl">Economy fare</div>
-            </div>
-            <div class="dest-stat">
-              <div class="ds-val">${d.dur}</div>
-              <div class="ds-lbl">Flight time</div>
-            </div>
-          </div>
-          ${visaHtml}
-          <div class="dest-pkg-row">
-            <div>
-              <div class="dest-pkg-from">7-night package from</div>
-              <div class="dest-pkg-price">SAR ${d.pkg.toLocaleString()}</div>
-            </div>
-            <button class="dest-pkg-cta" onclick="event.stopPropagation();showToast('success','Package Enquiry Sent','We\'ll send you a detailed quote for ${d.city} within 2 hours.')">Quote</button>
-          </div>
-        </div>
-      </div>
-    `;
-  }).join('');
-
-  if (filtered.length === 0) {
-    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:48px;color:var(--text-muted);">
-      <i class="fas fa-globe" style="font-size:2rem;margin-bottom:12px;opacity:.3;display:block;"></i>
-      No destinations found for "<strong>${q}</strong>". Try another search.
+    renderGrid('all');
+  } catch (error) {
+    console.error('[Firestore Error] Failed to fetch products catalog:', error);
+    grid.innerHTML = `<div class="col-12 text-center text-danger py-5">
+      <i class="fas fa-triangle-exclamation fa-3x mb-3"></i><br>
+      <span class="fw-bold">Failed to load packages from database server.</span>
     </div>`;
   }
 }
 
-// EXPOSE to global for inline onclick
-window.renderDestinations = renderDestinations;
-window.setFilter = function(region, btn) {
-  activeRegion = region;
-  document.querySelectorAll('.df-btn').forEach(b => b.classList.remove('on'));
-  btn.classList.add('on');
-  renderDestinations();
-};
-window.filterSearch = function() {
-  searchQuery = document.getElementById('dest-search').value;
-  renderDestinations();
-};
+function renderGrid(filterRegion = 'all') {
+  const grid = document.getElementById('packages-grid');
+  if (!grid) return;
 
-/* ---- TRAVEL CALCULATOR ---- */
-let paxCount = 2;
-const FLIGHT_BASE = { gulf:650, europe:2100, asia:1300, americas:3400, africa:1900 };
-const CABIN_MULT  = { economy:1.0, premium_eco:1.55, business:2.8, first:5.2 };
-const HOTEL_RATE  = { '3':280, '4':500, '5':900, 'luxury':1600 };
-const VISA_FEES   = { gulf:0, europe:500, asia:150, americas:750, africa:350 };
-const SEASONAL    = m => [6,7,8,12].includes(m) ? 1.35 : [3,4,5,9,11].includes(m) ? 1.1 : 0.9;
+  const filtered = filterRegion === 'all' 
+    ? cachedProducts 
+    : cachedProducts.filter(p => p.region === filterRegion || p.location?.country?.toLowerCase() === filterRegion.toLowerCase());
 
-window.changePax = function(delta) {
-  paxCount = Math.max(1, Math.min(20, paxCount + delta));
-  document.getElementById('pax-display').textContent = paxCount;
-  calculate();
-};
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div class="col-12 text-center text-muted py-5">
+      <i class="fas fa-folder-open fa-3x mb-3 opacity-50"></i><br>
+      <span class="fw-bold" data-i18n="packages.dynamic.empty">No packages available for this category.</span>
+    </div>`;
+    return;
+  }
 
-function calculate() {
-  const region = document.getElementById('calc-region').value;
-  const cabin  = document.getElementById('calc-cabin').value;
-  const stars  = document.getElementById('calc-stars').value;
-  const month  = parseInt(document.getElementById('calc-month').value);
-  const nights = parseInt(document.getElementById('calc-nights').value);
-
-  const addVisa      = document.getElementById('add-visa').checked;
-  const addInsurance = document.getElementById('add-insurance').checked;
-  const addTours     = document.getElementById('add-tours').checked;
-  const addTransfers = document.getElementById('add-transfers').checked;
-  const addSim       = document.getElementById('add-sim').checked;
-  const addLounge    = document.getElementById('add-lounge').checked;
-
-  const seasonal = SEASONAL(month);
-
-  const flightTotal   = Math.round(FLIGHT_BASE[region] * CABIN_MULT[cabin] * paxCount * seasonal * 2); // round trip
-  const rooms         = Math.ceil(paxCount / 2);
-  const hotelTotal    = Math.round((HOTEL_RATE[stars] || 900) * nights * rooms * seasonal);
-  const visaTotal     = addVisa ? Math.round((VISA_FEES[region] || 0) * paxCount) : 0;
-  const insTotal      = addInsurance ? 150 * paxCount : 0;
-  const toursTotal    = addTours ? 400 * paxCount : 0;
-  const transferTotal = addTransfers ? 280 * 2 : 0;
-  const simTotal      = addSim ? 89 * paxCount : 0;
-  const loungeTotal   = addLounge ? 180 * paxCount : 0;
-  const addonsSum     = toursTotal + transferTotal + simTotal + loungeTotal;
-
-  const subtotal  = flightTotal + hotelTotal + visaTotal + insTotal + addonsSum;
-  const svcFee    = Math.round(subtotal * 0.05);
-  const total     = subtotal + svcFee;
-  const perPerson = Math.round(total / paxCount);
-
-  // Update UI
-  const fmt = n => n.toLocaleString();
-  document.getElementById('r-pax').textContent    = `(${paxCount} pax, rt)`;
-  document.getElementById('r-nights').textContent = `(${nights} nights, ${rooms} room${rooms>1?'s':''})`;
-  document.getElementById('r-flights').textContent    = fmt(flightTotal);
-  document.getElementById('r-hotel').textContent      = fmt(hotelTotal);
-  document.getElementById('r-visa').textContent       = fmt(visaTotal);
-  document.getElementById('r-insurance').textContent  = fmt(insTotal);
-  document.getElementById('r-addons').textContent     = fmt(addonsSum);
-  document.getElementById('r-service').textContent    = fmt(svcFee);
-  document.getElementById('r-perperson').textContent  = `Per person: SAR ${fmt(perPerson)}`;
-
-  const totalEl = document.getElementById('r-total');
-  totalEl.textContent = fmt(total);
-  totalEl.classList.add('pop');
-  setTimeout(() => totalEl.classList.remove('pop'), 280);
-
-  // Hide visa row if no visa needed
-const visaRow = document.getElementById('r-visa-row');
-if (visaRow) visaRow.style.opacity = addVisa ? 1 : .4;
+  let htmlQueue = '';
+  filtered.forEach(pkg => {
+    const pkgId = pkg.id;
+    const title = pkg.title || 'Curated Package';
+    const location = pkg.location?.country || 'International';
+    const total = pkg.pricing?.total_SAR ? parseFloat(pkg.pricing.total_SAR).toLocaleString() : '0.00';
+    const thumb = pkg.media?.thumbnail || '/media/images/placeholders/package-default.jpg';
+    
+    htmlQueue += `
+      <div class="col-md-6 col-lg-4">
+        <div class="card-base package-card h-100 p-0 overflow-hidden" style="transition: transform 0.3s ease, box-shadow 0.3s ease;">
+          <div style="position: relative; height: 220px; overflow: hidden;">
+            <img src="${thumb}" class="w-100 h-100 object-fit-cover" alt="${title}">
+            <div style="position: absolute; top: 15px; right: 15px; background: rgba(0,0,0,0.6); color: #fff; padding: 4px 10px; border-radius: 6px; font-weight: 700; font-size: 0.8rem; backdrop-filter: blur(4px);">
+              <i class="fas fa-crown text-warning me-1"></i> VIP
+            </div>
+          </div>
+          <div class="p-4">
+            <span class="badge bg-primary bg-opacity-10 text-primary mb-2 text-uppercase" style="letter-spacing: 1px;">Verified Stay</span>
+            <h4 class="fw-bold mb-1" style="font-family: var(--ff-head);">${title}</h4>
+            <div class="d-flex align-items-center gap-3 text-muted small fw-semibold my-3">
+              <span><i class="fas fa-map-marker-alt me-1 text-primary"></i> ${location}</span>
+            </div>
+            <hr style="border-color: var(--border); margin: 15px 0;">
+            <div class="d-flex justify-content-between align-items-end">
+              <div>
+                <div class="small text-muted text-uppercase fw-bold" style="font-size: 0.65rem; letter-spacing: 1px;">Total Package</div>
+                <div class="fs-4 fw-black text-blue" style="line-height: 1;">SAR ${total}</div>
+              </div>
+              <button class="btn-blue btn-book-package" onclick="initiateCheckout('${pkgId}')">
+                <span>Book Now</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  });
+  grid.innerHTML = htmlQueue;
 }
 
-window.calculate = calculate; // if needed inline
+// Bind filter buttons
+const filters = document.querySelectorAll('.filter-btn');
+if (filters) {
+  filters.forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      filters.forEach(b => {
+        b.classList.remove('active', 'btn-blue');
+        b.classList.add('btn-outline-secondary');
+      });
+      e.target.classList.remove('btn-outline-secondary');
+      e.target.classList.add('active', 'btn-blue');
+      renderGrid(e.target.getAttribute('data-region'));
+    });
+  });
+}
 
-/* ---- PACKAGE PERIOD TOGGLE (needs DOM ready) ---- */
+// Dynamic Gateway Checkout Bridge
+window.initiateCheckout = function(productId) {
+  // Routes to the production checkout with the collection flag pointing to products
+  window.location.href = `/checkout/?cartId=${productId}&collection=products`;
+};
+
+/* ============================================================
+   AMADEUS GDS INQUIRY
+============================================================ */
+document.getElementById('gds-form')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = e.target.querySelector('button');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Searching…';
+
+  const payload = {
+    from: document.getElementById('gds-from').value,
+    to: document.getElementById('gds-to').value,
+    depart: document.getElementById('gds-depart').value,
+    return: document.getElementById('gds-return').value,
+    pax: document.getElementById('gds-pax').value,
+    cabin: document.getElementById('gds-cabin').value
+  };
+
+  try {
+    const res = await fetch('https://api-xoc3s3equa-uc.a.run.app/api/amadeus/search', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    const resultsDiv = document.getElementById('gds-results');
+    resultsDiv.style.display = 'block';
+    if (data.success && data.flights && data.flights.length) {
+      resultsDiv.innerHTML = data.flights.map(f => `<div class="card-base mb-2 p-2"><strong>${f.airline}</strong> – ${f.currency} ${f.price}</div>`).join('');
+    } else {
+      resultsDiv.innerHTML = '<p class="text-muted">No live flights found.</p>';
+    }
+  } catch (err) {
+    alert('Live fare search error. Please try again later.');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-search"></i> Search Live Fares';
+  }
+});
+
+/* ============================================================
+   TRAVEL COST CALCULATOR & QUOTE SUBMISSION ENGINE
+============================================================ */
+window.currentPax = 2;
+const getEl = (id) => document.getElementById(id);
+const setText = (id, text) => {
+  const el = getEl(id);
+  if (el) el.innerText = text;
+};
+
+window.changePax = function(delta) {
+  const newPax = window.currentPax + delta;
+  if (newPax >= 1 && newPax <= 12) {
+    window.currentPax = newPax;
+    const paxDisplay = getEl('pax-display');
+    if (paxDisplay) paxDisplay.innerText = window.currentPax;
+    window.calculate();
+  }
+};
+
+window.calculate = function() {
+  const regionEl = getEl('calc-region');
+  const cabinEl  = getEl('calc-cabin');
+  const starsEl  = getEl('calc-stars');
+  const nightsEl = getEl('calc-nights');
+  const monthEl  = getEl('calc-month');
+
+  if (!regionEl || !cabinEl || !starsEl || !nightsEl) return;
+
+  const baseFlightRates = { gulf: 800, europe: 1800, asia: 2400, americas: 3800, africa: 1600 };
+  const cabinMultipliers = { economy: 1, premium_eco: 1.5, business: 3.5, first: 6 };
+  const hotelRates = { '3': 300, '4': 500, '5': 850, 'luxury': 1800 };
+
+  const region = regionEl.value;
+  const cabin  = cabinEl.value;
+  const stars  = starsEl.value;
+  const nights = parseInt(nightsEl.value);
+  const month  = parseInt(monthEl ? monthEl.value : 6); // Default June
+
+  // Seasonality multiplier: Peak summer (6, 7, 8) or winter holiday (12) add a 15% surge
+  const isPeakMonth = [6, 7, 8, 12].includes(month);
+  const seasonalMultiplier = isPeakMonth ? 1.15 : 1.0;
+
+  const addVisa      = getEl('add-visa')?.checked ?? false;
+  const addInsurance = getEl('add-insurance')?.checked ?? false;
+  const addTours     = getEl('add-tours')?.checked ?? false;
+  const addTransfers = getEl('add-transfers')?.checked ?? false;
+  const addSim       = getEl('add-sim')?.checked ?? false;
+  const addLounge    = getEl('add-lounge')?.checked ?? false;
+
+  const totalFlights = Math.round((baseFlightRates[region] * cabinMultipliers[cabin] * seasonalMultiplier) * window.currentPax);
+  const roomsNeeded  = Math.ceil(window.currentPax / 2);
+  const totalHotel   = Math.round((hotelRates[stars] * seasonalMultiplier) * nights * roomsNeeded);
+
+  let totalVisa      = addVisa ? 500 * window.currentPax : 0;
+  let totalInsurance = addInsurance ? 150 * window.currentPax : 0;
+  let otherAddons    = 0;
+  if (addTours)      otherAddons += 400 * window.currentPax;
+  if (addTransfers)  otherAddons += 280;
+  if (addSim)        otherAddons += 89 * window.currentPax;
+  if (addLounge)     otherAddons += 180 * window.currentPax;
+
+  const subtotal  = totalFlights + totalHotel + totalVisa + totalInsurance + otherAddons;
+  const serviceFee = Math.round(subtotal * 0.05);
+  const finalTotal = subtotal + serviceFee;
+  const perPerson  = Math.round(finalTotal / window.currentPax);
+
+  const fmt = n => Math.round(n).toLocaleString('en-US');
+
+  setText('r-flights', fmt(totalFlights));
+  setText('r-pax', `(${window.currentPax} pax)`);
+  setText('r-hotel', fmt(totalHotel));
+  setText('r-nights', `(${nights} nights / ${roomsNeeded} room${roomsNeeded > 1 ? 's' : ''})`);
+  setText('r-visa', fmt(totalVisa));
+  setText('r-insurance', fmt(totalInsurance));
+  setText('r-addons', fmt(otherAddons));
+  setText('r-service', fmt(serviceFee));
+  setText('r-total', fmt(finalTotal));
+
+  const isAr = document.documentElement.lang === 'ar';
+  setText('r-perperson', isAr ? `للشخص الواحد: SAR ${fmt(perPerson)}` : `Per person: SAR ${fmt(perPerson)}`);
+
+  const visaRow = getEl('r-visa-row');
+  if (visaRow) visaRow.style.opacity = addVisa ? 1 : 0.4;
+};
+
+// --- CONNECTING QUOTE BUTTON TO FIRESTORE ---
+window.submitCustomQuoteRequest = async function() {
+  const btn = document.querySelector('.btn-get-quote');
+  if (!btn) return;
+
+  const originalHtml = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting to Danah Team...';
+
+  try {
+    const quotePayload = {
+      region: getEl('calc-region').value,
+      cabin: getEl('calc-cabin').value,
+      hotelRating: getEl('calc-stars').value,
+      travelMonth: getEl('calc-month').value,
+      passengers: window.currentPax,
+      nights: getEl('calc-nights').value,
+      estimatedTotalSAR: getEl('r-total').innerText,
+      status: 'pending_review',
+      createdAt: window.DanahFirebase.firebase.firestore.FieldValue.serverTimestamp()
+    };
+
+    // Push directly to the existing 'reservation_requests' collection in Firestore
+    await window.DanahFirebase.db.collection('reservation_requests').add(quotePayload);
+
+    showToast('success', 'Quote Request Dispatched!', 'A Danah consultant will review your custom itinerary and call you within 2 hours.');
+  } catch (err) {
+    console.error('[Quote Submission Error]', err);
+    showToast('error', 'Submission Failed', 'Could not sync quote request with database. Please try again.');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = originalHtml;
+  }
+};
+/* ============================================================
+   MEMBERSHIP BILLING & COMPARISON TABLE TOGGLES
+============================================================ */
+window.toggleBilling = function() {
+  const toggleBtn   = document.getElementById('billing-toggle');
+  const lblAnnual   = document.getElementById('lbl-annual');
+  const lblMonthly  = document.getElementById('lbl-monthly');
+  const priceNodes  = document.querySelectorAll('.mem-p');
+  const perNodes    = document.querySelectorAll('.mem-per');
+
+  const isAnnual = toggleBtn.classList.contains('active');
+  if (isAnnual) {
+    toggleBtn.classList.remove('active');
+    lblAnnual.classList.remove('on');
+    lblMonthly.classList.add('on');
+    priceNodes.forEach(node => node.innerText = node.getAttribute('data-monthly'));
+    perNodes.forEach(node => node.innerText = document.documentElement.lang === 'ar' ? 'شهر' : 'month');
+  } else {
+    toggleBtn.classList.add('active');
+    lblMonthly.classList.remove('on');
+    lblAnnual.classList.add('on');
+    priceNodes.forEach(node => node.innerText = node.getAttribute('data-annual'));
+    perNodes.forEach(node => node.innerText = document.documentElement.lang === 'ar' ? 'سنة' : 'year');
+  }
+};
+
+window.toggleCompare = function() {
+  const table = document.getElementById('compare-table');
+  const btn   = document.getElementById('compare-btn');
+  if (!table || !btn) return;
+  table.classList.toggle('open');
+  btn.classList.toggle('open');
+  const icon = btn.querySelector('i:last-child');
+  if (icon) icon.style.transform = table.classList.contains('open') ? 'rotate(180deg)' : '';
+  const textNode = btn.childNodes[0];
+  if (textNode) textNode.textContent = table.classList.contains('open') ? ' Hide Comparison ' : ' Compare All Features ';
+};
+
 function initPackagePeriod() {
   const btns = document.querySelectorAll('#pkg-period .csw-btn');
   btns.forEach(btn => {
@@ -220,176 +439,124 @@ function initPackagePeriod() {
   });
 }
 
-/* ---- COMPARISON TABLE TOGGLE ---- */
-window.toggleCompare = function() {
-  const table = document.getElementById('compare-table');
-  const btn   = document.getElementById('compare-btn');
-  if (!table || !btn) return;
-  table.classList.toggle('open');
-  btn.classList.toggle('open');
-  const icon = btn.querySelector('i:last-child');
-  if (icon) icon.style.transform = table.classList.contains('open') ? 'rotate(180deg)' : '';
-  const textNode = btn.childNodes[0];
-  if (textNode) textNode.textContent = table.classList.contains('open') ? ' Hide Comparison ' : ' Compare All Features ';
-};
-
-/* ---- BILLING TOGGLE (Membership) ---- */
-let isMonthly = false;
-window.toggleBilling = function() {
-  isMonthly = !isMonthly;
-  const toggle = document.getElementById('billing-toggle');
-  if (toggle) toggle.classList.toggle('monthly', isMonthly);
-  const lblAnnual = document.getElementById('lbl-annual');
-  const lblMonthly = document.getElementById('lbl-monthly');
-  if (lblAnnual) lblAnnual.classList.toggle('on', !isMonthly);
-  if (lblMonthly) lblMonthly.classList.toggle('on', isMonthly);
-  document.querySelectorAll('.mem-p').forEach(el => {
-    const val = isMonthly ? parseInt(el.dataset.monthly) : parseInt(el.dataset.annual);
-    el.textContent = val.toLocaleString();
-  });
-  document.querySelectorAll('.mem-per').forEach(el => el.textContent = isMonthly ? 'month' : 'year');
-  const goldNote = document.getElementById('gold-note');
-  const platNote = document.getElementById('plat-note');
-  if (goldNote) goldNote.textContent = isMonthly ? 'Billed monthly — save 17% with annual plan' : '≈ SAR 41/month — SAR 98 saved vs monthly';
-  if (platNote) platNote.textContent = isMonthly ? 'Billed monthly — save 17% with annual plan' : '≈ SAR 124/month — SAR 298 saved vs monthly';
-};
-
-/* ---- PRICE ALERT FORM ---- */
-window.submitAlert = function(e) {
-  if (e) e.preventDefault();
-  const dest = document.getElementById('alert-dest')?.value || 'any destination';
-  showToast('success', 'Price Alert Set! 🔔', `You'll receive deal alerts for ${dest} to your email address.`);
-  const form = document.getElementById('price-alert-form');
-  if (form) form.reset();
-};
-
-/* ---- TOAST SYSTEM (already global via window.showToast) ---- */
-const TICONS = { success:'fa-check-circle', warn:'fa-triangle-exclamation', error:'fa-xmark-circle', info:'fa-circle-info' };
-function showToast(type, title, msg, dur = 4500) {
-  const c = document.getElementById('toast-container');
-  if (!c) return;
-  const t = Object.assign(document.createElement('div'), {
-    className: 'toast-item',
-    innerHTML: `
-      <div style="width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.8rem;flex-shrink:0;
-        background:${type==='success'?'rgba(16,185,129,.1)':type==='warn'?'rgba(245,158,11,.1)':type==='error'?'rgba(239,68,68,.1)':'var(--blue-light)'};
-        color:${type==='success'?'var(--green)':type==='warn'?'var(--amber)':type==='error'?'var(--red)':'var(--blue)'}">
-        <i class="fas ${TICONS[type]}"></i></div>
-      <div style="flex:1;min-width:0;">
-        <div style="font-size:.835rem;font-weight:700;color:var(--text-h);margin-bottom:2px;">${title}</div>
-        <div style="font-size:.76rem;color:var(--text-muted);line-height:1.45;">${msg}</div>
-      </div>
-      <button onclick="this.closest('.toast-item').remove()" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:.75rem;padding:2px;margin-left:auto;align-self:flex-start;"><i class="fas fa-times"></i></button>`
-  });
-  Object.assign(t.style, { display:'flex', alignItems:'flex-start', gap:'11px', background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:'13px', padding:'13px 16px', boxShadow:'var(--shadow-lg)', minWidth:'280px', maxWidth:'360px', pointerEvents:'all', animation:'toast-in .32s ease both' });
-  c.prepend(t);
-  setTimeout(() => { t.style.animation = 'toast-out .3s ease forwards'; setTimeout(() => t.remove(), 320); }, dur);
-}
-
-// EXPOSE for inline onclick handlers
-window.showToast = showToast;
-
-// Inject toast animation styles once (outside DOMContentLoaded, but safe)
-if (!document.querySelector('#toast-styles')) {
-  const style = document.createElement('style');
-  style.id = 'toast-styles';
-  style.textContent = `
-    @keyframes toast-in  { from { opacity:0; transform:translateX(26px) scale(.96); } to { opacity:1; transform:none; } }
-    @keyframes toast-out { to   { opacity:0; transform:translateX(26px) scale(.96); } }
-  `;
-  document.head.appendChild(style);
-}
-
-// Only run DOM-dependent initialisation after content is ready
+/* ============================================================
+   PAGE INITIALIZATION
+============================================================ */
 document.addEventListener('DOMContentLoaded', () => {
-// 1. Initial render
-renderDestinations();
-calculate();
+  // Fire dynamic database loader
+  initDynamicDestinations();
 
-// 2. Package period toggle (now safe)
-initPackagePeriod();
+  try {
+    if (window.calculate) window.calculate();
+  } catch (e) {
+    console.error('Initial calculate failed:', e);
+  }
 
-const style = document.createElement('style');
-style.textContent = `
-  @keyframes toast-in  { from { opacity:0; transform:translateX(26px) scale(.96); } to { opacity:1; transform:none; } }
-  @keyframes toast-out { to   { opacity:0; transform:translateX(26px) scale(.96); } }
-`;
-document.head.appendChild(style);
+  initPackagePeriod();
 
-/* ---- CURSOR ---- */
-const dot  = document.getElementById('cursor-dot');
-const ring = document.getElementById('cursor-ring');
-if (dot && ring) {
-document.addEventListener('mousemove', e => {
-  dot.style.left  = e.clientX + 'px'; 
-  dot.style.top  = e.clientY + 'px';
-  ring.style.left = e.clientX + 'px'; 
-  ring.style.top = e.clientY + 'px';
-});
+  // Custom cursor
+  const dot  = document.getElementById('cursor-dot');
+  const ring = document.getElementById('cursor-ring');
+  if (dot && ring) {
+    document.addEventListener('mousemove', e => {
+      dot.style.left = e.clientX + 'px';
+      dot.style.top  = e.clientY + 'px';
+      ring.style.left = e.clientX + 'px';
+      ring.style.top  = e.clientY + 'px';
+    });
+    document.querySelectorAll('a, button, input, select, .dest-card, .addon-card, .mem-card, .price-card, .addon-check').forEach(el => {
+      el.addEventListener('mouseenter', () => { dot.classList.add('grow'); ring.classList.add('grow'); });
+      el.addEventListener('mouseleave', () => { dot.classList.remove('grow'); ring.classList.remove('grow'); });
+    });
+  }
 
-document.querySelectorAll('a, button, input, select, .dest-card, .addon-card, .mem-card, .price-card, .addon-check').forEach(el => {
-  el.addEventListener('mouseenter', () => { dot.classList.add('grow'); ring.classList.add('grow'); });
-  el.addEventListener('mouseleave', () => { dot.classList.remove('grow'); ring.classList.remove('grow'); });
-});
-}
+  // Theme toggle
+  const themeToggle = document.getElementById('theme-toggle');
+  if (themeToggle) {
+    let dark = false;
+    themeToggle.addEventListener('click', () => {
+      dark = !dark;
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      const icon = document.getElementById('theme-icon');
+      if (icon) icon.className = dark ? 'fas fa-sun' : 'fas fa-moon';
+    });
+  }
 
-// 4. Theme toggle
-const themeToggle = document.getElementById('theme-toggle');
-if (themeToggle) {
-let dark = false;
-themeToggle.addEventListener('click', () => {
-  dark = !dark;
-  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
-  const icon = document.getElementById('theme-icon');
-  if (icon) icon.className = dark ? 'fas fa-sun' : 'fas fa-moon';
-});
-}
-
-// 5. Nav scroll + back to top
-const nav = document.getElementById('nav');
-const btt = document.getElementById('btt');
-window.addEventListener('scroll', () => {
-if (nav) nav.classList.toggle('scrolled', window.scrollY > 50);
-if (btt) btt.classList.toggle('show', window.scrollY > 400);
-});
-if (btt) btt.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
-
-// 6. Hamburger menu
-const hamburger = document.getElementById('hamburger');
-const mobileNav = document.getElementById('mobile-nav');
-if (hamburger && mobileNav) {
-hamburger.addEventListener('click', () => {
-  const isOpen = hamburger.classList.toggle('open');
-  mobileNav.classList.toggle('open', isOpen);
-  hamburger.setAttribute('aria-expanded', isOpen);
-});
-document.querySelectorAll('.mob-link').forEach(link => {
-  link.addEventListener('click', () => {
-	hamburger.classList.remove('open');
-	mobileNav.classList.remove('open');
-	hamburger.setAttribute('aria-expanded', 'false');
+  // Navbar scroll & Back to top
+  const nav = document.getElementById('nav');
+  const btt = document.getElementById('btt');
+  window.addEventListener('scroll', () => {
+    if (nav) nav.classList.toggle('scrolled', window.scrollY > 50);
+    if (btt) btt.classList.toggle('show', window.scrollY > 400);
   });
-});
-}
+  if (btt) btt.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
-// 7. Scroll reveal
-const revObserver = new IntersectionObserver(entries => {
-entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('show'); revObserver.unobserve(e.target); } });
-}, { threshold: 0.12 });
-document.querySelectorAll('.reveal, .reveal-left, .reveal-right').forEach(el => revObserver.observe(el));
+  // Scroll reveal animations
+  const revObserver = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('show'); revObserver.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal, .reveal-left, .reveal-right').forEach(el => revObserver.observe(el));
 
-// 8. Hero canvas (safe)
-(function() {
-const canvas = document.getElementById('hero-canvas');
-if (!canvas) return;
-const ctx = canvas.getContext('2d');
-let W, H, pts;
-function resize() { W = canvas.width = canvas.offsetWidth; H = canvas.height = canvas.offsetHeight; }
-class Pt { constructor() { this.reset(true); } reset(i) { this.x=Math.random()*W; this.y=i?Math.random()*H:Math.random()>0.5?-5:H+5; this.vx=(Math.random()-.5)*.3; this.vy=(Math.random()-.5)*.3; this.r=Math.random()*1.6+.3; this.a=Math.random()*.45+.1; } update() { this.x+=this.vx; this.y+=this.vy; if(this.x<-5||this.x>W+5||this.y<-5||this.y>H+5) this.reset(false); } draw() { ctx.beginPath(); ctx.arc(this.x,this.y,this.r,0,Math.PI*2); ctx.fillStyle=`rgba(147,197,253,${this.a})`; ctx.fill(); } }
-resize(); window.addEventListener('resize', resize);
-pts = Array.from({length:70}, () => new Pt());
-function loop() { ctx.clearRect(0,0,W,H); pts.forEach(p=>{p.update();p.draw();}); for(let i=0;i<pts.length;i++) for(let j=i+1;j<pts.length;j++) { const dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y,d=Math.sqrt(dx*dx+dy*dy); if(d<90){ctx.beginPath();ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[j].x,pts[j].y);ctx.strokeStyle=`rgba(147,197,253,${.1*(1-d/90)})`;ctx.lineWidth=.6;ctx.stroke();} } requestAnimationFrame(loop); }
-loop();
-})();
+  // Hero particle canvas
+  (function initHeroCanvas() {
+    const canvas = document.getElementById('hero-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    let W, H, particles;
+    function resize() { W = canvas.width = canvas.offsetWidth; H = canvas.height = canvas.offsetHeight; }
+    class Particle {
+      constructor() { this.reset(true); }
+      reset(initial = false) {
+        this.x = Math.random() * W;
+        this.y = initial ? Math.random() * H : (Math.random() > 0.5 ? -5 : H + 5);
+        this.vx = (Math.random() - 0.5) * 0.35;
+        this.vy = (Math.random() - 0.5) * 0.35;
+        this.r = Math.random() * 1.8 + 0.4;
+        this.alpha = Math.random() * 0.55 + 0.15;
+      }
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        if (this.x < 0 || this.x > W || this.y < 0 || this.y > H) this.reset(false);
+      }
+      draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(147,197,253,${this.alpha})`;
+        ctx.fill();
+      }
+    }
+    function drawConnections() {
+      const len = particles.length;
+      const maxD = 110;
+      for (let i = 0; i < len; i++) {
+        for (let j = i + 1; j < len; j++) {
+          const dx = particles[i].x - particles[j].x;
+          const dy = particles[i].y - particles[j].y;
+          const d = Math.sqrt(dx * dx + dy * dy);
+          if (d < maxD) {
+            ctx.beginPath();
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(particles[j].x, particles[j].y);
+            ctx.strokeStyle = `rgba(147,197,253,${0.18 * (1 - d / maxD)})`;
+            ctx.lineWidth = 0.6;
+            ctx.stroke();
+          }
+        }
+      }
+    }
+    function animate() {
+      ctx.clearRect(0, 0, W, H);
+      particles.forEach(p => { p.update(); p.draw(); });
+      drawConnections();
+      requestAnimationFrame(animate);
+    }
+    resize();
+    particles = Array.from({ length: 70 }, () => new Particle());
+    animate();
+    window.addEventListener('resize', resize);
+  })();
+
 });
+
 })();
