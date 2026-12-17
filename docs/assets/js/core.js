@@ -465,7 +465,7 @@ function updateUserUI(user) {
     if (user) {
         // ---- AUTHENTICATED STATE ----
         // Triggers the .user-auth-only CSS rules we built in main.css
-        body.classList.add('is-authenticated');
+        body.classList.add('is-authenticated', 'is-user');
         body.classList.remove('is-guest');
         
         // Extract name (fallback to email prefix if no display name exists)
@@ -481,7 +481,7 @@ function updateUserUI(user) {
         // ---- GUEST STATE ----
         // Triggers the .guest-auth-only CSS rules (Login/Signup buttons)
         body.classList.add('is-guest');
-        body.classList.remove('is-authenticated');
+        body.classList.remove('is-authenticated', 'is-user');
         
         if (displayName) displayName.textContent = 'Login';
         if (sidebarName) sidebarName.textContent = 'User';
@@ -2680,6 +2680,8 @@ const danahI18n = {
     "nav.rewards": "Danah Rewards",
     "nav.profileSettings": "Profile & Settings",
     "nav.paymentHistory": "View payment history",
+    "nav.login": "Login",
+    "nav.signup": "Sign Up",
     "dash2.sidebar.aria": "Dashboard navigation",
     "dash2.sidebar.overview": "Overview",
     "dash2.sidebar.travel": "My Travel",
@@ -4901,6 +4903,8 @@ const danahI18n = {
     "nav.rewards": "مكافآت دانة",
     "nav.profileSettings": "الملف الشخصي والإعدادات",
     "nav.paymentHistory": "عرض سجل المدفوعات",
+    "nav.login": "تسجيل الدخول",
+    "nav.signup": "إنشاء حساب",
     "dash2.sidebar.aria": "تنقل لوحة التحكم",
     "dash2.sidebar.overview": "نظرة عامة",
     "dash2.sidebar.travel": "رحلاتي",
@@ -5055,11 +5059,11 @@ document.addEventListener('keydown', (e) => {
         if (body.classList.contains('is-guest')) {
             // Simulate Login
             body.classList.remove('is-guest');
-            body.classList.add('is-authenticated');
+            body.classList.add('is-authenticated', 'is-user');
             console.log("UI DEV: Switched to Authenticated View");
         } else {
             // Simulate Logout
-            body.classList.remove('is-authenticated');
+            body.classList.remove('is-authenticated', 'is-user');
             body.classList.add('is-guest');
             console.log("UI DEV: Switched to Guest View");
         }

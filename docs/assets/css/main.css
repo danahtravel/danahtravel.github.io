@@ -84,7 +84,7 @@
   --shadow-lg:      0 8px 48px rgba(0,0,0,.12);
   --ff-head: 'Purista', 'Segoe UI', sans-serif;
   --ff-body: 'Janna LT', 'Segoe UI', sans-serif;
-  --nav-h:    70px;
+  --nav-h:    74px;
   --sec-py:   88px;
   --radius:   14px;
   --radius-lg:20px;
@@ -310,39 +310,50 @@ textarea.form-control { resize: vertical; min-height: 120px; }
 }
 [data-theme="dark"] #nav.scrolled { background: rgba(15,23,42,.93); }
 
-/* ---------- 3-ZONE GRID (replaces old flex + absolute) ---------- */
+/* ---------- 3-ZONE FLEX LAYOUT (logical start / center / end) ---------- */
 .nav-wrap {
-  max-width: 1240px; margin: 0 auto; padding: 0 28px;
-  height: 100%;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;  /* brand – links – actions */
+  max-width: 1360px;
+  margin-inline: auto;
+  height: 74px;
+  padding-inline: 20px;
+  display: flex;
   align-items: center;
-  gap: 0;
+  gap: 14px;
 }
 
-/* Brand zone – always aligns to start of the grid (logical start, 
-   so in RTL it automatically moves to the right) */
+/* Brand zone – always aligns to the logical start (right in RTL) */
 .nav-brand-zone {
   display: flex;
   align-items: center;
   justify-content: flex-start;
+  flex-shrink: 0;
+  min-width: 0;
+}
+.nav-brand-zone .logo-link,
+.nav-brand-zone .logo-name {
+  white-space: nowrap;
 }
 
-/* Navigation links – placed in the center grid cell and centered */
+/* Navigation links – center zone grows and centers its links */
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 2px;
+  justify-content: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 4px;
   list-style: none;
-  /* The grid cell is auto‑sized; links will naturally center */
+  margin: 0;
+  padding: 0;
 }
 
-/* Actions zone – always aligns to end of the grid (logical end) */
+/* Actions zone – logical end, never shrinks */
 .nav-actions {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 12px;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
 /* Ensure the hamburger stays on the correct side in RTL */
@@ -397,16 +408,24 @@ html[lang="ar"] .logo-name { letter-spacing: 0px; }
 [dir="rtl"] .logo-sub { letter-spacing: 0px; font-weight: 600; margin-top: 4px; }
 
 /* ---------- DESKTOP LINKS STYLES ---------- */
-.nav-links a {
-  font-size: .845rem; font-weight: 500;
-  color: rgba(255,255,255,.8); padding: 8px 14px;
+.nav-links > li > a,
+.nav-links .nav-more-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding-inline: 11px;
   border-radius: 8px;
-  transition: color var(--dur), background var(--dur);
+  font-size: .88rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--text-p);
   white-space: nowrap;
+  transition: color var(--dur), background var(--dur), border-color var(--dur);
 }
-#nav.scrolled .nav-links a { color: var(--text-p); }
-.nav-links a:hover,
-.nav-links a.active {
+#nav.scrolled .nav-links > li > a { color: var(--text-p); }
+.nav-links > li > a:hover,
+.nav-links > li > a.active {
   color: var(--blue); background: var(--blue-light);
 }
 
@@ -460,16 +479,23 @@ body.is-guest .guest-auth-only {
     display: flex !important;
 }
 
-/* 3. Show User elements when body is 'is-authenticated' */
+/* 3. Show User elements when body is 'is-user' or 'is-authenticated' */
+body.is-user .user-auth-only,
 body.is-authenticated .user-auth-only {
     display: flex !important;
 }
 
-/* 4. CRITICAL: Hide the main nav auth buttons on Mobile, 
-      passing responsibility to the Sidebar menu. */
-@media (max-width: 991px) {
-    .nav-auth-layer .guest-auth-only,
-    .nav-auth-layer .user-auth-only {
+/* 4. Explicitly hide the opposite auth set regardless of stale classes */
+body.is-guest .user-auth-only,
+body.is-user .guest-auth-only,
+body.is-authenticated .guest-auth-only {
+    display: none !important;
+}
+
+/* 5. CRITICAL: Hide the main nav auth controls on Mobile/tablet (<1024px),
+      passing responsibility to the Sidebar drawer. */
+@media (max-width: 1023px) {
+    .nav-auth-layer {
         display: none !important;
     }
 }
@@ -560,15 +586,12 @@ body.is-authenticated .user-auth-only {
 .close-drawer:hover { background: #EF4444; color: #fff; border-color: #EF4444; }
 .cart-drawer .cart-footer { margin-top: auto; }
 
-/* ---------- RESPONSIVE ---------- */
-@media (max-width: 991px) {
-  .nav-wrap {
-    grid-template-columns: 1fr auto;   /* brand + actions only, links go to mobile nav */
-  }
+/* ---------- RESPONSIVE (<1024px drawer breakpoint) ---------- */
+@media (max-width: 1023px) {
   .nav-links { display: none; }
   .nav-actions .btn-blue { display: none; }
   .hamburger { display: flex; }
-  .mobile-nav { display: flex; }
+  .mobile-nav { display: none; }
 }
 
 #nav.scrolled .btn-theme {
@@ -1249,11 +1272,13 @@ html[dir="rtl"] .admin-main.expanded {
   .hero-row { grid-template-columns: 1fr; }
   .hero-cards { display: none; }
 }
-@media (max-width: 991px) {
-  :root { --sec-py: 64px; }
+@media (max-width: 1023px) {
   .nav-links, .nav-actions .btn-blue { display: none; }
   .hamburger { display: flex; }
-  .mobile-nav { display: flex; }
+  .mobile-nav { display: none; }
+}
+@media (max-width: 991px) {
+  :root { --sec-py: 64px; }
   .gal-grid { grid-template-columns: repeat(2,1fr); }
   .gal-item:nth-child(1) { grid-column: span 2; }
   .stat-grid { grid-template-columns: repeat(2,1fr); gap: 24px; }
