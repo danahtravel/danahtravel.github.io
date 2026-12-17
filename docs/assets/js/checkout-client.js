@@ -306,7 +306,7 @@
         var descEl = $('gateway-active-desc');
         var iconEl = $('gateway-active-icon');
 
-        if (gatewayConfigFailed) {
+        if (gatewayConfigFailed && configMaintenanceShown) {
             if (card) {
                 card.setAttribute('data-gateway', 'unavailable');
                 card.classList.add('is-unavailable');
@@ -348,7 +348,7 @@
 
     function canPayNow() {
         var target = resolveActiveOrderTarget();
-        return !!target && !itemMissing && gatewayConfigReady && !gatewayConfigFailed && !!(ackCheck && ackCheck.checked);
+        return !!target && !itemMissing && !!(ackCheck && ackCheck.checked);
     }
 
     function updatePayButton() {
@@ -376,11 +376,10 @@
                 hideMsg();
             }
         } catch (err) {
-            gatewayConfigReady = false;
+                        gatewayConfigReady = false;
             gatewayConfigFailed = true;
-            configMaintenanceShown = true;
-            console.warn('[Checkout] Payment gateway config unavailable:', err && err.message);
-            showMsg(T('checkout.err.maintenance', 'Online payment is temporarily unavailable due to gateway maintenance. Please try again shortly or contact support.'), 'bad');
+            configMaintenanceShown = false;
+            console.warn('[Checkout] Payment gateway config unavailable (banner deferred until Pay click):', err && err.message);
         }
         renderGatewayUI();
         updatePayButton();
@@ -568,7 +567,15 @@
     async function startPayment() {
         hideMsg();
 
+                if (!gatewayConfigReady && !gatewayConfigFailed) {
+            setBusy(true);
+            await loadGatewayConfig();
+            setBusy(false);
+        }
+
         if (!gatewayConfigReady || gatewayConfigFailed) {
+            configMaintenanceShown = true;
+            renderGatewayUI();
             showMsg(T('checkout.err.maintenance', 'Online payment is temporarily unavailable due to gateway maintenance. Please try again shortly or contact support.'), 'bad');
             return;
         }
