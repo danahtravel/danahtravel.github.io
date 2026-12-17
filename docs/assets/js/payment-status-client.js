@@ -35,18 +35,13 @@
     var params = new URLSearchParams(window.location.search);
     var PAYMENT_REF = /^[A-Za-z0-9_.\-]{1,128}$/;
 
-    // SNB MPGS returns ?gateway=snb_mpgs&orderId=...&resultIndicator=...
-    // Moyasar returns ?id=; legacy returns may use ?ref=.
     var rawOrderId = (params.get('orderId') || params.get('orderid') || '').trim();
     var orderId = PAYMENT_REF.test(rawOrderId) ? rawOrderId : '';
     var resultIndicator = (params.get('resultIndicator') || '').trim();
-    var gatewayParam = (params.get('gateway') || '').trim().toLowerCase();
 
     var rawId = (orderId || params.get('id') || params.get('invoice_id') || params.get('ref') || '').trim();
     var invoiceId = PAYMENT_REF.test(rawId) ? rawId : '';
 
-    // Fallback: the checkout client stashes the ledger id before redirecting,
-    // so the page still resolves if the gateway rewrites the ref parameter.
     if (!invoiceId) {
         try {
             var storedRef = (sessionStorage.getItem('danah-payment-ref') || '').trim();
@@ -127,6 +122,7 @@
     };
     var signedIn = false;
     var loadFailed = false;
+    var cartCleared = false;
 
     function initialView() {
         if (cancelledFlag) return 'cancelled';
@@ -137,27 +133,57 @@
 
     var currentView = initialView();
 
+    /* ---------- Cart reconciliation (verified payments ONLY) ---------- */
+    function reconcileCartAfterPayment(isVerifiedPaid, isLedgerPaid) {
+        if (cartCleared) return;
+        if (!(isVerifiedPaid || isLedgerPaid) || currentView !== 'paid') return;
+        cartCleared = true;
+        try {
+            if (window.DanahCart) {
+                if (
+                    record.cartId &&
+                    typeof window.DanahCart.removeByCartId === 'function' &&
+                    typeof window.DanahCart.getItems === 'function'
+                ) {
+                    var existing = window.DanahCart.getItems();
+                    var hasOther = existing.some(function (it) {
+                        return it.cartId !== record.cartId && it.id !== record.cartId;
+                    });
+                    if (hasOther) {
+                        window.DanahCart.removeByCartId(record.cartId, { silent: true });
+                        return;
+                    }
+                }
+                if (typeof window.DanahCart.clear === 'function') {
+                    window.DanahCart.clear({ silent: true });
+                    return;
+                }
+            }
+            localStorage.removeItem('danah_cart_v1');
+        } catch (_) {}
+    }
+
     /* ---------- Rendering ---------- */
     function currencyText() {
         return record.currency || T('checkout.currency', 'SAR');
     }
 
     function amountText() {
-        if (typeof record.amount !== 'number' || !isFinite(record.amount)) return '—';
+        if (typeof record.amount !== 'number' || !isFinite(record.amount)) return '\u2014';
         return currencyText() + ' ' +
             record.amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
     function dateText() {
         var value = record.createdAt;
-        if (!value) return '—';
+        if (!value) return '\u2014';
         var date = null;
         try {
             if (typeof value.toDate === 'function') date = value.toDate();
             else if (typeof value === 'number') date = new Date(value);
             else if (typeof value === 'string') date = new Date(value);
         } catch (_) {}
-        if (!date || isNaN(date.getTime())) return '—';
+        if (!date || isNaN(date.getTime())) return '\u2014';
         try {
             return date.toLocaleString(activeLang() === 'ar' ? 'ar-SA-u-nu-latn' : 'en-GB', {
                 year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
@@ -207,18 +233,16 @@
         if (titleEl) titleEl.textContent = T(cfg.title[0], cfg.title[1]);
         if (descEl) descEl.textContent = T(cfg.desc[0], cfg.desc[1]);
 
-        // Details block
         if (details) details.style.display = invoiceId ? 'block' : 'none';
-        if ($('status-ref')) $('status-ref').textContent = invoiceId || '—';
+        if ($('status-ref')) $('status-ref').textContent = invoiceId || '\u2014';
         if ($('status-amount')) $('status-amount').textContent = amountText();
         if ($('status-date')) $('status-date').textContent = dateText();
         if ($('status-gateway')) {
             $('status-gateway').textContent = record.gatewayStatus
                 ? String(record.gatewayStatus).toUpperCase()
-                : '—';
+                : '\u2014';
         }
 
-        // Sign-in / lookup note
         if (note) {
             if (invoiceId && !signedIn) {
                 note.innerHTML = T('status.notSignedIn', 'Sign in to see the full receipt details for this payment.') +
@@ -233,7 +257,6 @@
             }
         }
 
-        // Primary / secondary actions
         var primary = Object.assign({}, cfg.primary);
         var secondary = Object.assign({}, cfg.secondary);
 
@@ -261,8 +284,6 @@
         });
     }
 
-    // Always wait for the first Firebase Auth state emission (onAuthStateChanged)
-    // so a 3DS2 redirect never calls snb-verify before token hydration settles.
     async function currentUserOnce(timeoutMs) {
         var bridge = await waitForBridge(timeoutMs || 6000);
         if (!bridge || !bridge.auth) return null;
@@ -292,143 +313,139 @@
     async function enrichFromLedger() {
         if (!invoiceId) return;
 
-        var user = null;
-        try {
-            user = await currentUserOnce(8000);
-        } catch (_) {}
-        signedIn = !!user;
-
-        // SNB ePay returns are always confirmed server-side via RETRIEVE_ORDER;
-        // the browser never settles a payment from redirect parameters alone.
-        // Unauthenticated 3DS2 browser returns are permitted when the
-        // resultIndicator strictly matches the Firestore-stored successIndicator.
         var verifiedPaid = false;
-        if (orderId && !cancelledFlag && (user || resultIndicator)) {
-            try {
-                var verifyHeaders = { 'Content-Type': 'application/json' };
-                if (user) {
-                    var idToken = await user.getIdToken();
-                    verifyHeaders['Authorization'] = 'Bearer ' + idToken;
-                }
-                var verifyResp = await fetch(API_BASE + '/api/payments/snb-verify', {
-                    method: 'POST',
-                    headers: verifyHeaders,
-                    body: JSON.stringify({
-                        orderId: orderId,
-                        resultIndicator: resultIndicator,
-                        lang: activeLang()
-                    })
-                });
-                var verifyData = await verifyResp.json().catch(function () { return {}; });
-                if (verifyResp.ok && verifyData.success) {
-                    verifiedPaid = true;
-                    invoiceId = verifyData.orderId || orderId;
-                    record.gatewayStatus = verifyData.status || 'CAPTURED';
-                    if (typeof verifyData.amount === 'number') record.amount = verifyData.amount;
-                    record.currency = verifyData.currency || 'SAR';
-                    record.bookingRef = verifyData.bookingRef || '';
-                    currentView = 'paid';
-                    try { sessionStorage.removeItem('danah-payment-ref'); } catch (_) {}
-                } else if (verifyData && verifyData.code === 'SNB_3DS_UNVERIFIED') {
-                    console.warn('[PaymentStatus] SNB ePay 3DS verification pending');
-                }
-            } catch (verifyError) {
-                console.warn('[PaymentStatus] SNB verify failed:', verifyError && verifyError.message);
-            }
-        }
-
-        // The Firestore ledger requires an authenticated session; unauthenticated
-        // 3DS2 returns still paint the verified server response above.
-        if (!user || !user.uid) return;
+        var ledgerConfirmedPaid = false;
 
         try {
-            var bridge = await waitForBridge(6000);
-            if (!bridge || !bridge.db) return;
-            var mod = await import('https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js');
-            var snap = await mod.getDoc(mod.doc(bridge.db, 'payments', invoiceId));
+            var user = null;
+            try {
+                user = await currentUserOnce(8000);
+            } catch (_) {}
+            signedIn = !!user;
 
-            // SNB ePay / legacy gateway references. When the status page is
-            // opened in a new tab the sessionStorage stash is gone, so fall back
-            // to a ledger lookup on the gateway reference fields.
-            if (!snap.exists()) {
-                var refFields = ['orderId', 'gatewayRef', 'reference', 'ngeniusOrderReference', 'merchantOrderReference'];
-                for (var fi = 0; fi < refFields.length && !snap.exists(); fi++) {
-                    var field = refFields[fi];
-                    try {
-                        var refQuery = mod.query(
-                            mod.collection(bridge.db, 'payments'),
-                            mod.where('uid', '==', user.uid),
-                            mod.where(field, '==', invoiceId),
-                            mod.limit(1)
-                        );
-                        var refSnap = await mod.getDocs(refQuery);
-                        if (!refSnap.empty) {
-                            snap = refSnap.docs[0];
-                            break;
-                        }
-                    } catch (probeError) {
-                        console.warn('[PaymentStatus] Fallback lookup on ' + field + ' failed:', probeError && probeError.message);
+            if (orderId && !cancelledFlag && (user || resultIndicator)) {
+                try {
+                    var verifyHeaders = { 'Content-Type': 'application/json' };
+                    if (user) {
+                        var idToken = await user.getIdToken();
+                        verifyHeaders['Authorization'] = 'Bearer ' + idToken;
                     }
+                    var verifyResp = await fetch(API_BASE + '/api/payments/snb-verify', {
+                        method: 'POST',
+                        headers: verifyHeaders,
+                        body: JSON.stringify({
+                            orderId: orderId,
+                            resultIndicator: resultIndicator,
+                            lang: activeLang()
+                        })
+                    });
+                    var verifyData = await verifyResp.json().catch(function () { return {}; });
+                    if (verifyResp.ok && verifyData.success) {
+                        verifiedPaid = true;
+                        invoiceId = verifyData.orderId || orderId;
+                        record.gatewayStatus = verifyData.status || 'CAPTURED';
+                        if (typeof verifyData.amount === 'number') record.amount = verifyData.amount;
+                        record.currency = verifyData.currency || 'SAR';
+                        record.bookingRef = verifyData.bookingRef || '';
+                        if (!record.cartId && verifyData.cartId) record.cartId = verifyData.cartId;
+                        currentView = 'paid';
+                        try { sessionStorage.removeItem('danah-payment-ref'); } catch (_) {}
+                    } else if (verifyData && verifyData.code === 'SNB_3DS_UNVERIFIED') {
+                        console.warn('[PaymentStatus] SNB ePay 3DS verification pending');
+                    }
+                } catch (verifyError) {
+                    console.warn('[PaymentStatus] SNB verify failed:', verifyError && verifyError.message);
                 }
+            }
 
-                // Index-free safety net: read the signed-in user's own payments
-                // (allowed by rules) and match the gateway reference locally.
+            if (!user || !user.uid) return;
+
+            try {
+                var bridge = await waitForBridge(6000);
+                if (!bridge || !bridge.db) return;
+                var mod = await import('https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js');
+                var snap = await mod.getDoc(mod.doc(bridge.db, 'payments', invoiceId));
+
                 if (!snap.exists()) {
-                    try {
-                        var ownQuery = mod.query(
-                            mod.collection(bridge.db, 'payments'),
-                            mod.where('uid', '==', user.uid)
-                        );
-                        var ownSnap = await mod.getDocs(ownQuery);
-                        ownSnap.forEach(function (ownDoc) {
-                            if (snap.exists()) return;
-                            var p = ownDoc.data() || {};
-                            if (p.orderId === invoiceId ||
-                                p.gatewayRef === invoiceId ||
-                                p.reference === invoiceId ||
-                                p.ngeniusOrderReference === invoiceId ||
-                                p.merchantOrderReference === invoiceId) {
-                                snap = ownDoc;
+                    var refFields = ['orderId', 'gatewayRef', 'reference', 'ngeniusOrderReference', 'merchantOrderReference'];
+                    for (var fi = 0; fi < refFields.length && !snap.exists(); fi++) {
+                        var field = refFields[fi];
+                        try {
+                            var refQuery = mod.query(
+                                mod.collection(bridge.db, 'payments'),
+                                mod.where('uid', '==', user.uid),
+                                mod.where(field, '==', invoiceId),
+                                mod.limit(1)
+                            );
+                            var refSnap = await mod.getDocs(refQuery);
+                            if (!refSnap.empty) {
+                                snap = refSnap.docs[0];
+                                break;
                             }
-                        });
-                    } catch (ownError) {
-                        console.warn('[PaymentStatus] Owner ledger scan failed:', ownError && ownError.message);
+                        } catch (probeError) {
+                            console.warn('[PaymentStatus] Fallback lookup on ' + field + ' failed:', probeError && probeError.message);
+                        }
+                    }
+
+                    if (!snap.exists()) {
+                        try {
+                            var ownQuery = mod.query(
+                                mod.collection(bridge.db, 'payments'),
+                                mod.where('uid', '==', user.uid)
+                            );
+                            var ownSnap = await mod.getDocs(ownQuery);
+                            ownSnap.forEach(function (ownDoc) {
+                                if (snap.exists()) return;
+                                var p = ownDoc.data() || {};
+                                if (p.orderId === invoiceId ||
+                                    p.gatewayRef === invoiceId ||
+                                    p.reference === invoiceId ||
+                                    p.ngeniusOrderReference === invoiceId ||
+                                    p.merchantOrderReference === invoiceId) {
+                                    snap = ownDoc;
+                                }
+                            });
+                        } catch (ownError) {
+                            console.warn('[PaymentStatus] Owner ledger scan failed:', ownError && ownError.message);
+                        }
                     }
                 }
+
+                if (!snap.exists()) return;
+
+                if (snap.id && snap.id !== invoiceId) invoiceId = snap.id;
+
+                try { sessionStorage.removeItem('danah-payment-ref'); } catch (_) {}
+
+                var data = snap.data() || {};
+                record.gatewayStatus = data.status || record.gatewayStatus;
+                record.amount = (typeof data.amount === 'number') ? data.amount : null;
+                record.currency = data.currency || 'SAR';
+                record.createdAt = data.createdAt || null;
+                record.cartId = data.cartId || record.cartId || '';
+                record.collection = data.sourceCollection || '';
+
+                var stored = mapGateway(data.status);
+                if (stored === 'paid') ledgerConfirmedPaid = true;
+
+                if (stored) {
+                    currentView = (verifiedPaid && stored === 'pending')
+                        ? 'paid'
+                        : ((cancelledFlag && stored === 'pending') ? 'cancelled' : stored);
+                } else if (verifiedPaid) {
+                    currentView = 'paid';
+                }
+            } catch (error) {
+                console.warn('[PaymentStatus] Ledger lookup failed:', error && error.message);
+                loadFailed = true;
             }
-
-            if (!snap.exists()) return;
-
-            if (snap.id && snap.id !== invoiceId) invoiceId = snap.id;
-
-            try { sessionStorage.removeItem('danah-payment-ref'); } catch (_) {}
-
-            var data = snap.data() || {};
-            record.gatewayStatus = data.status || record.gatewayStatus;
-            record.amount = (typeof data.amount === 'number') ? data.amount : null;
-            record.currency = data.currency || 'SAR';
-            record.createdAt = data.createdAt || null;
-            record.cartId = data.cartId || '';
-            record.collection = data.sourceCollection || '';
-
-            var stored = mapGateway(data.status);
-            // The ledger (written by the webhook / server verify) outranks the URL hint —
-            // except a cancelled return never silently becomes "pending".
-            if (stored) {
-                currentView = (verifiedPaid && stored === 'pending')
-                    ? 'paid'
-                    : ((cancelledFlag && stored === 'pending') ? 'cancelled' : stored);
-            } else if (verifiedPaid) {
-                currentView = 'paid';
-            }
-        } catch (error) {
-            console.warn('[PaymentStatus] Ledger lookup failed:', error && error.message);
-            loadFailed = true;
+        } finally {
+            reconcileCartAfterPayment(verifiedPaid, ledgerConfirmedPaid);
         }
     }
 
     /* ---------- Boot ---------- */
-    render(); // instant paint from the URL, then refine
+    render();
 
     enrichFromLedger().then(function () {
         render();

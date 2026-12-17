@@ -261,7 +261,8 @@
   function pulseBadge() {
     var icon = document.getElementById('cart-icon');
     var badge = document.getElementById('cart-count');
-    [icon, badge].forEach(function (node) {
+    var mobBadge = document.getElementById('cart-count-mobile');
+    [icon, badge, mobBadge].forEach(function (node) {
       if (!node) return;
       node.classList.remove('cart-pulse');
       void node.offsetWidth;
@@ -364,21 +365,34 @@
     emitUpdate(next);
   }
 
-  function removeItem(id) {
+  function removeItem(id, opts) {
     var items = readStore();
     var next = items.filter(function (it) { return it.id !== id; });
     if (next.length === items.length) return;
     writeStore(next);
     render();
     emitUpdate(next);
-    showCartToast(t('removedToast'), false);
+    if (!(opts && opts.silent)) showCartToast(t('removedToast'), false);
   }
 
-  function clear() {
+  function removeByCartId(cartId, opts) {
+    if (!cartId) return;
+    var items = readStore();
+    var next = items.filter(function (it) {
+      return it.cartId !== cartId && it.id !== cartId;
+    });
+    if (next.length === items.length) return;
+    writeStore(next);
+    render();
+    emitUpdate(next);
+    if (!(opts && opts.silent)) showCartToast(t('removedToast'), false);
+  }
+
+  function clear(opts) {
     writeStore([]);
     render();
     emitUpdate([]);
-    showCartToast(t('clearedToast'), false);
+    if (!(opts && opts.silent)) showCartToast(t('clearedToast'), false);
   }
 
   function goToCheckout() {
@@ -436,6 +450,13 @@
       badge.textContent = String(count);
       badge.classList.toggle('is-empty', count === 0);
       badge.setAttribute('data-count', String(count));
+    }
+
+    var mobBadge = document.getElementById('cart-count-mobile');
+    if (mobBadge) {
+      mobBadge.textContent = String(count);
+      mobBadge.classList.toggle('is-empty', count === 0);
+      mobBadge.setAttribute('data-count', String(count));
     }
 
     var drawerCount = document.getElementById('cart-drawer-count');
@@ -854,6 +875,7 @@
     addItem: addItem,
     updateQty: updateQty,
     removeItem: removeItem,
+    removeByCartId: removeByCartId,
     clear: clear,
     render: render,
     toggle: toggleCart,
