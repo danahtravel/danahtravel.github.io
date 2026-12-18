@@ -1,0 +1,103 @@
+---
+layout: base.njk
+title: Page Not Found | Danah Travel
+description: The page you are looking for does not exist. Return to Danah Travel home or contact support.
+permalink: /404.html
+includeHomepageScript: false
+---
+
+<section class="section-py bg-2 d-flex align-items-center justify-content-center" style="min-height: 100vh; padding-top: calc(var(--nav-h) + 40px);">
+  <div class="container-xl">
+    <div id="error-card-wrapper" class="glass-card p-5 text-center mx-auto reveal" style="max-width: 600px; background: var(--bg-1); border: 1px solid var(--border); border-radius: 22px;">
+      
+      <div class="mb-4">
+        <i class="fas fa-exclamation-triangle" style="font-size: 4rem; color: var(--amber); opacity: 0.8;"></i>
+      </div>
+
+      <h1 id="error-title" class="sec-title mb-3" style="font-size: 2.5rem; font-family: var(--ff-head);">
+        404
+      </h1>
+
+      <p id="error-msg" class="mb-5" style="color: var(--text-muted); font-size: 1.1rem; line-height: 1.6;">
+        Page not found. We couldn't find the page you're looking for.
+      </p>
+
+      <div class="d-flex flex-wrap justify-content-center gap-3">
+        <a href="/" class="btn-blue px-4 py-2" style="min-width: 140px; justify-content: center;">
+          <i class="fas fa-home me-2"></i>
+          <span id="btn-home">Home</span>
+        </a>
+        <a href="/packages_pricing/" class="btn-outline px-4 py-2" style="min-width: 140px; justify-content: center;">
+          <i class="fas fa-tags me-2"></i>
+          <span id="btn-packages">Packages</span>
+        </a>
+        <a href="/booking_lookup/" class="btn-outline px-4 py-2" style="min-width: 140px; justify-content: center;">
+          <i class="fas fa-search me-2"></i>
+          <span id="btn-booking">My Booking</span>
+        </a>
+        <a href="/contact/" class="btn-outline px-4 py-2" style="min-width: 140px; justify-content: center;">
+          <i class="fas fa-headset me-2"></i>
+          <span id="btn-contact">Support</span>
+        </a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<script>
+  (function() {
+    const translations = {
+      en: {
+        title: "404",
+        msg: "Page not found. We couldn't find the page you're looking for.",
+        home: "Home",
+        packages: "Packages",
+        booking: "My Booking",
+        contact: "Support",
+        dir: "ltr"
+      },
+      ar: {
+        title: "٤٠٤",
+        msg: "الصفحة غير موجودة. لم نتمكن من العثور على الصفحة التي تبحث عنها.",
+        home: "الرئيسية",
+        packages: "العروض",
+        booking: "حجزي",
+        contact: "الدعم الفني",
+        dir: "rtl"
+      }
+    };
+
+    function updateContent() {
+      const lang = localStorage.getItem('danah-lang') || 'en';
+      const t = translations[lang] || translations.en;
+      
+      document.getElementById('error-title').textContent = t.title;
+      document.getElementById('error-msg').textContent = t.msg;
+      document.getElementById('btn-home').textContent = t.home;
+      document.getElementById('btn-packages').textContent = t.packages;
+      document.getElementById('btn-booking').textContent = t.booking;
+      document.getElementById('btn-contact').textContent = t.contact;
+      
+      const wrapper = document.getElementById('error-card-wrapper');
+      if (wrapper) {
+        wrapper.setAttribute('dir', t.dir);
+        wrapper.style.textAlign = (t.dir === 'rtl') ? 'right' : 'center';
+        // Keep icons consistent
+        const icons = wrapper.querySelectorAll('i.me-2');
+        icons.forEach(icon => {
+          if (t.dir === 'rtl') {
+            icon.classList.replace('me-2', 'ms-2');
+          } else {
+            icon.classList.replace('ms-2', 'me-2');
+          }
+        });
+      }
+    }
+
+    window.addEventListener('danah-lang-change', updateContent);
+    document.addEventListener('DOMContentLoaded', updateContent);
+    // Immediate call for fast hydration if script runs after DOM
+    if (document.readyState !== 'loading') updateContent();
+  })();
+</script>

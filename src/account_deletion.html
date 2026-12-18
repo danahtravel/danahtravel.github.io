@@ -1,0 +1,280 @@
+---
+layout: base.njk
+title: Account Deletion Request | Danah Travel
+description: Request the deletion of your Danah Travel account and personal data in accordance with privacy regulations.
+includeHomepageScript: false
+---
+
+<section class="section-py bg-2" style="min-height: 100vh; padding-top: calc(var(--nav-h) + 40px);">
+  <div class="container-xl">
+    <div id="deletion-wrapper" class="glass-card p-4 p-md-5 mx-auto reveal" style="max-width: 800px; background: var(--bg-1); border: 1px solid var(--border); border-radius: 22px;">
+      
+      <div class="text-center mb-5">
+        <span class="tag mb-2" style="background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.2);">
+          <i class="fas fa-user-slash me-2" id="icon-header"></i>
+          <span id="tag-text">Privacy Center</span>
+        </span>
+        <h1 id="page-title" class="sec-title mb-3" style="font-size: 2.2rem; font-family: var(--ff-head);">Account Deletion Request</h1>
+        <p id="page-desc" class="mx-auto text-muted" style="max-width: 600px;">Please read the following information carefully before submitting your request.</p>
+      </div>
+
+      <div class="row g-4 mb-5">
+        <div class="col-md-6">
+          <div class="p-3 h-100" style="background: var(--bg-2); border-radius: 16px; border-left: 4px solid #ef4444;" id="delete-info-box">
+            <h3 class="h6 fw-bold mb-3" id="delete-what-title">What will be deleted?</h3>
+            <ul class="ps-3 mb-0 text-muted small" style="line-height: 1.6;" id="delete-list">
+              <li>Authentication account and login credentials.</li>
+              <li>User profile, name, and preferences.</li>
+              <li>Saved travel items and search history.</li>
+              <li>Registered companions and traveler lists.</li>
+              <li>Non-regulatory personal data vault copies.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="p-3 h-100" style="background: var(--bg-2); border-radius: 16px; border-left: 4px solid var(--blue);" id="retain-info-box">
+            <h3 class="h6 fw-bold mb-3" id="retain-what-title">What is legally retained?</h3>
+            <ul class="ps-3 mb-0 text-muted small" style="line-height: 1.6;" id="retain-list">
+              <li>Immutable payment ledger records (2-year audit trail).</li>
+              <li>Issued e-tickets, vouchers, and tax invoices.</li>
+              <li>Issued invoices and immutable 2-year payment audit records required for financial compliance.</li>
+              <li>Refund history and bank transaction references.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="booking-wrap">
+        <form id="deletion-form" novalidate>
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <label class="form-label fw-bold" id="lbl-name">Full Name</label>
+              <input type="text" class="form-control" id="del-name" placeholder="As registered" required>
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label fw-bold" id="lbl-email">Registered Email</label>
+              <input type="email" class="form-control" id="del-email" placeholder="you@example.com" required>
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label fw-bold" id="lbl-ref">Booking Ref / UID (Optional)</label>
+              <input type="text" class="form-control" id="del-ref" placeholder="Optional reference">
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-bold" id="lbl-note">Reason for deletion (Optional)</label>
+              <textarea class="form-control" id="del-note" rows="3" placeholder="How can we improve?"></textarea>
+            </div>
+            <div class="col-12 mt-4">
+              <div class="form-check p-3" style="background: rgba(0,0,0,0.02); border-radius: 12px; border: 1px dashed var(--border);">
+                <input class="form-check-input ms-0 me-2" type="checkbox" id="del-confirm" required>
+                <label class="form-check-label small" for="del-confirm" id="lbl-confirm" style="cursor: pointer;">
+                  I understand that this action is permanent and my account cannot be recovered once processed.
+                </label>
+              </div>
+            </div>
+            <div class="col-12 mt-4">
+              <button type="submit" class="btn-blue w-100 py-3" style="justify-content: center; background: #ef4444; border-color: #ef4444;">
+                <i class="fas fa-trash-alt me-2"></i>
+                <span id="btn-submit">Submit Deletion Request</span>
+              </button>
+            </div>
+          </div>
+        </form>
+        
+        <div id="form-msg" class="form-msg mt-4 p-3 text-center" style="display: none; border-radius: 12px;"></div>
+        
+        <div class="text-center mt-4 small text-muted">
+          <p id="timeline-text">Requests are reviewed and confirmed by email following identity verification.</p>
+          <p id="contact-fallback">Need immediate help? Email <a href="mailto:info@danahtravel.sa">info@danahtravel.sa</a></p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<script>
+(function() {
+  const translations = {
+    en: {
+      tag: "Privacy Center",
+      title: "Account Deletion Request",
+      desc: "Please read the following information carefully before submitting your request.",
+      deleteWhat: "What will be deleted?",
+      retainWhat: "What is legally retained?",
+      deleteItems: [
+        "Authentication account and login credentials.",
+        "User profile, name, and preferences.",
+        "Saved travel items and search history.",
+        "Registered companions and traveler lists.",
+        "Non-regulatory personal data vault copies."
+      ],
+      retainItems: [
+        "Immutable payment ledger records (2-year audit trail).",
+        "Issued e-tickets, vouchers, and tax invoices.",
+        "Issued invoices and immutable 2-year payment audit records required for financial compliance.",
+        "Refund history and bank transaction references."
+      ],
+      lblName: "Full Name",
+      lblEmail: "Registered Email",
+      lblRef: "Booking Ref / UID (Optional)",
+      lblNote: "Reason for deletion (Optional)",
+      lblConfirm: "I understand that this action is permanent and my account cannot be recovered once processed.",
+      btnSubmit: "Submit Deletion Request",
+      placeholderName: "As registered",
+      placeholderNote: "How can we improve?",
+      timeline: "Requests are reviewed and confirmed by email following identity verification.",
+      fallback: "Need immediate help? Email info@danahtravel.sa",
+      success: "Request submitted! We will process your deletion and notify you via email.",
+      error: "Could not submit via web. Please email info@danahtravel.sa directly.",
+      dir: "ltr"
+    },
+    ar: {
+      tag: "مركز الخصوصية",
+      title: "طلب حذف الحساب",
+      desc: "يرجى قراءة المعلومات التالية بعناية قبل تقديم طلبك.",
+      deleteWhat: "ما الذي سيتم حذفه؟",
+      retainWhat: "ما الذي يتم الاحتفاظ به قانونياً؟",
+      deleteItems: [
+        "حساب تسجيل الدخول وبيانات الاعتماد.",
+        "الملف الشخصي والاسم والتفضيلات.",
+        "العناصر المحفوظة وسجل البحث.",
+        "المرافقون المسجلون وقوائم المسافرين.",
+        "نسخ بيانات المستخدم غير التنظيمية."
+      ],
+      retainItems: [
+        "سجلات الدفع غير القابلة للتغيير (سجل تدقيق لمدة عامين).",
+        "التذاكر الإلكترونية والقسائم والفواتير الضريبية المصدرة.",
+        "الفواتير الصادرة وسجل الدفع الثابت لمدة سنتين للامتثال المالي.",
+        "سجل الاسترداد ومراجع العمليات البنكية."
+      ],
+      lblName: "الاسم الكامل",
+      lblEmail: "البريد الإلكتروني المسجل",
+      lblRef: "مرجع الحجز / معرف المستخدم (اختياري)",
+      lblNote: "سبب الحذف (اختياري)",
+      lblConfirm: "أدرك أن هذا الإجراء نهائي ولا يمكن استعادة حسابي بمجرد معالجته.",
+      btnSubmit: "تقديم طلب حذف الحساب",
+      placeholderName: "كما هو مسجل",
+      placeholderNote: "كيف يمكننا التحسن؟",
+      timeline: "تتم مراجعة الطلبات وتأكيدها عبر البريد الإلكتروني بعد التحقق من الهوية.",
+      fallback: "هل تحتاج مساعدة فورية؟ راسلنا على info@danahtravel.sa",
+      success: "تم تقديم الطلب! سنقوم بمعالجة الحذف وإخطارك عبر البريد الإلكتروني.",
+      error: "لم نتمكن من تقديم الطلب عبر الموقع. يرجى مراسلتنا عبر البريد الإلكتروني مباشرة.",
+      dir: "rtl"
+    }
+  };
+
+  function updateContent() {
+    const lang = localStorage.getItem('danah-lang') || 'en';
+    const t = translations[lang] || translations.en;
+    const isRtl = t.dir === 'rtl';
+
+    document.getElementById('tag-text').textContent = t.tag;
+    document.getElementById('page-title').textContent = t.title;
+    document.getElementById('page-desc').textContent = t.desc;
+    document.getElementById('delete-what-title').textContent = t.deleteWhat;
+    document.getElementById('retain-what-title').textContent = t.retainWhat;
+    
+    const dList = document.getElementById('delete-list');
+    dList.innerHTML = '';
+    t.deleteItems.forEach(item => { const li = document.createElement('li'); li.textContent = item; dList.appendChild(li); });
+    
+    const rList = document.getElementById('retain-list');
+    rList.innerHTML = '';
+    t.retainItems.forEach(item => { const li = document.createElement('li'); li.textContent = item; rList.appendChild(li); });
+
+    document.getElementById('lbl-name').textContent = t.lblName;
+    document.getElementById('lbl-email').textContent = t.lblEmail;
+    document.getElementById('lbl-ref').textContent = t.lblRef;
+    document.getElementById('lbl-note').textContent = t.lblNote;
+    document.getElementById('lbl-confirm').textContent = t.lblConfirm;
+    document.getElementById('btn-submit').textContent = t.btnSubmit;
+    document.getElementById('timeline-text').textContent = t.timeline;
+    document.getElementById('contact-fallback').innerHTML = t.fallback.replace('info@danahtravel.sa', '<a href="mailto:info@danahtravel.sa">info@danahtravel.sa</a>');
+
+    document.getElementById('del-name').placeholder = t.placeholderName;
+    document.getElementById('del-note').placeholder = t.placeholderNote;
+
+    const wrapper = document.getElementById('deletion-wrapper');
+    wrapper.setAttribute('dir', t.dir);
+    wrapper.style.textAlign = isRtl ? 'right' : 'left';
+    document.querySelector('.text-center.mb-5').style.textAlign = 'center';
+    document.querySelector('.text-center.mt-4').style.textAlign = 'center';
+
+    const icon = document.getElementById('icon-header');
+    if (isRtl) { icon.classList.replace('me-2', 'ms-2'); } else { icon.classList.replace('ms-2', 'me-2'); }
+    
+    const btnIcon = document.querySelector('button[type="submit"] i');
+    if (isRtl) { btnIcon.classList.replace('me-2', 'ms-2'); } else { btnIcon.classList.replace('ms-2', 'me-2'); }
+
+    const checkInput = document.getElementById('del-confirm');
+    if (isRtl) { checkInput.classList.replace('me-2', 'ms-2'); } else { checkInput.classList.replace('ms-2', 'me-2'); }
+  }
+
+  // Auth prefill logic (if window.DanahFirebase is available)
+  function tryPrefill() {
+    if (window.DanahFirebase && window.DanahFirebase.auth) {
+      const user = window.DanahFirebase.auth.currentUser;
+      if (user) {
+        if (user.displayName) document.getElementById('del-name').value = user.displayName;
+        if (user.email) document.getElementById('del-email').value = user.email;
+        document.getElementById('del-ref').value = user.uid;
+      }
+    }
+  }
+
+  // Handle Submission
+  const form = document.getElementById('deletion-form');
+  const msgBox = document.getElementById('form-msg');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const lang = localStorage.getItem('danah-lang') || 'en';
+    const t = translations[lang] || translations.en;
+
+    if (!form.checkValidity()) {
+      form.classList.add('was-validated');
+      return;
+    }
+
+    const payload = {
+      uid: (window.DanahFirebase && window.DanahFirebase.auth && window.DanahFirebase.auth.currentUser) ? window.DanahFirebase.auth.currentUser.uid : null,
+      name: document.getElementById('del-name').value,
+      email: document.getElementById('del-email').value,
+      subject: "[ACCOUNT DELETION REQUEST]",
+      message: `[ACCOUNT DELETION REQUEST]\nReference: ${document.getElementById('del-ref').value}\nNote: ${document.getElementById('del-note').value}`,
+      phone: "", // Optional in contact_messages
+      createdAt: new Date().toISOString(),
+      source: "web_account_deletion"
+    };
+
+    try {
+      // Use Firestore if window.DanahFirebase is available, else we are in a pure static/offline context
+      if (window.DanahFirebase && window.DanahFirebase.db) {
+        const { collection, addDoc, serverTimestamp } = await import("https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js");
+        payload.createdAt = serverTimestamp();
+        await addDoc(collection(window.DanahFirebase.db, "contact_messages"), payload);
+        
+        msgBox.textContent = t.success;
+        msgBox.className = "form-msg mt-4 p-3 text-center bg-success text-white";
+        msgBox.style.display = "block";
+        form.reset();
+      } else {
+        throw new Error("No Firestore Connection");
+      }
+    } catch (err) {
+      console.error(err);
+      msgBox.textContent = t.error;
+      msgBox.className = "form-msg mt-4 p-3 text-center bg-danger text-white";
+      msgBox.style.display = "block";
+    }
+  });
+
+  window.addEventListener('danah-lang-change', updateContent);
+  document.addEventListener('DOMContentLoaded', () => {
+    updateContent();
+    window.addEventListener('danah-ready', tryPrefill, { once: true });
+    setTimeout(tryPrefill, 1000); // Wait for auth hydration
+  });
+  if (document.readyState !== 'loading') updateContent();
+})();
+</script>
